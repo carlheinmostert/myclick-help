@@ -68,14 +68,17 @@ Optional npm scripts (if you prefer): `npm run validate` / `npm run build` / `np
 
 ## Publish
 
-On merge to `main`, GitHub Actions:
+1. PR → merge to `main` (CI validates, builds pack, uploads `help-site` artifact).
+2. Sync into the camera site deploy root:
 
-1. Validates corpus  
-2. Builds pack  
-3. Assembles `deploy/help/` (web) + `deploy/help/pack/` (JSON)  
-4. Uploads artifact `help-site`
+```bash
+python3 scripts/sync_to_myclick_web.py /path/to/myClick/web
+```
 
-Production deploy to **myclick.camera** (Vercel) is wired when that host project is ready — see workflow comments. Until then, download the `help-site` artifact for manual preview.
+3. Commit `web/help/` in myClick and deploy Vercel project **myclick-web** (production: `https://myclick.camera/help/`).
+
+Do not edit `web/help/` by hand in myClick — it is a vendored snapshot.
+
 
 ## Assistant allowlist
 

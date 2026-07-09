@@ -52,7 +52,15 @@ description: >-
 
 6. Commit on a branch (`docs/…` or `feat/help-…`). Ask Carl for the branch name if substantive and unset.
 7. Push and open a PR with a short summary of which hubs/atoms changed and why.
-8. Tell Carl: merge publishes via CI artifact; production host wiring is `myclick.camera/help/`.
+8. After merge (or when Carl asks to ship Help live), sync the pack into the camera site and deploy:
+
+   ```bash
+   python3 scripts/sync_to_myclick_web.py /path/to/myClick/web
+   ```
+
+   Then commit `web/help/` on the myClick branch that owns `myclick-web` and deploy that project
+   (`vercel --prod` from `web/`, or the usual git-linked deploy). Target URL:
+   `https://myclick.camera/help/`. Never touch `/.well-known/` or `/join` in that sync.
 
 ## Frontmatter checklist
 

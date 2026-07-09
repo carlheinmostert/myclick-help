@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+"""Vendor built Help shell + pack into a myClick web/ deploy root as web/help/."""
+
+from __future__ import annotations
+
+import argparse
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument(
+        "web_root",
+        type=Path,
+        help="Path to myClick web/ directory (deploy root for myclick-web)",
+    )
+    args = ap.parse_args()
+    web_root = args.web_root.resolve()
+    if not web_root.is_dir():
+        print(f"error: not a directory: {web_root}", file=sys.stderr)
+        return 1
+    if not (web_root / "vercel.json").exists():
+        print(f"error: {web_root} does not look like myClick web/ (no vercel.json)", file=sys.stderr)
+        return 1
+
+    subprocess.check_call([sys.executable, str(ROOT / "scripts" / "validate_corpus.py")])
+    subprocess.check_call([sys.executable, str(ROOT / "scripts" / "build_pack.py")])
+
+    dest = web_root / "help"
+    if dest.exists():
+        shutil.rmtree(dest)
+    dest.mkdir(parents=True)
+    pack_dest = dest / "pack"
+    pack_dest.mkdir()
+
+    web_src = ROOT / "web"
+    for name in ("index.html", "hub.html", "atom.html", "article.html", "app.js", "help-theme.css"):
+        src = web_src / name
+        if not src.exists():
+            print(f"error: missing {src}", file=sys.stderr)
+            return 1
+        shutil.copy2(src, dest / name)
+
+    pack_src = ROOT / "dist" / "pack"
+    for f in pack_src.iterdir():
+        if f.is_file():
+            shutil.copy2(f, pack_dest / f.name)
+
+    n = sum(1 for _ in dest.rglob("*") if _.is_file())
+    print(f"Synced Help → {dest} ({n} files). Commit in the myClick worktree and deploy myclick-web.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
