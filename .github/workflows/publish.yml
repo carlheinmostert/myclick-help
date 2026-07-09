@@ -1,0 +1,54 @@
+name: Validate, build pack, prepare help-site
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate corpus
+        run: python3 scripts/validate_corpus.py
+
+      - name: Build content pack
+        run: python3 scripts/build_pack.py
+
+      - name: Assemble deploy/help tree
+        run: |
+          # Production target: myclick.camera/help/ and myclick.camera/help/pack/
+          # (Vercel project for the camera/marketing host). This job prepares the
+          # tree as an artifact; wire vercel deploy / pages publish when ready.
+          # Do not place files that would disturb /.well-known/ or /join.
+          rm -rf deploy
+          mkdir -p deploy/help/pack
+          cp -R web/. deploy/help/
+          # Self-contained theme (web/ already has help-theme.css copy)
+          cp -R dist/pack/. deploy/help/pack/
+          # Point the shell at ./pack/ when hosted under /help/
+          # (app.js already tries pack/latest.json relative to the page)
+          echo "Assembled deploy/help ($(find deploy/help -type f | wc -l) files)"
+
+      - name: Upload help-site artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: help-site
+          path: deploy/help
+          if-no-files-found: error
+
+      - name: Upload pack artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: help-pack
+          path: dist/pack
+          if-no-files-found: error

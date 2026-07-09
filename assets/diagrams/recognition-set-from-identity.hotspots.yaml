@@ -1,0 +1,31 @@
+alt: "Mode A builds the recognition set from your can-capture Clicks and premises; Mode B makes you pick the Click at import."
+diagramId: recognition-set-from-identity
+hotspots:
+  - id: photographer
+    atomId: photographer-means-can-capture
+    label: Photographer identity
+    x: 0.05
+    y: 0.25
+    w: 0.16
+    h: 0.55
+  - id: clicks
+    atomId: what-is-a-click
+    label: Your can-capture Clicks
+    x: 0.32
+    y: 0.12
+    w: 0.28
+    h: 0.50
+  - id: set
+    atomId: recognition-set-from-identity
+    label: Active recognition set
+    x: 0.75
+    y: 0.15
+    w: 0.20
+    h: 0.50
+  - id: mode-b
+    atomId: mode-b-import
+    label: Mode B exception
+    x: 0.28
+    y: 0.72
+    w: 0.45
+    h: 0.20

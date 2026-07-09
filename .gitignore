@@ -1,0 +1,14 @@
+# Built packs (CI regenerates; do not commit)
+dist/pack/
+web/pack/
+deploy/
+
+# OS / editor
+.DS_Store
+*.swp
+.idea/
+.vscode/
+__pycache__/
+*.pyc
+.venv/
+venv/

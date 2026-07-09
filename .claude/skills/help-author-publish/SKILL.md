@@ -1,0 +1,77 @@
+---
+name: help-author-publish
+description: >-
+  Edit myClick Help atoms/hubs/articles, validate the corpus, build the pack,
+  and open a PR for publish-on-merge. Use when updating product Help content,
+  fixing Help copy, adding topics, or when Carl asks to publish Help changes.
+  Never direct-deploy to production from the skill.
+---
+
+# Help author → validate → PR
+
+## Table of contents
+
+1. [When to use](#when-to-use)
+2. [Rules](#rules)
+3. [Workflow](#workflow)
+4. [Frontmatter checklist](#frontmatter-checklist)
+5. [Do not](#do-not)
+
+## When to use
+
+- New or edited Help atoms, hubs, articles, diagrams, or theme tokens
+- Carl asks to update school-facing copy or fix a wrong Help claim
+- After a product behaviour change that Help must match (same PR as the claim change when possible)
+
+## Rules
+
+- **PR only.** CI on merge to `main` builds the pack and prepares the `help-site` artifact. Do not scp/vercel deploy from the agent unless Carl explicitly asks outside this skill.
+- **Founder voice.** Plain English, slightly warm, honest about limits. No emoji. No coral. Do not invent unshipped UI.
+- **Enums from `manifest.yaml`.** Unknown hub/screen/role fails validation.
+- **Topic map.** If hub topic order/ids change, update `TOPIC_MAP.md` in the same PR.
+- **Diagrams.** Use `help-whiteboard-diagram` for SVGs; keep `*.hotspots.yaml` beside the SVG with `alt` + `atomId` refs.
+- **Legal stays out.** Link to Privacy / ToS / DPA; do not paste policy prose into atoms.
+
+## Workflow
+
+1. Confirm you are in the `myclick-help` repo (not the app tree).
+2. Edit corpus files under `atoms/`, `hubs/`, `articles/`, `assets/`, `theme/` as needed.
+3. Run:
+
+   ```bash
+   python3 scripts/validate_corpus.py
+   python3 scripts/build_pack.py
+   ```
+
+4. Fix any validation errors (fail loud — do not skip).
+5. Preview locally if copy/layout matters:
+
+   ```bash
+   cd web && python3 -m http.server 8765
+   ```
+
+6. Commit on a branch (`docs/…` or `feat/help-…`). Ask Carl for the branch name if substantive and unset.
+7. Push and open a PR with a short summary of which hubs/atoms changed and why.
+8. Tell Carl: merge publishes via CI artifact; production host wiring is `myclick.camera/help/`.
+
+## Frontmatter checklist
+
+```yaml
+---
+id: example-id          # == filename stem
+title: Human title
+hubs: [getting-oriented]
+screens: [help, home]
+roles: [new, member]
+intents: [example-id]
+summary: One plain sentence.
+diagram: optional-diagram-id
+---
+```
+
+## Do not
+
+- Commit built `dist/pack/` (gitignored) unless Carl asks for an exception
+- Direct push deploy past CI
+- Ground the Assistant on myClick ADRs from this skill — pack only
+- Describe buttons/screens that are not shipped

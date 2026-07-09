@@ -1,0 +1,78 @@
+# myClick Help content pack manifest
+# Contract enums locked by ADR-0036 workshop (2026-07-09).
+
+version: "0.1.0"
+name: myclick-help
+title: myClick Help
+min_app_pack_consumer: "0.1.0"
+
+hubs:
+  - id: getting-oriented
+    title: Getting oriented
+    order: 1
+  - id: photographing
+    title: Photographing
+    order: 2
+  - id: looking-after-people
+    title: Looking after people
+    order: 3
+  - id: running-a-click
+    title: Running a Click
+    order: 4
+  - id: receiving-streams
+    title: Receiving streams
+    order: 5
+  - id: school
+    title: School / institutional
+    order: 6
+
+roles:
+  - new
+  - photographer
+  - receiver
+  - admin
+  - guardian
+  - school-staff
+  - member
+
+screens:
+  - home
+  - camera
+  - capture-review
+  - import
+  - import-review
+  - clicks-list
+  - click-detail
+  - click-members
+  - click-invite
+  - stream-prefs
+  - premises
+  - enrolment
+  - roster
+  - join
+  - settings
+  - help
+  - whats-new
+
+interactivity:
+  guided_reading: true
+  interactive_whiteboard: true
+  hotspot_sidecar: ".hotspots.yaml"
+
+media:
+  diagrams_default: true
+  screenshots_sparingly: true
+
+publish:
+  web_path: /help/
+  pack_path: /help/pack/
+  host: myclick.camera
+  trigger: merge-to-main
+
+isolation:
+  assistant_allowlist:
+    - myclick-help
+    - published-pack
+  never:
+    - myClick-private-tree
+    - internal-adrs-as-kb

@@ -1,0 +1,12 @@
+{
+  "name": "myclick-help",
+  "version": "0.1.0",
+  "private": true,
+  "description": "myClick product Help corpus and content pack",
+  "scripts": {
+    "validate": "python3 scripts/validate_corpus.py",
+    "build": "python3 scripts/build_pack.py",
+    "preview": "python3 scripts/build_pack.py && python3 -m http.server 8765 --directory web",
+    "preview:root": "python3 scripts/build_pack.py && python3 -m http.server 8765"
+  }
+}

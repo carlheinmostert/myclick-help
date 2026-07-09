@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" role="img" aria-label="A Click is a private circle: people, a recognition roster, and optional premises. Photographers capture under that circle.">
+  <title>What is a Click?</title>
+  <defs>
+    <style>
+      :root {
+        --ink: #2a2a28;
+        --ink-soft: #5a5850;
+        --marker: #2f6f6a;
+        --marker-warm: #b45a2a;
+        --board: #f7f4ec;
+      }
+      .stroke {
+        fill: none;
+        stroke: var(--ink);
+        stroke-width: 2.4;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .stroke-accent {
+        fill: none;
+        stroke: var(--marker);
+        stroke-width: 2.6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .fill-soft { fill: rgba(47, 111, 106, 0.08); stroke: none; }
+      text {
+        fill: var(--ink);
+        font-family: Caveat, "Segoe Print", "Comic Sans MS", cursive;
+        font-size: 20px;
+        font-weight: 600;
+      }
+      text.small { font-size: 16px; font-weight: 500; fill: var(--ink-soft); }
+      text.accent { fill: var(--marker); }
+    </style>
+  </defs>
+  <rect x="8" y="8" width="624" height="284" rx="6" fill="var(--board)" stroke="#e4dfd2" stroke-width="1.5"/>
+
+  <!-- Click circle -->
+  <circle class="fill-soft" cx="220" cy="150" r="95"/>
+  <circle class="stroke-accent" cx="220" cy="150" r="95"/>
+  <text class="accent" x="188" y="100">Click</text>
+
+  <!-- People stick figures -->
+  <circle class="stroke" cx="175" cy="140" r="12"/>
+  <path class="stroke" d="M175,152 L175,178 M175,160 L160,170 M175,160 L190,170 M175,178 L164,198 M175,178 L186,198"/>
+  <circle class="stroke" cx="220" cy="135" r="12"/>
+  <path class="stroke" d="M220,147 L220,173 M220,155 L205,165 M220,155 L235,165 M220,173 L209,193 M220,173 L231,193"/>
+  <circle class="stroke" cx="265" cy="145" r="12"/>
+  <path class="stroke" d="M265,157 L265,183 M265,165 L250,175 M265,165 L280,175 M265,183 L254,203 M265,183 L276,203"/>
+  <text class="small" x="175" y="230">people</text>
+
+  <!-- Premises box -->
+  <path class="stroke" d="M400,48 C410,44 470,42 510,50 C518,90 520,130 510,168 C470,176 410,174 400,166 C392,120 390,80 400,48 Z"/>
+  <text x="430" y="115">premises</text>
+  <text class="small" x="418" y="138">(optional map)</text>
+
+  <!-- Arrow people -> premises -->
+  <path class="stroke" d="M318,130 C350,110 370,100 395,95"/>
+  <path class="stroke" d="M382,88 L398,94 L388,108"/>
+
+  <!-- Roster note -->
+  <path class="stroke-accent" d="M400,200 C410,196 500,194 540,204 C548,230 546,255 536,270 C500,278 420,276 408,268 C400,240 396,215 400,200 Z"/>
+  <text class="accent" x="430" y="245">roster</text>
+  <text class="small" x="418" y="262">faces kept clear</text>
+
+  <path class="stroke" d="M300,180 C340,200 370,220 405,230"/>
+  <path class="stroke" d="M392,222 L408,232 L396,242"/>
+</svg>

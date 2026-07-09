@@ -1,0 +1,120 @@
+# Topic map — locked hub maps
+
+## Table of contents
+
+1. [Status](#status)
+2. [Hub order](#hub-order)
+3. [Getting oriented](#getting-oriented)
+4. [Photographing](#photographing)
+5. [Looking after people](#looking-after-people)
+6. [Running a Click](#running-a-click)
+7. [Receiving streams](#receiving-streams)
+8. [School / institutional](#school--institutional)
+
+## Status
+
+Locked in the ADR-0036 workshop (2026-07-09). Atom ids in `atoms/` match these lists. Change the map and the corpus in the same PR.
+
+## Hub order
+
+1. `getting-oriented`
+2. `photographing`
+3. `looking-after-people`
+4. `running-a-click`
+5. `receiving-streams`
+6. `school` (last — institutional overlay)
+
+## Getting oriented
+
+1. `what-myclick-is`
+2. `what-is-a-click`
+3. `account-one-human`
+4. `first-open`
+5. `joining-a-click`
+6. `consent-what-you-agree`
+7. `roles-comparison-short`
+8. `where-photos-go`
+9. `what-we-never-do`
+10. `stuck-where-is-help`
+11. `what-is-not-in-v1`
+
+## Photographing
+
+1. `photographer-means-can-capture`
+2. `recognition-plain-english`
+3. `recognition-set-from-identity`
+4. `viewfinder-chip`
+5. `post-shutter-review`
+6. `normal-mode`
+7. `mode-a-capture`
+8. `mode-b-import`
+9. `fail-closed`
+10. `face-only-obscuring`
+11. `video-live-photo-expectations`
+12. `finished-photo-and-originals`
+13. `troubleshooting-clear-or-blurred`
+14. `premises-matter`
+
+## Looking after people
+
+1. `who-this-hub-is-for`
+2. `enrolling-a-person`
+3. `what-enrolment-stores`
+4. `enrolment-frames-discarded`
+5. `adding-vs-enrolling`
+6. `joining-to-opt-child-in`
+7. `co-guardians-honest`
+8. `removing-or-leaving`
+9. `revocation-forward-only`
+10. `re-enrol-when-appearance-changes`
+11. `subject-contributor-role`
+12. `privacy-for-dependents`
+
+## Running a Click
+
+1. `what-admin-can-do`
+2. `creating-a-click`
+3. `click-categories`
+4. `inviting-people`
+5. `approving-photographer-requests`
+6. `capturer-acl-symmetric-vs-asymmetric`
+7. `premises-manage`
+8. `unrestricted-clicks-warning`
+9. `streaming-click-toggle`
+10. `removing-a-member`
+11. `multiple-admins`
+12. `point-members-at-help`
+
+## Receiving streams
+
+1. `what-streaming-is`
+2. `who-publishes`
+3. `receive-scope-dial`
+4. `where-set-receive-scope`
+5. `my-family-vs-everything`
+6. `admin-must-enable-streaming`
+7. `what-you-see-when-receiving`
+8. `turning-off`
+9. `privacy-receiving-not-enrolling`
+10. `troubleshooting-receive`
+11. `vs-airdrop-albums`
+12. `pointers-other-hubs`
+
+## School / institutional
+
+1. `why-schools-use-myclick`
+2. `every-teacher-photograph-safely-stream-to-parents` — **differentiator**
+3. `class-vs-marketing-click`
+4. `asymmetric-acl-staff`
+5. `opt-in-children-roster`
+6. `mode-b-school-workhorse`
+7. `mode-a-on-premises`
+8. `premises-school-grounds`
+9. `shared-school-apple-id-pattern`
+10. `photographer-approval-for-staff`
+11. `streaming-for-guardians-sports-day`
+12. `what-school-promises-parents`
+13. `rollout-start-small`
+14. `who-talks-to-whom`
+15. `what-myclick-is-not-for-schools`
+16. `beta-offer` — closed-beta framing only; not a forever public price promise

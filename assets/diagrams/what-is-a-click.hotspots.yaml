@@ -1,0 +1,31 @@
+alt: "A Click groups people, an optional premises map, and a recognition roster of faces kept clear."
+diagramId: what-is-a-click
+hotspots:
+  - id: people
+    atomId: account-one-human
+    label: People in the circle
+    x: 0.18
+    y: 0.35
+    w: 0.22
+    h: 0.40
+  - id: premises
+    atomId: premises-matter
+    label: Premises
+    x: 0.60
+    y: 0.12
+    w: 0.28
+    h: 0.42
+  - id: roster
+    atomId: recognition-plain-english
+    label: Recognition roster
+    x: 0.60
+    y: 0.62
+    w: 0.30
+    h: 0.28
+  - id: click-core
+    atomId: what-is-a-click
+    label: The Click itself
+    x: 0.22
+    y: 0.18
+    w: 0.28
+    h: 0.22

@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" role="img" aria-label="Mode A recognition set is the union of your can-capture Clicks filtered by active premises. Mode B asks you to pick the Click at import.">
+  <title>Recognition set from photographer identity</title>
+  <defs>
+    <style>
+      :root {
+        --ink: #2a2a28;
+        --ink-soft: #5a5850;
+        --marker: #2f6f6a;
+        --marker-warm: #b45a2a;
+        --board: #f7f4ec;
+      }
+      .stroke {
+        fill: none;
+        stroke: var(--ink);
+        stroke-width: 2.4;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .stroke-accent {
+        fill: none;
+        stroke: var(--marker);
+        stroke-width: 2.6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .stroke-warm {
+        fill: none;
+        stroke: var(--marker-warm);
+        stroke-width: 2.4;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .fill-soft { fill: rgba(47, 111, 106, 0.08); stroke: none; }
+      text {
+        fill: var(--ink);
+        font-family: Caveat, "Segoe Print", "Comic Sans MS", cursive;
+        font-size: 18px;
+        font-weight: 600;
+      }
+      text.small { font-size: 15px; font-weight: 500; fill: var(--ink-soft); }
+      text.accent { fill: var(--marker); }
+    </style>
+  </defs>
+  <rect x="8" y="8" width="624" height="284" rx="6" fill="var(--board)" stroke="#e4dfd2" stroke-width="1.5"/>
+
+  <!-- Photographer -->
+  <circle class="stroke" cx="80" cy="120" r="18"/>
+  <path class="stroke" d="M80,138 L80,185 M80,155 L58,170 M80,155 L102,170 M80,185 L64,230 M80,185 L96,230"/>
+  <text class="small" x="48" y="255">you (can capture)</text>
+
+  <!-- Arrow -->
+  <path class="stroke-accent" d="M110,140 C150,120 170,110 200,105"/>
+  <path class="stroke-accent" d="M188,96 L204,104 L190,116"/>
+
+  <!-- Clicks -->
+  <circle class="fill-soft" cx="260" cy="90" r="42"/>
+  <circle class="stroke-accent" cx="260" cy="90" r="42"/>
+  <text class="accent" x="232" y="95">Click A</text>
+
+  <circle class="fill-soft" cx="340" cy="150" r="42"/>
+  <circle class="stroke-accent" cx="340" cy="150" r="42"/>
+  <text class="accent" x="312" y="155">Click B</text>
+
+  <text class="small" x="220" y="210">union + premises filter</text>
+
+  <!-- Arrow to set -->
+  <path class="stroke" d="M385,140 C430,130 460,125 490,120"/>
+  <path class="stroke" d="M476,110 L494,120 L476,132"/>
+
+  <!-- Recognition set -->
+  <path class="stroke" d="M500,60 C510,55 590,52 610,65 C618,120 616,180 605,210 C580,222 515,220 502,205 C494,150 492,100 500,60 Z"/>
+  <text x="515" y="130">recognition</text>
+  <text x="535" y="152">set</text>
+  <text class="small" x="518" y="178">Mode A</text>
+
+  <!-- Mode B note -->
+  <path class="stroke-warm" d="M200,240 C220,235 380,232 420,245"/>
+  <text class="small" x="200" y="270">Mode B: you pick the Click at import</text>
+</svg>

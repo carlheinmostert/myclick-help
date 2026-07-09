@@ -1,0 +1,97 @@
+# myclick-help
+
+## Table of contents
+
+1. [What this is](#what-this-is)
+2. [Status](#status)
+3. [Contract](#contract)
+4. [Layout](#layout)
+5. [Local preview](#local-preview)
+6. [Authoring](#authoring)
+7. [Publish](#publish)
+8. [Assistant allowlist](#assistant-allowlist)
+9. [Relationship to myClick](#relationship-to-myclick)
+
+## What this is
+
+Private repo for **myClick product Help**: atomic markdown cards, hubs, articles, whiteboard diagrams, and a versioned **content pack** served at `myclick.camera/help/` (and `/help/pack/`).
+
+Founder voice. Plain English. Honest about limits. School-facing from the first corpus.
+
+## Status
+
+Private until the corpus and Help UI are fit for school eyes. Then flip public.
+
+Pack version: see `manifest.yaml` (bootstrap **0.1.0**).
+
+## Contract
+
+- Full contract: [`ARCHITECTURE.md`](ARCHITECTURE.md)
+- Locked topic maps: [`TOPIC_MAP.md`](TOPIC_MAP.md)
+- Enums / version: [`manifest.yaml`](manifest.yaml)
+- Decision record in the app repo: **ADR-0036** (*Product Help: dedicated help repo + versioned content pack*)
+
+## Layout
+
+```
+atoms/          markdown atoms + YAML frontmatter
+hubs/           hub intros + ordered atom ids
+articles/       reading paths
+assets/diagrams whiteboard SVGs + .hotspots.yaml
+assets/screenshots  rare; see README there
+theme/          help-theme.css tokens
+web/            minimal static Help shell
+scripts/        validate_corpus.py, build_pack.py
+dist/pack/      build output (gitignored)
+```
+
+## Local preview
+
+```bash
+python3 scripts/validate_corpus.py
+python3 scripts/build_pack.py
+cd web && python3 -m http.server 8765
+```
+
+Open `http://127.0.0.1:8765/` in Cursor’s browser. The shell loads `../dist/pack/latest.json` then the versioned pack.
+
+Optional npm scripts (if you prefer): `npm run validate` / `npm run build` / `npm run preview`.
+
+## Authoring
+
+1. Edit or add an atom under `atoms/` (frontmatter must use manifest enums).  
+2. Update the hub list in `hubs/` if the topic is new.  
+3. Update `TOPIC_MAP.md` in the same change when the map moves.  
+4. Diagrams: skill `help-whiteboard-diagram` + hotspot sidecar.  
+5. Run validate + build.  
+6. Open a **PR** via skill `help-author-publish` — do not direct-deploy.
+
+## Publish
+
+On merge to `main`, GitHub Actions:
+
+1. Validates corpus  
+2. Builds pack  
+3. Assembles `deploy/help/` (web) + `deploy/help/pack/` (JSON)  
+4. Uploads artifact `help-site`
+
+Production deploy to **myclick.camera** (Vercel) is wired when that host project is ready — see workflow comments. Until then, download the `help-site` artifact for manual preview.
+
+## Assistant allowlist
+
+The planned in-app Assistant (#342) may ground on:
+
+- this repository’s published corpus / pack, and/or  
+- the hosted pack at `/help/pack/`
+
+It must **not** treat the private `myClick` engineering tree (ADRs, handovers, wave board) as its knowledge base. Isolation is structural — see ARCHITECTURE.
+
+## Relationship to myClick
+
+| Concern | Where it lives |
+| --- | --- |
+| App code, ADRs, protocol | `myClick` (private working) / public mirror |
+| User-facing Help prose + pack | **this repo** |
+| Legal (Privacy / ToS / DPA) | Dedicated legal pages — link from Help, do not fork into atoms |
+
+In-app Help UI and screen-local “?” consume the pack; they do not own prose.
