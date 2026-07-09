@@ -147,6 +147,33 @@ def main() -> None:
             if r not in roles:
                 err(f"article {path.stem}: unknown role {r!r}")
 
+    # Glossary
+    glossary_path = ROOT / "glossary.yaml"
+    if glossary_path.exists():
+        try:
+            from glossary import load_glossary  # noqa: WPS433
+
+            g_terms = load_glossary(glossary_path)
+        except Exception as e:  # noqa: BLE001 — surface as validation error
+            err(f"glossary.yaml: {e}")
+            g_terms = []
+        seen_gids: set[str] = set()
+        for t in g_terms:
+            gid = t["id"]
+            if gid in seen_gids:
+                err(f"glossary: duplicate id {gid!r}")
+            seen_gids.add(gid)
+            aid = t.get("atomId")
+            if aid and aid not in atoms:
+                err(f"glossary {gid}: unknown atomId {aid!r}")
+            art = t.get("articleId")
+            if art:
+                art_path = ARTICLES / f"{art}.md"
+                if not art_path.exists():
+                    err(f"glossary {gid}: unknown articleId {art!r}")
+    else:
+        err("glossary.yaml missing")
+
     # Hotspot atom refs
     for hot_path in sorted(DIAGRAMS.glob("*.hotspots.yaml")):
         data = safe_load(hot_path.read_text(encoding="utf-8")) or {}

@@ -10,11 +10,12 @@
 6. [Hubs](#hubs)
 7. [Media and interactivity](#media-and-interactivity)
 8. [Formatting and theme](#formatting-and-theme)
-9. [Content pack](#content-pack)
-10. [Publish path](#publish-path)
-11. [Consumers](#consumers)
-12. [Skills](#skills)
-13. [Local validate and build](#local-validate-and-build)
+9. [Glossary](#glossary)
+10. [Content pack](#content-pack)
+11. [Publish path](#publish-path)
+12. [Consumers](#consumers)
+13. [Skills](#skills)
+14. [Local validate and build](#local-validate-and-build)
 
 ## Purpose
 
@@ -92,13 +93,17 @@ Full topic lists: [`TOPIC_MAP.md`](TOPIC_MAP.md).
 - Chrome and tokens: [`theme/help-theme.css`](theme/help-theme.css). Brand may retokenize without rewriting atoms.
 - No coral (`#FF6B35`). No purple glow stacks. No emoji in corpus.
 
+## Glossary
+
+[`glossary.yaml`](glossary.yaml) defines acronyms and coined product terms (Mode A, Light Table, ACL, and so on). Pack build wraps matching phrases in atom/hub/article `bodyHtml` / `introHtml` with `<span class="glossary-term">`; the web shell shows a short definition popup (optional link to an atom). The pack also ships a top-level `glossary` array for the Assistant and offline shells.
+
 ## Content pack
 
 `scripts/build_pack.py` produces:
 
 | Artifact | Role |
 | --- | --- |
-| `dist/pack/pack-v{version}.json` | Full pack (atoms with markdown+html, hubs, articles, diagrams inline, manifest slice) |
+| `dist/pack/pack-v{version}.json` | Full pack (atoms with markdown+html, hubs, articles, diagrams, glossary, manifest slice) |
 | `dist/pack/latest.json` | `{ version, url, sha256, atomCount, hubCount }` |
 | `dist/pack/pack.json` | Convenience copy for local web |
 

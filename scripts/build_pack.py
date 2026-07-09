@@ -11,6 +11,7 @@ from html import escape
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from glossary import apply_glossary, glossary_for_pack, load_glossary  # noqa: E402
 from help_yaml import safe_load  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -169,6 +170,11 @@ def main() -> None:
         die("bad manifest")
     version = str(manifest.get("version", "0.0.0"))
 
+    try:
+        glossary_terms = load_glossary()
+    except ValueError as e:
+        die(str(e))
+
     atoms_out = []
     for path in sorted(ATOMS.glob("*.md")):
         meta, body = parse_md(path)
@@ -183,7 +189,7 @@ def main() -> None:
                 "summary": meta.get("summary", ""),
                 "diagram": meta.get("diagram"),
                 "bodyMarkdown": body,
-                "bodyHtml": md_to_html(body),
+                "bodyHtml": apply_glossary(md_to_html(body), glossary_terms),
             }
         )
 
@@ -198,7 +204,7 @@ def main() -> None:
                 "id": meta.get("id") or path.stem,
                 "title": meta.get("title") or path.stem,
                 "introMarkdown": intro,
-                "introHtml": md_to_html(intro),
+                "introHtml": apply_glossary(md_to_html(intro), glossary_terms),
                 "atomIds": atom_ids,
             }
         )
@@ -221,7 +227,7 @@ def main() -> None:
                 "roles": as_list(meta.get("roles")),
                 "atomIds": as_list(meta.get("atoms")),
                 "bodyMarkdown": body,
-                "bodyHtml": md_to_html(body),
+                "bodyHtml": apply_glossary(md_to_html(body), glossary_terms),
             }
         )
 
@@ -258,6 +264,7 @@ def main() -> None:
             "publish": manifest.get("publish"),
             "isolation": manifest.get("isolation"),
         },
+        "glossary": glossary_for_pack(glossary_terms),
         "atoms": atoms_out,
         "hubs": hubs_out,
         "articles": articles_out,

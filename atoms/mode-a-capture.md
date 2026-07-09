@@ -5,12 +5,12 @@ hubs: [photographing, school]
 screens: [camera, capture-review, help]
 roles: [photographer, school-staff]
 intents: [mode-a-capture]
-summary: Shoot in the myClick camera; recognition follows your can_capture Clicks and premises.
+summary: Shoot in the myClick camera; recognition follows your can_capture Clicks and premises; finished shots land on the Light Table.
 ---
 
 **Mode A** means the photo or video is taken with the myClick camera.
 
-Recognition set = your accepted `can_capture` Clicks, filtered by active premises. Viewfinder chip shows contributors; post-shutter review lets you adjust per capture.
+Recognition set = your accepted `can_capture` Clicks, filtered by active premises. Viewfinder chip shows contributors; post-shutter review lets you adjust per capture. After processing, the finished result lands on the **Light Table** for review, **My Photos**, or **Publish** — not an automatic dump to Apple Photos.
 
 On-disk honesty matters:
 
