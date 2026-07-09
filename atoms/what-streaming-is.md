@@ -16,4 +16,4 @@ It is not:
 - Automatic upload of everything in Apple Photos.
 - Enrolment by another name.
 
-Admin must enable streaming on the Click. Receivers choose scope. Photographers publish deliberately (light-table / publish flows as shipped).
+Admin must enable streaming on the Click. Receivers choose scope. Photographers publish deliberately from the Light Table (Publish to Click streams, as shipped).

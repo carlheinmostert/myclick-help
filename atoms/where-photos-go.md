@@ -5,15 +5,17 @@ hubs: [getting-oriented, photographing]
 screens: [capture-review, import-review, settings, help, home]
 roles: [new, photographer, member, school-staff]
 intents: [where-photos-go]
-summary: Finished obscured (or Normal Mode) photos go to Apple Photos or your chosen institutional destination — myClick is not a cloud photo album.
+summary: After processing, photos land on the Light Table first — then you choose My Photos, Publish to Click streams, or keep reviewing.
 ---
 
-myClick is not trying to be your forever cloud photo library.
+After Mode A capture or Mode B import finishes processing, the finished photo lands on the **Light Table** — myClick's on-device encrypted review pocket. It does **not** auto-save to Apple Photos.
 
-**Mode A (in-app capture):** after processing, the finished photo is written toward Apple Photos (or a chosen folder pattern for institutional accounts, as shipped). The product posture is that no recoverable cleartext original of a Mode A capture should persist as the thing you keep — see the photographing hub for Flow A vs Flow B honesty.
+From the Light Table you choose what happens next:
 
-**Mode B (import):** you bring photos in, process under a Click, export the obscured results. myClick does not keep the imported original as its own library copy.
+1. **Keep reviewing** — leave it on the Light Table until you are ready.
+2. **My Photos** — a deliberate develop action that writes the finished photo into your Apple Photos library (or the institutional destination pattern your build ships). Local keep, on purpose.
+3. **Publish** — send it to one or more Click streams over the E2EE relay so members who chose to receive can see it in-app. That is in-product distribution, not a cleartext cloud album myClick runs for everyone.
 
-**Streaming (when enabled on a Click):** photographers can publish finished items to members who chose to receive. That is a distribution path inside the product, not "myClick stores everyone's camera roll."
+myClick is not your forever cloud photo library. Streaming Publish is a Click distribution path; My Photos is how a finished shot leaves the pocket into Photos when you say so.
 
-If you need a photo outside myClick, use the finished output in Photos / export — not an expectation that servers hold a second album for you.
+**Mode A** and **Mode B** both feed the Light Table after processing. Mode B still does not keep the imported original as a second library copy inside myClick — the sealed, obscured result is what you review and route.
