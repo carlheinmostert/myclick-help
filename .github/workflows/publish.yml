@@ -34,12 +34,13 @@ jobs:
           # contents of web/help/ after scripts/sync_to_myclick_web.py.
           # Do not place files that would disturb /.well-known/ or /join.
           rm -rf deploy
-          mkdir -p deploy/help/pack deploy/api
+          mkdir -p deploy/help/pack deploy/api deploy/.help-review-server
           for f in index.html hub.html atom.html article.html app.js review-core.js review.js help-theme.css; do
             cp "web/$f" "deploy/help/$f"
           done
           cp -R dist/pack/. deploy/help/pack/
-          cp review-api/help-review.js review-api/review_store.js deploy/api/
+          cp review-api/help-review.js deploy/api/
+          cp .help-review-server/review_store.js deploy/.help-review-server/
           echo "Assembled deploy/help ($(find deploy/help -type f | wc -l) files)"
           echo "To go live: sync into myClick web/help/ and deploy myclick-web."
 

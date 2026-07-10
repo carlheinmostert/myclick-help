@@ -3,7 +3,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const Core = require("../web/review-core");
-const Store = require("../review-api/review_store");
+const Store = require("../.help-review-server/review_store");
 
 function block(id, text) {
   return {
