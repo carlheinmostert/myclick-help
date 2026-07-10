@@ -455,3 +455,156 @@ test("reply mutation rejects non-review issues before commenting", async () => {
     global.fetch = originalFetch;
   }
 });
+
+function atomSnapshot(id, hash, blocks) {
+  return {
+    id,
+    title: id === "one" ? "Before title" : "After title",
+    summary: "A complete atom snapshot.",
+    hubs: ["start"],
+    bodyHtml: "<p data-help-block-id=\"" + blocks[0].id +
+      "\" data-help-content-hash=\"" + blocks[0].contentHash + "\">Safe text</p>",
+    contentHash: hash,
+    blocks,
+  };
+}
+
+test("comparison aligns stable ids and classifies changed, added and deleted blocks", () => {
+  const before = [
+    { id: "b-111111111111", contentHash: "a", snapshot: "same" },
+    { id: "b-222222222222", contentHash: "b", snapshot: "old" },
+    { id: "b-333333333333", contentHash: "c", snapshot: "deleted" },
+  ];
+  const after = [
+    { id: "b-111111111111", contentHash: "a", snapshot: "same" },
+    { id: "b-222222222222", contentHash: "d", snapshot: "new" },
+    { id: "b-444444444444", contentHash: "e", snapshot: "added" },
+  ];
+  assert.deepEqual(
+    Core.alignAtomBlocks(before, after).map((row) => row.status),
+    ["aligned", "changed", "deleted", "added"]
+  );
+});
+
+test("comparison alignment gracefully falls back to a unique unchanged content hash", () => {
+  const rows = Core.alignAtomBlocks(
+    [{ id: "b-111111111111", contentHash: "same", snapshot: "kept" }],
+    [{ id: "b-999999999999", contentHash: "same", snapshot: "kept" }]
+  );
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].status, "aligned");
+  assert.equal(rows[0].strategy, "content-hash");
+});
+
+test("comparison mobile layout never squeezes before and after columns", () => {
+  assert.deepEqual(Core.comparisonLayout(1200, "side-by-side", "after"), {
+    mode: "side-by-side",
+    narrow: false,
+    showBefore: true,
+    showAfter: true,
+  });
+  assert.deepEqual(Core.comparisonLayout(540, "side-by-side", "after"), {
+    mode: "side-by-side",
+    narrow: true,
+    showBefore: false,
+    showAfter: true,
+  });
+  assert.equal(Core.comparisonLayout(540, "side-by-side", "before").showBefore, true);
+});
+
+test("synchronized scroll guard prevents feedback loops", () => {
+  const listeners = {};
+  const pane = (name) => ({
+    name,
+    scrollTop: 0,
+    scrollHeight: 1000,
+    clientHeight: 100,
+    addEventListener(type, callback) { listeners[name + ":" + type] = callback; },
+    removeEventListener() {},
+  });
+  const before = pane("before");
+  const after = pane("after");
+  const sync = Core.synchronizeScroll(before, after);
+  before.scrollTop = 450;
+  listeners["before:scroll"]();
+  assert.equal(after.scrollTop, 450);
+  listeners["after:scroll"]();
+  assert.equal(before.scrollTop, 450);
+  sync.destroy();
+});
+
+test("comparison deep links preserve review, issue, focus and compare state", () => {
+  assert.equal(
+    Core.comparisonUrl("atom.html?id=one&from=hub%3Astart", 8, "b-111111111111"),
+    "atom.html?id=one&from=hub%3Astart&review=1&compare=1&issue=8&focus=b-111111111111"
+  );
+});
+
+test("before snapshot selection prioritizes last-reviewed atom then comment-created atom", () => {
+  const baselineAtom = atomSnapshot("one", "a".repeat(64), [
+    { id: "b-111111111111", contentHash: "b".repeat(64) },
+  ]);
+  const commentAtom = atomSnapshot("one", "c".repeat(64), [
+    { id: "b-111111111111", contentHash: "d".repeat(64) },
+  ]);
+  assert.equal(
+    Store.selectBeforeSnapshot({ atomSnapshot: baselineAtom }, { atomSnapshot: commentAtom }).source,
+    "last-reviewed"
+  );
+  assert.equal(
+    Store.selectBeforeSnapshot(null, { atomSnapshot: commentAtom }).source,
+    "comment-created"
+  );
+  assert.throws(() => Store.selectBeforeSnapshot(null, {}), /full atom snapshot/);
+});
+
+test("structured comparison metadata preserves preview pack and commit identity", () => {
+  const before = atomSnapshot("one", "a".repeat(64), [
+    { id: "b-111111111111", contentHash: "b".repeat(64) },
+  ]);
+  const after = atomSnapshot("one", "c".repeat(64), [
+    { id: "b-111111111111", contentHash: "d".repeat(64) },
+  ]);
+  const metadata = Store.validateComparisonMetadata({
+    schemaVersion: 1,
+    batchId: "review-2026-07-10",
+    atomId: "one",
+    issueNumber: 8,
+    pullRequest: {
+      number: 12,
+      url: "https://github.com/carlheinmostert/myclick-help/pull/12",
+    },
+    preview: {
+      baseUrl: "https://myclick-abc-carlheinmosterts-projects.vercel.app",
+      packUrl: "https://myclick-abc-carlheinmosterts-projects.vercel.app/help/pack/pack.json",
+      packSha256: "e".repeat(64),
+    },
+    commits: { base: "a".repeat(40), head: "b".repeat(40) },
+    before: { source: "comment-created", atom: before },
+    after: { atom: after },
+    createdAt: "2026-07-10T08:00:00.000Z",
+  });
+  assert.equal(metadata.preview.packUrl.endsWith("/help/pack/pack.json"), true);
+  assert.equal(metadata.after.atom.contentHash, "c".repeat(64));
+  assert.deepEqual(
+    Store.parseComparisonMetadata(Store.comparisonMetadataComment(metadata)).commits,
+    metadata.commits
+  );
+});
+
+test("preview URL allowlist blocks SSRF, credentials and deceptive hosts", () => {
+  assert.equal(
+    Store.previewUrlAllowed("https://myclick.camera/help/pack/pack.json", true),
+    true
+  );
+  assert.equal(
+    Store.previewUrlAllowed(
+      "https://myclick-abc-carlheinmosterts-projects.vercel.app/help/pack/pack.json",
+      true
+    ),
+    true
+  );
+  assert.equal(Store.previewUrlAllowed("https://myclick.camera.evil.example/help/pack/pack.json"), false);
+  assert.equal(Store.previewUrlAllowed("http://127.0.0.1:9999/private"), false);
+  assert.equal(Store.previewUrlAllowed("https://user:pass@myclick.camera/help/pack/pack.json"), false);
+});
