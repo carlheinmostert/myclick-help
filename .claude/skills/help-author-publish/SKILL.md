@@ -34,28 +34,30 @@ description: >-
 - **Concept icons.** New or changed defined product concepts use `concept-icons.yaml` and a myClick-owned asset under `assets/icons/`.
 - **Legal stays out.** Link to Privacy / ToS / DPA; do not paste policy prose into atoms.
 - **Review batches stay preview-first.** If the change handles `help-review` issues, use `help-handle-comments`: open a PR and preview, reply and mark ready. Do not merge or publish until Carl separately invokes `help-publish-approved` after the relevant threads are closed.
+- **Read app evidence first.** Before drafting or changing a product-behavior claim, read `evidence/app-contracts.json` and its matching entry in `evidence/acknowledgements.json`. A changed or unacknowledged fact hash is drift to review, never permission to guess the new prose. The projection is evidence; Help remains human-authored.
 
 ## Workflow
 
 1. Confirm you are in the `myclick-help` repo (not the app tree).
-2. Edit corpus files under `atoms/`, `hubs/`, `articles/`, `assets/`, `theme/` as needed.
-3. Run:
+2. Read the relevant projected contract facts and acknowledged atom mappings under `evidence/`.
+3. Edit corpus files under `atoms/`, `hubs/`, `articles/`, `assets/`, `theme/` as needed.
+4. Run:
 
    ```bash
    python3 scripts/validate_corpus.py
    python3 scripts/build_pack.py
    ```
 
-4. Fix any validation errors (fail loud — do not skip).
-5. Preview locally if copy/layout matters:
+5. Fix any validation errors, including stale fact acknowledgements (fail loud — do not skip).
+6. Preview locally if copy/layout matters:
 
    ```bash
    cd web && python3 -m http.server 8765
    ```
 
-6. Commit on a branch (`docs/…` or `feat/help-…`). Ask Carl for the branch name if substantive and unset.
-7. Push and open a PR with a short summary of which hubs/atoms changed and why.
-8. After an ordinary non-review merge (or when Carl asks to ship Help live), sync the pack into the camera site and deploy. For review batches, this step is prohibited until the separate explicit **Publish approved changes** action:
+7. Commit on a branch (`docs/…` or `feat/help-…`). Ask Carl for the branch name if substantive and unset.
+8. Push and open a PR with a short summary of which hubs/atoms changed, which fact hashes were acknowledged, and why.
+9. After an ordinary non-review merge (or when Carl asks to ship Help live), sync the pack into the camera site and deploy. For review batches, this step is prohibited until the separate explicit **Publish approved changes** action:
 
    ```bash
    python3 scripts/sync_to_myclick_web.py /path/to/myClick/web

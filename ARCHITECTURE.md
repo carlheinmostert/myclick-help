@@ -12,12 +12,13 @@
 8. [Formatting and theme](#formatting-and-theme)
 9. [Glossary](#glossary)
 10. [Concept icons](#concept-icons)
-11. [Content pack](#content-pack)
-12. [Publish path](#publish-path)
-13. [Consumers](#consumers)
-14. [Skills](#skills)
-15. [Local validate and build](#local-validate-and-build)
-16. [Review Mode](#review-mode)
+11. [App contract evidence](#app-contract-evidence)
+12. [Content pack](#content-pack)
+13. [Publish path](#publish-path)
+14. [Consumers](#consumers)
+15. [Skills](#skills)
+16. [Local validate and build](#local-validate-and-build)
+17. [Review Mode](#review-mode)
 
 ## Purpose
 
@@ -113,6 +114,14 @@ Each registry entry records:
 Apple SF Symbol glyph artwork is not redistributed. For an `sfSymbol` source, Help records the exact `systemName` as identity metadata and renders a simple myClick-owned SVG fallback. The validator requires that distinction. Custom SwiftUI drawings may use a recognisable static web adaptation; only a copied myClick asset may be marked `exact`.
 
 Build output embeds both top-level `conceptIcons` metadata and `iconAssets`, so web, app, and Assistant consumers do not need a second asset host. The web shell shows the cue beside each wrapped term and again in its definition popup; the text remains present and linked.
+
+## App contract evidence
+
+The private app repo owns full module-local `help-contract.yaml` files. Only its deterministic, allowlisted projection enters this repo at [`evidence/app-contracts.json`](evidence/app-contracts.json). It contains current user-visible facts, limits, roles, screens, atom mappings and fact hashes; it excludes code/test paths, planned work, discrepancies and engineering notes.
+
+[`evidence/acknowledgements.json`](evidence/acknowledgements.json) records the exact fact hash and Help atoms a human reviewed. A changed app fact updates the projection but leaves the acknowledgement stale, so validation fails loudly until an author reviews the behavioral change and updates the mapping. The projection is evidence for authoring, not generated Help prose.
+
+Cross-repo automation may update a visible Help PR branch. It never writes directly to `main`, never changes atoms semantically, and never enters the public pack. Missing private-repo credentials fail the app workflow rather than skipping synchronization.
 
 ## Content pack
 
