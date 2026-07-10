@@ -262,7 +262,7 @@ def validate_comparison_metadata(value: dict) -> dict:
         raise ValueError("invalid preview source identity")
     before = value.get("before") or {}
     source = str(before.get("source") or "")
-    if source not in {"last-reviewed", "comment-created"}:
+    if source not in {"last-reviewed", "comment-created", "not-present"}:
         raise ValueError("invalid before source")
     return {
         "schemaVersion": 1,
