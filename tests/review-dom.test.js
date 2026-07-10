@@ -8,6 +8,7 @@ const { JSDOM } = require("jsdom");
 const Core = require("../web/review-core");
 const fixtures = require("./fixtures/review-comparisons.json");
 
+const appScript = fs.readFileSync(path.join(__dirname, "../web/app.js"), "utf8");
 const reviewScript = fs.readFileSync(path.join(__dirname, "../web/review.js"), "utf8");
 const reviewCss = fs.readFileSync(path.join(__dirname, "../web/help-theme.css"), "utf8");
 
@@ -39,7 +40,10 @@ function comparisonResponse(fixture, afterOverride) {
         packSha256: "e".repeat(64),
       },
       commits: { base: "a".repeat(40), head: "b".repeat(40) },
-      before: { source: "comment-created", atom: fixture.before },
+      before: {
+        source: fixture.issueNumber === 16 ? "not-present" : "comment-created",
+        atom: fixture.before,
+      },
       after: after ? { atom: after } : null,
     },
     thread: {
@@ -61,6 +65,84 @@ function comparisonResponse(fixture, afterOverride) {
       comments: [],
     },
   };
+}
+
+function newAtomDashboard() {
+  return {
+    baselines: {},
+    threads: [{
+      atomId: "navigating-the-app",
+      blockId: "b-123456789abc",
+      number: 16,
+      state: "open",
+      ready: true,
+      awaitingCarl: true,
+      awaitingAgent: false,
+      targetAtom: {
+        id: "navigating-the-app",
+        title: "Navigating the app",
+        hubs: ["getting-oriented"],
+      },
+      annotation: {
+        atomId: "navigating-the-app",
+        blockId: "b-123456789abc",
+        type: "fix-this",
+      },
+    }],
+  };
+}
+
+async function mountReviewHierarchy(url, html, enabled = true) {
+  const dom = new JSDOM("<!doctype html><html><body>" + html + "</body></html>", {
+    url,
+    pretendToBeVisual: true,
+    runScripts: "outside-only",
+  });
+  const { window } = dom;
+  window.HelpReviewCore = Core;
+  window.CSS ||= {};
+  window.CSS.escape ||= (value) => String(value).replace(/"/g, "\\\"");
+  window.HTMLElement.prototype.scrollIntoView = function () {};
+  window.sessionStorage.setItem("helpReviewEnabled", String(enabled));
+  const calls = [];
+  window.fetch = async (requestUrl) => {
+    const action = new URL(requestUrl, window.location.href).searchParams.get("action");
+    calls.push(action);
+    if (action === "session") {
+      return response({
+        authenticated: true,
+        csrf: "test",
+        user: { login: "reviewer", association: "owner" },
+      });
+    }
+    if (action === "item") return response({ threads: [], baseline: null });
+    if (action === "dashboard") return response(newAtomDashboard());
+    return response({ error: "Unexpected action " + action }, false);
+  };
+  window.eval(reviewScript);
+  const pack = {
+    version: "test",
+    hubs: [{
+      id: "getting-oriented",
+      title: "Getting oriented",
+      atomIds: [],
+    }],
+    diagrams: [],
+    atoms: [],
+  };
+  window.document.dispatchEvent(
+    new window.CustomEvent("help:mounted", { detail: { pack } })
+  );
+  if (enabled) {
+    await waitFor(
+      () => window.document.querySelector(".review-new-content"),
+      "New-content hierarchy did not render"
+    );
+  } else {
+    await waitFor(() => calls.includes("session"), "Session check did not complete");
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+  return { dom, window, calls };
 }
 
 async function waitFor(check, message) {
@@ -253,6 +335,107 @@ test("new atom fixture renders empty Before and every inline block as Added", as
   const after = overlay.querySelector(".review-comparison-after");
   assert.match(after.textContent, /Move around myClick/);
   assert.doesNotMatch(after.textContent, /Before summary/);
+  mounted.dom.window.close();
+});
+
+test("landing and hub expose preview-only content through the exact comparison link", async () => {
+  const landing = await mountReviewHierarchy(
+    "http://127.0.0.1:8767/index.html?review=1",
+    '<main id="main"><div id="hubs"><a class="hub-tile" href="hub.html?id=getting-oriented">Getting oriented</a></div></main>'
+  );
+  const section = landing.window.document.querySelector(".review-new-content");
+  assert.equal(section.querySelector("h2").textContent, "New content awaiting review");
+  assert.match(section.textContent, /Navigating the app/);
+  assert.match(section.textContent, /Ready for your review · 1 action/);
+  assert.equal(
+    section.querySelector("a").getAttribute("href"),
+    "atom.html?id=navigating-the-app&review=1&compare=1&issue=16"
+  );
+  assert.equal(
+    landing.window.document.querySelector(".hub-tile .review-alert-badge").textContent,
+    "1"
+  );
+  landing.dom.window.close();
+
+  const hub = await mountReviewHierarchy(
+    "http://127.0.0.1:8767/hub.html?id=getting-oriented&review=1&attention=1",
+    '<main id="main"><h1>Getting oriented</h1><ul class="atom-list"></ul></main>'
+  );
+  assert.match(hub.window.document.querySelector(".review-new-content").textContent, /Navigating the app/);
+  assert.equal(
+    hub.window.document.querySelector(".review-new-content a").getAttribute("href"),
+    "atom.html?id=navigating-the-app&review=1&compare=1&issue=16"
+  );
+  hub.dom.window.close();
+});
+
+test("direct preview-only comparison replaces the provisional missing-topic shell", async () => {
+  const fixture = fixtures.newAtom;
+  const url = "http://127.0.0.1:8767/atom.html?id=navigating-the-app&review=1&compare=1&issue=16";
+  const dom = new JSDOM(
+    "<!doctype html><html><body><main id=\"main\"></main></body></html>",
+    { url, pretendToBeVisual: true, runScripts: "outside-only" }
+  );
+  const { window } = dom;
+  window.HelpReviewCore = Core;
+  window.CSS ||= {};
+  window.CSS.escape ||= (value) => String(value).replace(/"/g, "\\\"");
+  window.HTMLElement.prototype.scrollIntoView = function () {};
+  const pack = {
+    version: "test",
+    hubs: [{ id: "getting-oriented", title: "Getting oriented", atomIds: [] }],
+    diagrams: [],
+    atoms: [],
+  };
+  window.fetch = async (requestUrl) => {
+    const request = new URL(requestUrl, window.location.href);
+    if (!request.pathname.includes("/api/help-review")) {
+      if (request.pathname.endsWith("latest.json")) {
+        return response({ version: "test", url: "pack.json" });
+      }
+      return response(pack);
+    }
+    const action = request.searchParams.get("action");
+    if (action === "session") {
+      return response({
+        authenticated: true,
+        csrf: "test",
+        user: { login: "reviewer", association: "owner" },
+      });
+    }
+    if (action === "item") return response({ threads: [], baseline: null });
+    if (action === "dashboard") return response(newAtomDashboard());
+    if (action === "comparison") return response(comparisonResponse(fixture));
+    return response({ error: "Unexpected action " + action }, false);
+  };
+  window.eval(appScript);
+  window.eval(reviewScript);
+  await window.HelpApp.mountAtom();
+  const overlay = await waitFor(
+    () => window.document.querySelector(".review-comparison"),
+    "Preview-only comparison did not replace the shell"
+  );
+  assert.doesNotMatch(window.document.body.textContent, /Topic not found/);
+  assert.match(
+    overlay.querySelector(".review-comparison-before").textContent,
+    /Not present in your reviewed version/
+  );
+  assert.match(
+    overlay.querySelector(".review-comparison-after").textContent,
+    /Use the tab bar to move around the app/
+  );
+  dom.window.close();
+});
+
+test("Review Mode off does not fetch or render private new-content metadata", async () => {
+  const mounted = await mountReviewHierarchy(
+    "http://127.0.0.1:8767/index.html?review=1",
+    '<main id="main"><div id="hubs"></div></main>',
+    false
+  );
+  assert.equal(mounted.calls.includes("dashboard"), false);
+  assert.equal(mounted.calls.includes("comparison"), false);
+  assert.equal(mounted.window.document.querySelector(".review-new-content"), null);
   mounted.dom.window.close();
 });
 

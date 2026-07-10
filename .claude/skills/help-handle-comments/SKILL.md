@@ -73,8 +73,10 @@ gh label create help-review:awaiting-agent --repo carlheinmostert/myclick-help -
 8. For every handled issue, run `scripts/record_review_comparison.py` with the issue, PR, exact pre-change pack, exact preview pack, preview base URL, and one batch id. First run without `--post` and inspect the metadata; then run with `--post`. The script records:
    - Before from the last-reviewed full atom snapshot when available, otherwise the comment-created full atom snapshot;
    - After from the exact pack deployed to the PR preview;
+   - for a genuinely new atom absent from the pre-change pack, `before.source: not-present` plus a complete After target (`id`, `title`, and one or more manifest-valid `hubs`);
    - PR URL/number, preview base/pack URL and SHA-256, base/head commits, atom, issue, and batch identity.
-9. For a legacy issue without a full original snapshot, supply the pack built from its recorded baseline/base commit as `--before-pack`. Never use current main merely because it is convenient.
+9. Inspect every new-atom metadata payload before posting. The After atom id must match the issue atom id, its title must be present, and its hubs must name current manifest hubs. Never hand-write a target that is absent from the exact preview pack.
+10. For a legacy issue without a full original snapshot, supply the pack built from its recorded baseline/base commit as `--before-pack`. Never use current main merely because it is convenient.
 
 ## Reply and hand back
 

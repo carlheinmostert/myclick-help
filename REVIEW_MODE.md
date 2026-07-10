@@ -64,6 +64,7 @@ Every review issue begins with a machine-readable HTML comment:
   "atomSnapshot": {
     "id": "what-myclick-is",
     "title": "What myClick is",
+    "hubs": ["getting-oriented"],
     "bodyHtml": "complete rendered atom",
     "contentHash": "sha256",
     "blocks": []
@@ -73,7 +74,7 @@ Every review issue begins with a machine-readable HTML comment:
 }
 ```
 
-The human note and quoted original snapshot follow as Markdown. New atom comments include the complete atom snapshot; older v1 issues remain readable and receive a full snapshot when their next Ready batch is recorded. API validation constrains ids, hashes, sizes, annotation types, target repository, replies, and close transitions. Before either a reply or close mutation, the API fetches the target issue and verifies the private repository's schema metadata plus `help-review` and annotation-type labels. System and ordinary issues are rejected.
+The human note and quoted original snapshot follow as Markdown. New atom comments include the complete atom snapshot, including title and intended hub ids; older v1 issues remain readable and receive a full snapshot when their next Ready batch is recorded. API validation constrains ids, hashes, sizes, annotation types, target repository, replies, and close transitions. Before either a reply or close mutation, the API fetches the target issue and verifies the private repository's schema metadata plus `help-review` and annotation-type labels. System and ordinary issues are rejected.
 
 Ready batches add a second machine-readable comment:
 
@@ -107,7 +108,7 @@ Ready batches add a second machine-readable comment:
 }
 ```
 
-The Review API accepts only the private Help repository's validated review issues. Preview URLs must be HTTPS on `myclick.camera` or this project's exact Vercel preview-host shape; pack paths must be under `/help/pack/`. Credentials, deceptive suffixes, localhost, private IPs, and arbitrary hosts are rejected. The server never follows the preview URL while serving comparison data, so it has no SSRF path.
+The Review API accepts only the private Help repository's validated review issues. Preview URLs must be HTTPS on `myclick.camera` or this project's exact Vercel preview-host shape; pack paths must be under `/help/pack/`. Credentials, deceptive suffixes, localhost, private IPs, and arbitrary hosts are rejected. The server never follows the preview URL while serving comparison data, so it has no SSRF path. For an awaiting-Carl thread, the private dashboard derives a small `targetAtom` object (`id`, sanitized `title`, current-manifest `hubs`) from the validated durable `after.atom`; a validated annotation snapshot is the fallback. Unknown hubs and malformed target identity fail closed.
 
 GitHub issue and comment content is treated as untrusted. The drawer builds text nodes and permits only plain text plus explicit `http` and `https` links; it never injects issue Markdown or HTML.
 
@@ -153,7 +154,7 @@ gh auth status
 npm run review
 ```
 
-Open the printed `127.0.0.1` URL inside Cursor. Open a numbered marker or **Open comments** to read the complete conversation, reply, compare, or refresh without leaving Help. A direct comparison URL has `review=1&compare=1&issue=<number>`. Local and live clients use the same `/api/help-review?action=...` contract and the same issue/baseline schemas.
+Open the printed `127.0.0.1` URL inside Cursor. Open a numbered marker or **Open comments** to read the complete conversation, reply, compare, or refresh without leaving Help. A direct comparison URL has `review=1&compare=1&issue=<number>`. For issue #16 locally, use `http://127.0.0.1:8767/index.html?review=1` and `http://127.0.0.1:8767/atom.html?id=navigating-the-app&review=1&compare=1&issue=16`. Local and live clients use the same `/api/help-review?action=...` contract and the same issue/baseline schemas.
 
 ## Actionable notification hierarchy
 
@@ -173,7 +174,7 @@ Deterministic IDs make this deduplication inspectable:
 - changed block: `changed:<atom-id>:<block-id>:<baseline-hash-or-none>:<current-hash>`;
 - removed baseline block: `orphan:<atom-id>:<removed-block-id>:<baseline-hash>:removed`.
 
-Each unique leaf rolls upward through current pack membership: block → atom → every hub containing that atom → global Review Mode chrome. The badge never clears on glance. Replying moves ownership to the agent, resolving closes the thread action, and **Mark reviewed** replaces the changed-block baseline. Counts recalculate after every mutation and refresh.
+Each unique leaf rolls upward through current pack membership: block → atom → every hub containing that atom → global Review Mode chrome. A preview-only atom instead uses its validated private `targetAtom` metadata and appears under **New content awaiting review** on Help home and its intended hub. It is one unique action regardless of the number of blocks in its preview snapshot. Removed blocks and atoms remain under **Changed or removed**; they are never relabelled as new content. The badge never clears on glance. Replying moves ownership to the agent, resolving closes the thread action, and **Mark reviewed** replaces the changed-block baseline. Counts recalculate after every mutation and refresh.
 
 Navigation follows the same tree. Global count opens Help home with Review Mode preserved; home hub badges open the affected hub; atom badges open the first actionable block/thread; atom-level Previous/Next attention controls traverse actionable destinations. Removed anchors land at the focusable **Changed or removed** destination and remain in the drawer.
 
@@ -183,7 +184,7 @@ The browser fetches the private dashboard only after collaborator authentication
 
 Ready-for-review entries open the atom at `atom.html?id=<atom>&review=1&compare=1&issue=<issue>`. The authenticated comparison endpoint returns the private thread and its durable manifest.
 
-- **Before** is the full atom captured from the latest explicit reviewer baseline available when the batch is prepared. If no full baseline exists, it is the full atom captured with the original comment. Legacy threads can be backfilled once from the pack matching their comment baseline.
+- **Before** is the full atom captured from the latest explicit reviewer baseline available when the batch is prepared. If no full baseline exists, it is the full atom captured with the original comment. Legacy threads can be backfilled once from the pack matching their comment baseline. For a genuinely new atom absent from the reviewed pack, its source is `not-present`, the pane explicitly says **Not present in your reviewed version**, and every After block is added.
 - **After** is the full atom extracted from the exact pack deployed for the PR preview. It is never local main and never a silent fallback to current production.
 - Stable block ids align unchanged and changed blocks. A unique content hash is the fallback when an unchanged block's id moved. Added and deleted blocks stay on their respective side.
 - Desktop defaults to two independently rendered panes with synchronized proportional scrolling, an opt-out toggle, alignment spacers, change highlighting, pins, and Previous/Next controls.
@@ -192,6 +193,8 @@ Ready-for-review entries open the atom at `atom.html?id=<atom>&review=1&compare=
 - Pack HTML is rebuilt through an allowlisted DOM policy before insertion. GitHub prose remains plain text plus explicit HTTP(S) links.
 
 If comparison metadata or its durable atom snapshots are missing or invalid, the endpoint returns a clear recovery error. The client must never substitute main or production and label it After.
+
+A direct preview-only link receives a provisional loading shell before authenticated Review Mode initializes. It never renders the ordinary **Topic not found** dead-end. Review Mode off and unauthenticated public pages neither fetch the private dashboard/comparison nor render `targetAtom` metadata.
 
 ## Retention and recovery
 

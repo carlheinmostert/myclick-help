@@ -168,6 +168,7 @@ Review Mode is a private overlay on the same static Help used by the public. The
 - Stable block ids and content hashes are emitted in schema v2 packs.
 - Private GitHub issues hold annotation conversations; one private system issue holds explicit atom baselines.
 - Ready batches add private, machine-readable full-atom Before/After snapshots with PR, preview-pack, commit, hash, atom, issue, and batch identity. Preview URLs are provenance only; GitHub snapshots and commits are the durable recovery path.
+- Preview-only atoms carry title and intended hub ids in the validated After snapshot. The authenticated dashboard exposes only that sanitized target identity so Review Mode can roll one new-content action through global, hub, and atom navigation without adding private metadata to the public pack.
 - Live access uses GitHub OAuth plus a private-repository collaborator check.
 - Local access uses server-side `gh` authentication through `npm run review`.
 - Review data never enters the public pack.

@@ -1,7 +1,17 @@
+import json
 import unittest
+from pathlib import Path
 
-from scripts.record_review_comparison import atom_snapshot, preview_allowed
-from scripts.local_review_server import validate_comparison_metadata
+from scripts.record_review_comparison import (
+    atom_snapshot,
+    not_present_snapshot,
+    preview_allowed,
+)
+from scripts.local_review_server import (
+    ALLOWED_HUB_IDS,
+    review_target_metadata,
+    validate_comparison_metadata,
+)
 
 
 class ReviewComparisonTests(unittest.TestCase):
@@ -79,6 +89,57 @@ class ReviewComparisonTests(unittest.TestCase):
             }
         )
         self.assertEqual(metadata["before"]["source"], "not-present")
+
+    def test_review_target_metadata_requires_a_current_manifest_hub(self):
+        atom = {
+            "id": "navigating-the-app",
+            "title": "Navigating the app",
+            "summary": "Move around myClick.",
+            "hubs": ["getting-oriented"],
+            "bodyHtml": "",
+            "contentHash": "a" * 64,
+            "blocks": [],
+        }
+        self.assertEqual(
+            review_target_metadata(atom, "navigating-the-app"),
+            {
+                "id": "navigating-the-app",
+                "title": "Navigating the app",
+                "hubs": ["getting-oriented"],
+            },
+        )
+        self.assertIn("getting-oriented", ALLOWED_HUB_IDS)
+        atom["hubs"] = ["getting-oriented", "not-current"]
+        with self.assertRaisesRegex(ValueError, "current Help hub"):
+            review_target_metadata(atom, "navigating-the-app")
+
+    def test_review_api_hub_allowlist_matches_built_manifest(self):
+        pack = json.loads(
+            (Path(__file__).parents[1] / "dist/pack/pack.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        self.assertEqual(
+            ALLOWED_HUB_IDS,
+            {hub["id"] for hub in pack["hubs"]},
+        )
+
+    def test_not_present_snapshot_keeps_new_atom_target_metadata(self):
+        after = {
+            "id": "navigating-the-app",
+            "title": "Navigating the app",
+            "summary": "Move around myClick.",
+            "hubs": ["getting-oriented"],
+            "bodyHtml": "<p>Use the tab bar.</p>",
+            "contentHash": "a" * 64,
+            "blocks": [],
+        }
+        before = not_present_snapshot(after)
+        self.assertEqual(before["id"], after["id"])
+        self.assertEqual(before["title"], after["title"])
+        self.assertEqual(before["hubs"], after["hubs"])
+        self.assertEqual(before["summary"], "Not present in your reviewed version.")
+        self.assertEqual(before["blocks"], [])
 
 
 if __name__ == "__main__":

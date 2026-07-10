@@ -93,6 +93,23 @@ def atom_snapshot(pack: dict, atom_id: str) -> dict:
     return snapshot
 
 
+def not_present_snapshot(after: dict) -> dict:
+    atom_id = str(after.get("id") or "")
+    if not ID_RE.fullmatch(atom_id):
+        raise ValueError("new atom has an invalid id")
+    return {
+        "id": atom_id,
+        "title": str(after.get("title") or ""),
+        "summary": "Not present in your reviewed version.",
+        "hubs": list(after.get("hubs") or []),
+        "bodyHtml": "",
+        "contentHash": hashlib.sha256(
+            f"not-present:{atom_id}".encode("utf-8")
+        ).hexdigest(),
+        "blocks": [],
+    }
+
+
 def baseline_snapshot(atom_id: str) -> dict | None:
     issues = gh_json(
         "issue",
@@ -182,17 +199,21 @@ def main() -> int:
     atom_id = annotation["atomId"]
     before_pack, _ = load_pack(args.before_pack)
     after_pack, after_hash = load_pack(args.after_pack)
+    after = atom_snapshot(after_pack, atom_id)
     baseline = baseline_snapshot(atom_id)
     if baseline and baseline.get("atomSnapshot"):
         before = {"source": "last-reviewed", "atom": baseline["atomSnapshot"]}
     elif annotation.get("atomSnapshot"):
         before = {"source": "comment-created", "atom": annotation["atomSnapshot"]}
+    elif not any(
+        item.get("id") == atom_id for item in before_pack.get("atoms", [])
+    ):
+        before = {"source": "not-present", "atom": not_present_snapshot(after)}
     else:
         before = {
             "source": "comment-created",
             "atom": atom_snapshot(before_pack, atom_id),
         }
-    after = atom_snapshot(after_pack, atom_id)
 
     pr = gh_json(
         "pr",
