@@ -593,9 +593,15 @@ test("structured comparison metadata preserves preview pack and commit identity"
 });
 
 test("preview URL allowlist blocks SSRF, credentials and deceptive hosts", () => {
-  assert.equal(Store.previewUrlAllowed("https://myclick.camera/help/pack/pack.json"), true);
   assert.equal(
-    Store.previewUrlAllowed("https://myclick-abc-carlheinmosterts-projects.vercel.app/help/pack/pack.json"),
+    Store.previewUrlAllowed("https://myclick.camera/help/pack/pack.json", true),
+    true
+  );
+  assert.equal(
+    Store.previewUrlAllowed(
+      "https://myclick-abc-carlheinmosterts-projects.vercel.app/help/pack/pack.json",
+      true
+    ),
     true
   );
   assert.equal(Store.previewUrlAllowed("https://myclick.camera.evil.example/help/pack/pack.json"), false);
