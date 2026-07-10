@@ -592,6 +592,35 @@ test("structured comparison metadata preserves preview pack and commit identity"
   );
 });
 
+test("new atoms accept an explicit not-present Before snapshot", () => {
+  const emptyBefore = atomSnapshot("one", "a".repeat(64), [
+    { id: "b-111111111111", contentHash: "b".repeat(64) },
+  ]);
+  const after = atomSnapshot("one", "c".repeat(64), [
+    { id: "b-111111111111", contentHash: "d".repeat(64) },
+  ]);
+  const metadata = Store.validateComparisonMetadata({
+    schemaVersion: 1,
+    batchId: "new-atom-review",
+    atomId: "one",
+    issueNumber: 16,
+    pullRequest: {
+      number: 15,
+      url: "https://github.com/carlheinmostert/myclick-help/pull/15",
+    },
+    preview: {
+      baseUrl: "https://myclick-new-atom-carlheinmosterts-projects.vercel.app",
+      packUrl: "https://myclick-new-atom-carlheinmosterts-projects.vercel.app/help/pack/pack.json",
+      packSha256: "e".repeat(64),
+    },
+    commits: { base: "a".repeat(40), head: "b".repeat(40) },
+    before: { source: "not-present", atom: emptyBefore },
+    after: { atom: after },
+    createdAt: "2026-07-10T08:00:00.000Z",
+  });
+  assert.equal(metadata.before.source, "not-present");
+});
+
 test("preview URL allowlist blocks SSRF, credentials and deceptive hosts", () => {
   assert.equal(
     Store.previewUrlAllowed("https://myclick.camera/help/pack/pack.json", true),
