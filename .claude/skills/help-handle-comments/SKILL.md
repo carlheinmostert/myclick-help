@@ -32,7 +32,9 @@ gh issue list --repo carlheinmostert/myclick-help \
   --json number,title,body,labels,url
 ```
 
-Validate `compositionId`, `atomId`, stable `blockId`, quote/context, pack version, content hash, original snapshot, and annotation type. Ignore the `help-review:system` baseline issue. Group eligible `fix-this` threads into one coherent batch; do not drag unrelated authoring into it.
+Validate `compositionId`, `atomId`, stable `blockId`, quote/context, pack version, content hash, original snapshot, annotation type, and any structured `reviewContext`. Ignore the `help-review:system` baseline issue. Group eligible `fix-this` threads into one coherent batch; do not drag unrelated authoring into it.
+
+When `reviewContext.kind` is `comparison-after`, verify its parent issue, batch id, PR, preview-pack hash, base commit, and head commit against the parent's durable comparison comment. The child belongs to that existing review batch and content PR. Continue work on the recorded PR head/preview branch, update the same PR and rebuild its preview; do not create one PR per child. Never recover this relationship from prose, issue titles, or pasted URLs.
 
 ## Discuss-this
 
@@ -69,7 +71,7 @@ gh label create help-review:awaiting-agent --repo carlheinmostert/myclick-help -
 
 5. Confirm `dist/pack/pack.json` contains no `myclick-help-review:v1`, `help-review:`, reviewer identity, issue number, or issue URL.
 6. Push and open a Help PR. The body lists the handled issue numbers but does not use auto-close keywords.
-7. Create a Vercel preview by running `scripts/sync_to_myclick_web.py` into an isolated `myClick` web worktree, committing only `web/help/` and the unchanged Review API vendored files, then `vercel` preview from `web/`. Do not production-deploy.
+7. Create a Vercel preview by running `scripts/sync_to_myclick_web.py` into an isolated `myClick` web worktree, committing only `web/help/` and the unchanged Review API vendored files, then `vercel` preview from `web/`. Do not production-deploy. For a comparison child, update the preview branch already recorded in `reviewContext` rather than opening a parallel preview branch.
 8. For every handled issue, run `scripts/record_review_comparison.py` with the issue, PR, exact pre-change pack, exact preview pack, preview base URL, and one batch id. First run without `--post` and inspect the metadata; then run with `--post`. The script records:
    - Before from the last-reviewed full atom snapshot when available, otherwise the comment-created full atom snapshot;
    - After from the exact pack deployed to the PR preview;

@@ -103,6 +103,11 @@ async function mountReviewHierarchy(url, html, enabled = true) {
   window.CSS ||= {};
   window.CSS.escape ||= (value) => String(value).replace(/"/g, "\\\"");
   window.HTMLElement.prototype.scrollIntoView = function () {};
+  window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+  window.HTMLDialogElement.prototype.close = function () {
+    this.open = false;
+    this.dispatchEvent(new window.Event("close"));
+  };
   window.sessionStorage.setItem("helpReviewEnabled", String(enabled));
   const calls = [];
   window.fetch = async (requestUrl) => {
@@ -176,10 +181,22 @@ async function mountComparison(fixture, options = {}) {
   window.CSS ||= {};
   window.CSS.escape ||= (value) => String(value).replace(/"/g, "\\\"");
   window.HTMLElement.prototype.scrollIntoView = function () {};
+  window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+  window.HTMLDialogElement.prototype.close = function () {
+    this.open = false;
+    this.dispatchEvent(new window.Event("close"));
+  };
   let comparisonCalls = 0;
+  const requests = [];
+  let createdThread = null;
   window.fetch = async (requestUrl, init = {}) => {
     const request = new URL(requestUrl, window.location.href);
     const action = request.searchParams.get("action");
+    requests.push({
+      action,
+      method: init.method || "GET",
+      body: init.body ? JSON.parse(init.body) : null,
+    });
     if (action === "session") {
       return response({
         authenticated: true,
@@ -189,15 +206,47 @@ async function mountComparison(fixture, options = {}) {
     }
     if (action === "comparison") {
       comparisonCalls += 1;
-      return response(Object.hasOwn(options, "after")
+      const value = Object.hasOwn(options, "after")
         ? comparisonResponse(fixture, options.after)
-        : comparisonResponse(fixture));
+        : comparisonResponse(fixture);
+      if (createdThread) value.threads = [value.thread, createdThread];
+      return response(value);
     }
     if (action === "item") {
-      return response({ threads: [], baseline: null });
+      return response({ threads: createdThread ? [createdThread] : [], baseline: null });
     }
     if (action === "dashboard") {
-      return response({ threads: [], baselines: {} });
+      return response({
+        threads: createdThread ? [{
+          number: createdThread.number,
+          state: "open",
+          awaitingAgent: true,
+          annotation: createdThread.annotation,
+        }] : [],
+        baselines: {},
+      });
+    }
+    if (action === "create-thread" && init.method === "POST") {
+      createdThread = {
+        number: 99,
+        state: "open",
+        stateLabel: "Awaiting agent",
+        awaitingAgent: true,
+        awaitingCarl: false,
+        url: "https://github.com/carlheinmostert/myclick-help/issues/99",
+        createdAt: "2026-07-10T09:00:00Z",
+        author: { login: "reviewer", association: "owner" },
+        annotation: {
+          atomId: fixture.atomId,
+          blockId: JSON.parse(init.body).blockId,
+          type: JSON.parse(init.body).type,
+          quote: JSON.parse(init.body).quote,
+          comment: JSON.parse(init.body).comment,
+          originalSnapshot: JSON.parse(init.body).originalSnapshot,
+        },
+        comments: [],
+      };
+      return response({ number: 99, url: createdThread.url });
     }
     if (action === "reply-thread" && init.method === "POST") {
       return response({ ok: true });
@@ -228,6 +277,7 @@ async function mountComparison(fixture, options = {}) {
     window,
     overlay,
     comparisonCalls: () => comparisonCalls,
+    requests,
   };
 }
 
@@ -335,6 +385,105 @@ test("new atom fixture renders empty Before and every inline block as Added", as
   const after = overlay.querySelector(".review-comparison-after");
   assert.match(after.textContent, /Move around myClick/);
   assert.doesNotMatch(after.textContent, /Before summary/);
+  mounted.dom.window.close();
+});
+
+test("After pane binds text, paragraph and media annotation controls only", async () => {
+  const fixture = JSON.parse(JSON.stringify(fixtures.newAtom));
+  fixture.after.diagramSnapshot = {
+    id: "navigation-map",
+    alt: "Navigation map",
+    svg: "<svg viewBox=\"0 0 10 10\"><path d=\"M0 0h10v10z\"/></svg>",
+    reviewBlockId: "b-123456789abc",
+    contentHash: "a".repeat(64),
+    hotspots: [],
+  };
+  const mounted = await mountComparison(fixture);
+  const { window, overlay } = mounted;
+  const before = overlay.querySelector(".review-comparison-before");
+  const after = overlay.querySelector(".review-comparison-after");
+  assert.equal(before.querySelector(".review-block-comment"), null);
+  assert.ok(after.querySelector('[data-help-block-id="b-newatom000001"] .review-block-comment'));
+  assert.ok(after.querySelector('[data-help-media-identity="diagram:navigation-map"] .review-block-comment'));
+
+  const text = after.querySelector('[data-help-block-id="b-newatom000001"]').firstChild;
+  const range = window.document.createRange();
+  range.setStart(text, 4);
+  range.setEnd(text, 15);
+  range.getBoundingClientRect = () => ({ left: 50, bottom: 90 });
+  const selection = window.getSelection();
+  selection.removeAllRanges();
+  selection.addRange(range);
+  window.document.dispatchEvent(new window.Event("selectionchange"));
+  const toolbar = window.document.querySelector(".review-selection-toolbar");
+  assert.equal(toolbar.hidden, false);
+  assert.deepEqual(
+    Array.from(toolbar.querySelectorAll("button")).map((button) => button.textContent),
+    ["Fix this", "Discuss this"]
+  );
+  assert.equal(toolbar.style.position, "fixed");
+  mounted.dom.window.close();
+});
+
+test("comparison annotation posts trusted After target and refreshes overlay in place", async () => {
+  const mounted = await mountComparison(fixtures.newAtom);
+  const { window } = mounted;
+  const overlay = mounted.overlay;
+  modeButton(overlay, "updated-only").click();
+  const sync = overlay.querySelector(".review-sync-toggle input");
+  sync.checked = false;
+  sync.dispatchEvent(new window.Event("change", { bubbles: true }));
+  const blockButton = overlay.querySelector(
+    '.review-comparison-after [data-help-block-id="b-newatom000001"] .review-block-comment'
+  );
+  blockButton.click();
+  const composer = window.document.querySelector(".review-composer");
+  composer.querySelector("textarea").value = "Clarify this navigation step.";
+  composer.querySelector("form").dispatchEvent(
+    new window.Event("submit", { bubbles: true, cancelable: true })
+  );
+  await waitFor(() => mounted.comparisonCalls() === 2, "Comparison did not refresh");
+  const refreshed = await waitFor(
+    () => window.document.querySelector('.review-comparison[data-mode="updated-only"]'),
+    "Comparison did not remain open after creating a thread"
+  );
+  await waitFor(
+    () => refreshed.querySelector('[data-issue="99"]'),
+    "New child thread did not appear immediately"
+  );
+  const request = mounted.requests.find((entry) => entry.action === "create-thread");
+  assert.deepEqual({
+    parentIssueNumber: request.body.parentIssueNumber,
+    comparisonSide: request.body.comparisonSide,
+    atomId: request.body.atomId,
+    blockId: request.body.blockId,
+  }, {
+    parentIssueNumber: 16,
+    comparisonSide: "after",
+    atomId: "navigating-the-app",
+    blockId: "b-newatom000001",
+  });
+  assert.equal(refreshed.querySelector(".review-sync-toggle input").checked, false);
+  mounted.dom.window.close();
+});
+
+test("inline and mobile After views remain commentable while Before is inert", async () => {
+  const mounted = await mountComparison(fixtures.existingAtom);
+  const { window, overlay } = mounted;
+  modeButton(overlay, "inline").click();
+  assert.ok(
+    overlay.querySelector(
+      '.review-comparison-inline-host [data-help-block-id="b-change000001"] .review-block-comment'
+    )
+  );
+
+  Object.defineProperty(window, "innerWidth", { configurable: true, value: 540 });
+  modeButton(overlay, "side-by-side").click();
+  overlay.querySelector('[data-mobile-side="after"]').click();
+  assert.equal(overlay.dataset.mobileSide, "after");
+  assert.equal(overlay.querySelector(".review-comparison-after").hidden, false);
+  assert.ok(overlay.querySelector(".review-comparison-after .review-block-comment"));
+  assert.equal(overlay.querySelector(".review-comparison-before .review-block-comment"), null);
   mounted.dom.window.close();
 });
 

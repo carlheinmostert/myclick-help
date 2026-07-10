@@ -9,6 +9,7 @@ from scripts.record_review_comparison import (
 )
 from scripts.local_review_server import (
     ALLOWED_HUB_IDS,
+    comparison_child_annotation,
     review_target_metadata,
     validate_comparison_metadata,
 )
@@ -140,6 +141,77 @@ class ReviewComparisonTests(unittest.TestCase):
         self.assertEqual(before["hubs"], after["hubs"])
         self.assertEqual(before["summary"], "Not present in your reviewed version.")
         self.assertEqual(before["blocks"], [])
+
+    def test_local_server_derives_comparison_child_from_after_snapshot(self):
+        after = {
+            "id": "navigating-the-app",
+            "title": "Navigating the app",
+            "summary": "Move around myClick.",
+            "hubs": ["getting-oriented"],
+            "bodyHtml": "",
+            "contentHash": "a" * 64,
+            "blocks": [
+                {
+                    "id": "b-123456789abc",
+                    "tag": "p",
+                    "contentHash": "b" * 64,
+                    "snapshot": "Use the tab bar.",
+                }
+            ],
+        }
+        comparison = validate_comparison_metadata(
+            {
+                "schemaVersion": 1,
+                "batchId": "new-atom-review",
+                "atomId": "navigating-the-app",
+                "issueNumber": 16,
+                "pullRequest": {
+                    "number": 15,
+                    "url": "https://github.com/carlheinmostert/myclick-help/pull/15",
+                },
+                "preview": {
+                    "baseUrl": "https://myclick-new-atom-carlheinmosterts-projects.vercel.app",
+                    "packUrl": "https://myclick-new-atom-carlheinmosterts-projects.vercel.app/help/pack/pack.json",
+                    "packSha256": "c" * 64,
+                },
+                "commits": {"base": "d" * 40, "head": "e" * 40},
+                "before": {
+                    "source": "not-present",
+                    "atom": {
+                        **after,
+                        "bodyHtml": "",
+                        "contentHash": "f" * 64,
+                        "blocks": [],
+                    },
+                },
+                "after": {"atom": after},
+                "createdAt": "2026-07-10T08:00:00.000Z",
+            }
+        )
+        annotation = comparison_child_annotation(
+            {
+                "parentIssueNumber": 16,
+                "comparisonSide": "after",
+                "atomId": "navigating-the-app",
+                "blockId": "b-123456789abc",
+                "quote": "tab bar",
+                "type": "fix-this",
+                "comment": "Clarify this.",
+            },
+            comparison,
+        )
+        self.assertEqual(annotation["originalSnapshot"], "Use the tab bar.")
+        self.assertEqual(annotation["reviewContext"]["pullRequest"]["number"], 15)
+        with self.assertRaisesRegex(ValueError, "trusted After"):
+            comparison_child_annotation(
+                {
+                    **annotation,
+                    "parentIssueNumber": 16,
+                    "comparisonSide": "before",
+                    "comment": "Forged.",
+                },
+                comparison,
+            )
 
 
 if __name__ == "__main__":

@@ -165,6 +165,105 @@ def validate_annotation(value: dict) -> dict:
     return clean
 
 
+def comparison_child_annotation(value: dict, comparison: dict) -> dict:
+    if value.get("comparisonSide") != "after":
+        raise ValueError("only the trusted After comparison can receive new comments")
+    parent = int(value.get("parentIssueNumber") or 0)
+    if parent < 1 or parent != comparison["issueNumber"]:
+        raise ValueError("comparison parent issue does not match")
+    atom_id = str(value.get("atomId") or "").strip()
+    if atom_id != comparison["atomId"]:
+        raise ValueError("comparison atom does not match")
+    block_id = str(value.get("blockId") or "").strip()
+    after = comparison["after"]["atom"]
+    target = next(
+        (block for block in after.get("blocks", []) if block.get("id") == block_id),
+        None,
+    )
+    media_identity = str(value.get("mediaIdentity") or "").replace("\0", "").strip()
+    diagram = after.get("diagramSnapshot")
+    if not target and diagram and diagram.get("reviewBlockId") == block_id:
+        expected_media = f"diagram:{diagram['id']}"
+        if media_identity and media_identity != expected_media:
+            raise ValueError("media identity does not match durable After snapshot")
+        media_identity = expected_media
+        target = {
+            "id": block_id,
+            "contentHash": diagram["contentHash"],
+            "snapshot": diagram.get("alt") or diagram["id"],
+        }
+    if not target:
+        raise ValueError("block is not present in the durable After snapshot")
+    if media_identity:
+        expected_diagram = f"diagram:{diagram['id']}" if diagram else ""
+        if media_identity.startswith("diagram:"):
+            if (
+                media_identity != expected_diagram
+                or block_id != diagram.get("reviewBlockId")
+            ):
+                raise ValueError(
+                    "media identity is not present in the durable After snapshot"
+                )
+        else:
+            icon_match = re.fullmatch(
+                r"concept-icon:([a-z0-9][a-z0-9:-]{0,127})", media_identity
+            )
+            icon_id = icon_match.group(1) if icon_match else ""
+            if not icon_id or not re.search(
+                rf"""data-icon-id=["']{re.escape(icon_id)}["']""",
+                after.get("bodyHtml") or "",
+            ):
+                raise ValueError(
+                    "media identity is not present in the durable After snapshot"
+                )
+    snapshot = str(target.get("snapshot") or media_identity).replace("\0", "").strip()
+    if not snapshot:
+        raise ValueError("durable After block snapshot is empty")
+    quote_text = str(value.get("quote") or snapshot).replace("\0", "").strip()
+    normalized_snapshot = " ".join(snapshot.split())
+    normalized_quote = " ".join(quote_text.split())
+    offset = normalized_snapshot.find(normalized_quote)
+    if offset < 0:
+        raise ValueError("selected quote is not present in the durable After block")
+    prefix = str(value.get("prefix") or "").replace("\0", "").strip()
+    suffix = str(value.get("suffix") or "").replace("\0", "").strip()
+    if prefix and not normalized_snapshot[: max(0, offset)].rstrip().endswith(
+        " ".join(prefix.split())
+    ):
+        raise ValueError("selected prefix does not match the durable After block")
+    if suffix and not normalized_snapshot[offset + len(normalized_quote) :].lstrip().startswith(
+        " ".join(suffix.split())
+    ):
+        raise ValueError("selected suffix does not match the durable After block")
+    annotation = validate_annotation(
+        {
+            "compositionId": f"atom:{atom_id}",
+            "atomId": atom_id,
+            "blockId": block_id,
+            "quote": quote_text,
+            "prefix": prefix,
+            "suffix": suffix,
+            "mediaIdentity": media_identity,
+            "packVersion": f"preview-pr-{comparison['pullRequest']['number']}",
+            "contentHash": target["contentHash"],
+            "originalSnapshot": snapshot,
+            "atomSnapshot": after,
+            "type": value.get("type"),
+            "comment": value.get("comment"),
+            "pageUrl": "",
+        }
+    )
+    annotation["reviewContext"] = {
+        "kind": "comparison-after",
+        "parentIssueNumber": parent,
+        "batchId": comparison["batchId"],
+        "pullRequest": comparison["pullRequest"],
+        "preview": comparison["preview"],
+        "commits": comparison["commits"],
+    }
+    return annotation
+
+
 def validate_atom_snapshot(value: dict, expected_id: str | None = None) -> dict:
     if not isinstance(value, dict):
         raise ValueError("full atom snapshot is required")
@@ -205,7 +304,24 @@ def validate_atom_snapshot(value: dict, expected_id: str | None = None) -> dict:
         "blocks": clean_blocks,
     }
     if value.get("diagramSnapshot"):
-        clean["diagramSnapshot"] = value["diagramSnapshot"]
+        diagram = value["diagramSnapshot"]
+        diagram_id = str(diagram.get("id") or "").strip()
+        review_block_id = str(diagram.get("reviewBlockId") or "").strip()
+        diagram_hash = str(diagram.get("contentHash") or "").strip()
+        if (
+            not ID_RE.fullmatch(diagram_id)
+            or not BLOCK_RE.fullmatch(review_block_id)
+            or not HASH_RE.fullmatch(diagram_hash)
+        ):
+            raise ValueError("invalid diagram snapshot")
+        clean["diagramSnapshot"] = {
+            "id": diagram_id,
+            "alt": str(diagram.get("alt") or "").replace("\0", "")[:4000],
+            "svg": str(diagram.get("svg") or "").replace("\0", "")[:120000],
+            "reviewBlockId": review_block_id,
+            "contentHash": diagram_hash,
+            "hotspots": list(diagram.get("hotspots") or [])[:100],
+        }
     return clean
 
 
@@ -429,29 +545,55 @@ def issue_list(composition: str) -> list[dict]:
     return output
 
 
-def comparison_for_issue(number: int) -> dict:
-    issue = require_review_issue(number)
-    annotation = parse_annotation(issue.get("body") or "") or {}
+def comparison_metadata_for_issue(number: int, atom_id: str) -> dict:
     comments = gh_pages(f"/repos/{REPO}/issues/{number}/comments")
     comparisons = [
         metadata
         for comment in comments
         if (metadata := parse_comparison_metadata(comment.get("body") or ""))
         and metadata["issueNumber"] == number
-        and metadata["atomId"] == annotation.get("atomId")
+        and metadata["atomId"] == atom_id
     ]
     if not comparisons:
         raise RuntimeError(
             "This Ready-for-review thread has no durable comparison snapshot. "
             "Re-run help-handle-comments."
         )
+    return comparisons[-1]
+
+
+def comparison_for_issue(number: int) -> dict:
+    issue = require_review_issue(number)
+    annotation = parse_annotation(issue.get("body") or "") or {}
+    comparison = comparison_metadata_for_issue(number, annotation["atomId"])
     threads = issue_list(annotation["compositionId"])
     return {
-        "comparison": comparisons[-1],
+        "comparison": comparison,
         "thread": next(
             (thread for thread in threads if thread["number"] == number), None
         ),
+        "threads": [
+            thread
+            for thread in threads
+            if thread["number"] == number
+            or review_context_matches(
+                thread["annotation"].get("reviewContext"), comparison
+            )
+        ],
     }
+
+
+def review_context_matches(context: object, comparison: dict) -> bool:
+    if not isinstance(context, dict):
+        return False
+    return (
+        context.get("kind") == "comparison-after"
+        and context.get("parentIssueNumber") == comparison["issueNumber"]
+        and context.get("batchId") == comparison["batchId"]
+        and context.get("pullRequest") == comparison["pullRequest"]
+        and context.get("preview") == comparison["preview"]
+        and context.get("commits") == comparison["commits"]
+    )
 
 
 def require_review_issue(number: int) -> dict:
@@ -658,7 +800,26 @@ class Handler(SimpleHTTPRequestHandler):
             action = self.action()
             value = self.read_json()
             if action == "create-thread":
-                annotation = validate_annotation(value)
+                if value.get("comparisonSide") or value.get("parentIssueNumber"):
+                    parent = int(value.get("parentIssueNumber") or 0)
+                    parent_issue = require_review_issue(parent)
+                    ownership = thread_ownership(parent_issue)
+                    if (
+                        parent_issue.get("state") != "open"
+                        or not ownership["awaitingCarl"]
+                    ):
+                        raise ValueError(
+                            "parent review issue is not awaiting reviewer action"
+                        )
+                    parent_annotation = parse_annotation(
+                        parent_issue.get("body") or ""
+                    ) or {}
+                    comparison = comparison_metadata_for_issue(
+                        parent, parent_annotation.get("atomId") or ""
+                    )
+                    annotation = comparison_child_annotation(value, comparison)
+                else:
+                    annotation = validate_annotation(value)
                 ensure_label(REVIEW_LABEL, "2f6f6a", "Help Review Mode conversation")
                 type_label = (
                     "help-review:discuss-this"
