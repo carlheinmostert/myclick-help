@@ -31,6 +31,14 @@ ID_RE = re.compile(r"^[a-z0-9][a-z0-9:-]{0,127}$")
 BLOCK_RE = re.compile(r"^b-[a-f0-9]{12}$")
 HASH_RE = re.compile(r"^[a-f0-9]{64}$")
 COMMIT_RE = re.compile(r"^[a-f0-9]{40}$")
+ALLOWED_HUB_IDS = {
+    "getting-oriented",
+    "photographing",
+    "looking-after-people",
+    "running-a-click",
+    "receiving-streams",
+    "school",
+}
 
 
 def gh(method: str, endpoint: str, fields: dict | None = None) -> object:
@@ -199,6 +207,27 @@ def validate_atom_snapshot(value: dict, expected_id: str | None = None) -> dict:
     if value.get("diagramSnapshot"):
         clean["diagramSnapshot"] = value["diagramSnapshot"]
     return clean
+
+
+def review_target_metadata(
+    value: dict, expected_id: str, allowed_hubs: set[str] | None = None
+) -> dict:
+    allowed = allowed_hubs or ALLOWED_HUB_IDS
+    raw_hubs = value.get("hubs") if isinstance(value, dict) else None
+    if (
+        not isinstance(raw_hubs, list)
+        or not raw_hubs
+        or any(
+            not isinstance(hub, str)
+            or not ID_RE.fullmatch(hub)
+            or hub not in allowed
+            for hub in raw_hubs
+        )
+    ):
+        raise ValueError("review target must name only current Help hubs")
+    atom = validate_atom_snapshot(value, expected_id)
+    hubs = list(dict.fromkeys(atom["hubs"]))
+    return {"id": atom["id"], "title": atom["title"], "hubs": hubs}
 
 
 def preview_url_allowed(value: str, pack_only: bool = False) -> bool:
@@ -552,6 +581,33 @@ class Handler(SimpleHTTPRequestHandler):
                     if not annotation or not annotation.get("atomId"):
                         continue
                     ownership = thread_ownership(issue)
+                    target_atom = None
+                    if ownership["awaitingCarl"]:
+                        issue_comments = gh_pages(
+                            f"/repos/{REPO}/issues/{issue['number']}/comments"
+                        )
+                        comparisons = [
+                            metadata
+                            for comment in issue_comments
+                            if (
+                                metadata := parse_comparison_metadata(
+                                    comment.get("body") or ""
+                                )
+                            )
+                            and metadata["issueNumber"] == issue["number"]
+                            and metadata["atomId"] == annotation["atomId"]
+                        ]
+                        snapshot = (
+                            comparisons[-1]["after"]["atom"]
+                            if comparisons
+                            else annotation.get("atomSnapshot")
+                        )
+                        try:
+                            target_atom = review_target_metadata(
+                                snapshot, annotation["atomId"]
+                            )
+                        except (TypeError, ValueError):
+                            target_atom = None
                     comments.append(
                         {
                             "atomId": annotation["atomId"],
@@ -560,6 +616,7 @@ class Handler(SimpleHTTPRequestHandler):
                             "state": issue["state"],
                             "ready": ownership["awaitingCarl"],
                             **ownership,
+                            "targetAtom": target_atom,
                             "annotation": {
                                 "atomId": annotation["atomId"],
                                 "blockId": annotation["blockId"],

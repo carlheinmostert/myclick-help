@@ -192,6 +192,69 @@ test("ready thread subsumes the changed-block representation at the same leaf", 
   );
 });
 
+test("preview-only atom rolls up once through its trusted target hub", () => {
+  const pack = reviewPack();
+  const data = {
+    baselines: {},
+    threads: [{
+      number: 16,
+      state: "open",
+      awaitingCarl: true,
+      atomId: "navigating-the-app",
+      blockId: "b-aaaaaaaaaaaa",
+      targetAtom: {
+        id: "navigating-the-app",
+        title: "Navigating the app",
+        hubs: ["start"],
+      },
+      annotation: {
+        atomId: "navigating-the-app",
+        blockId: "b-aaaaaaaaaaaa",
+        type: "fix-this",
+      },
+    }],
+  };
+  const rollup = Core.actionableHierarchy(pack, data);
+  assert.equal(rollup.total, 1);
+  assert.equal(rollup.hubs.start.count, 1);
+  assert.equal(rollup.atoms["navigating-the-app"].count, 1);
+  assert.equal(rollup.newContent["navigating-the-app"].count, 1);
+  assert.equal(rollup.newContent["navigating-the-app"].title, "Navigating the app");
+  assert.equal(rollup.newContent["navigating-the-app"].actions[0].issueNumber, 16);
+  assert.equal(rollup.orphans["navigating-the-app"], undefined);
+});
+
+test("target metadata never double-counts an atom already in the reviewed pack", () => {
+  const pack = reviewPack();
+  const data = {
+    baselines: {
+      one: {
+        contentHash: "0".repeat(64),
+        blocks: [{ id: "b-111111111111", contentHash: "0".repeat(64) }],
+      },
+    },
+    threads: [{
+      number: 17,
+      state: "open",
+      awaitingCarl: true,
+      targetAtom: { id: "one", title: "One", hubs: ["start"] },
+      annotation: {
+        atomId: "one",
+        blockId: "b-111111111111",
+        type: "fix-this",
+      },
+    }],
+  };
+  const rollup = Core.actionableHierarchy(pack, data);
+  assert.equal(rollup.total, 2);
+  assert.equal(rollup.atoms.one.count, 2);
+  assert.equal(rollup.newContent.one, undefined);
+  assert.deepEqual(
+    rollup.actions.map((action) => action.kind).sort(),
+    ["changed-block", "thread"]
+  );
+});
+
 test("removed baseline block becomes an atom-level navigable orphan", () => {
   const pack = reviewPack();
   const data = {
@@ -619,6 +682,120 @@ test("new atoms accept an explicit not-present Before snapshot", () => {
     createdAt: "2026-07-10T08:00:00.000Z",
   });
   assert.equal(metadata.before.source, "not-present");
+});
+
+test("review target metadata keeps only current manifest hubs and rejects malformed targets", () => {
+  const target = Store.reviewTargetMetadata(
+    atomSnapshot("one", "c".repeat(64), [
+      { id: "b-111111111111", contentHash: "d".repeat(64) },
+    ]),
+    "one",
+    new Set(["start"])
+  );
+  assert.deepEqual(target, {
+    id: "one",
+    title: "Before title",
+    hubs: ["start"],
+  });
+  assert.throws(
+    () => Store.reviewTargetMetadata({
+      ...atomSnapshot("one", "c".repeat(64), [
+        { id: "b-111111111111", contentHash: "d".repeat(64) },
+      ]),
+      hubs: ["not-a-current-hub"],
+    }, "one", new Set(["start"])),
+    /current Help hub/
+  );
+  assert.throws(
+    () => Store.reviewTargetMetadata({
+      ...atomSnapshot("one", "c".repeat(64), [
+        { id: "b-111111111111", contentHash: "d".repeat(64) },
+      ]),
+      id: "../../private",
+    }, "one", new Set(["start"])),
+    /invalid atom snapshot id/
+  );
+});
+
+test("dashboard derives preview-only target metadata from the durable After snapshot", async () => {
+  const annotation = Store.validateAnnotation({
+    compositionId: "atom:navigating-the-app",
+    atomId: "navigating-the-app",
+    blockId: "b-123456789abc",
+    quote: "Navigate",
+    prefix: "",
+    suffix: "",
+    packVersion: "0.4.0",
+    contentHash: "a".repeat(64),
+    originalSnapshot: "Navigate",
+    type: "fix-this",
+    comment: "Add this topic.",
+    pageUrl: "https://myclick.camera/help/atom.html?id=navigating-the-app",
+  });
+  const emptyBefore = {
+    id: "navigating-the-app",
+    title: "Navigating the app",
+    summary: "Not present in your reviewed version.",
+    hubs: ["getting-oriented"],
+    bodyHtml: "",
+    contentHash: "b".repeat(64),
+    blocks: [],
+  };
+  const after = {
+    ...emptyBefore,
+    summary: "Move around myClick.",
+    bodyHtml: '<p data-help-block-id="b-123456789abc" data-help-content-hash="' +
+      "c".repeat(64) + '">Use the tab bar.</p>',
+    contentHash: "d".repeat(64),
+    blocks: [{ id: "b-123456789abc", contentHash: "c".repeat(64) }],
+  };
+  const comparison = Store.comparisonMetadataComment({
+    schemaVersion: 1,
+    batchId: "new-atom-review",
+    atomId: "navigating-the-app",
+    issueNumber: 16,
+    pullRequest: {
+      number: 15,
+      url: "https://github.com/carlheinmostert/myclick-help/pull/15",
+    },
+    preview: {
+      baseUrl: "https://myclick-new-atom-carlheinmosterts-projects.vercel.app",
+      packUrl: "https://myclick-new-atom-carlheinmosterts-projects.vercel.app/help/pack/pack.json",
+      packSha256: "e".repeat(64),
+    },
+    commits: { base: "a".repeat(40), head: "b".repeat(40) },
+    before: { source: "not-present", atom: emptyBefore },
+    after: { atom: after },
+    createdAt: "2026-07-10T08:00:00.000Z",
+  });
+  const issue = {
+    number: 16,
+    state: "open",
+    body: Store.issueBody(annotation),
+    labels: [
+      { name: Store.LABELS.review },
+      { name: Store.LABELS.fix },
+      { name: Store.LABELS.awaitingCarl },
+    ],
+  };
+  const originalFetch = global.fetch;
+  global.fetch = async (url) => {
+    let value;
+    if (url.includes("/issues/16/comments")) value = [{ body: comparison }];
+    else if (url.includes("labels=help-review%3Asystem")) value = [];
+    else value = [issue];
+    return { ok: true, json: async () => value };
+  };
+  try {
+    const value = await Store.dashboard("token", new Set(["getting-oriented"]));
+    assert.deepEqual(value.threads[0].targetAtom, {
+      id: "navigating-the-app",
+      title: "Navigating the app",
+      hubs: ["getting-oriented"],
+    });
+  } finally {
+    global.fetch = originalFetch;
+  }
 });
 
 test("preview URL allowlist blocks SSRF, credentials and deceptive hosts", () => {
