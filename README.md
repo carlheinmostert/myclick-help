@@ -10,9 +10,10 @@
 6. [Concept icons](#concept-icons)
 7. [Authoring](#authoring)
 8. [Publish](#publish)
-9. [Assistant allowlist](#assistant-allowlist)
-10. [Relationship to myClick](#relationship-to-myclick)
-11. [Review Mode](#review-mode)
+9. [Pull request approval](#pull-request-approval)
+10. [Assistant allowlist](#assistant-allowlist)
+11. [Relationship to myClick](#relationship-to-myclick)
+12. [Review Mode](#review-mode)
 
 ## What this is
 
@@ -107,6 +108,13 @@ python3 scripts/sync_to_myclick_web.py /path/to/myClick/web
 
 Do not edit `web/help/` by hand in myClick — it is a vendored snapshot.
 
+## Pull request approval
+
+Carl never approves PRs through GitHub's **Review changes → Approve** UI. GitHub PRs are implementation plumbing and an audit trail.
+
+- For infrastructure, contract, projection, and code PRs, the agent provides a clickable PR link in chat, summarizes the change, risks, checks, and merge recommendation, then obtains Carl's explicit approval in chat before merging.
+- For Help content PRs, Carl reviews and accepts the content in the Help comparison view by resolving/closing its review threads. Publication additionally requires an explicit `help-publish-approved` invocation in chat; GitHub PR approval is not required.
+- Never ask Carl to “approve the PR in GitHub.”
 
 ## Assistant allowlist
 
@@ -129,7 +137,7 @@ In-app Help UI and screen-local “?” consume the pack; they do not own prose.
 
 ## Review Mode
 
-Approved private-repo collaborators can annotate exact text, blocks, diagrams, and concept media on localhost or live Help. GitHub issues preserve each conversation, durable comparison snapshots, and atom review baselines. Ready batches compare the last-reviewed/comment-created atom with the exact PR preview atom without relying on a preview URL remaining alive. Public visitors see no review controls or private state.
+Approved private-repo collaborators can annotate exact text, blocks, diagrams, and concept media on localhost or live Help. GitHub issues preserve each conversation, durable comparison snapshots, and atom review baselines. Ready batches compare the last-reviewed/comment-created atom with the exact PR preview atom without relying on a preview URL remaining alive. Carl reviews and accepts Help content by resolving its threads in this comparison view, then separately invokes `help-publish-approved` in chat. GitHub PR approval is neither requested nor required; the PR is plumbing and an audit trail. Public visitors see no review controls or private state.
 
 - Contract and UX: [`REVIEW_MODE.md`](REVIEW_MODE.md)
 - OAuth, Vercel and fail-closed deployment: [`DEPLOYMENT.md`](DEPLOYMENT.md)

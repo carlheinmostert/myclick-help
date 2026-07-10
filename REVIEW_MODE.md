@@ -160,8 +160,10 @@ Changes are cumulative from the last explicit baseline. Only changed blocks rece
 2. Invoke `help-handle-comments`.
 3. Fixes go to one Help branch/PR and preview; discussions receive an issue reply.
 4. Agent records structured comparison metadata from the exact preview pack, comments with the human summary, then adds `help-review:ready`.
-5. Reviewer opens the full-atom comparison from the drawer or notification spine, reads and replies in-panel, and accepts by closing the thread in Review Mode. **View on GitHub** remains a secondary escape hatch.
-6. Invoke `help-publish-approved` as a separate explicit action. Closing the final thread never merges or publishes automatically.
+5. Reviewer opens the full-atom comparison from the drawer or notification spine, reads and replies in-panel, and accepts by closing the thread in Review Mode. This comparison-thread state is the content-approval record. **View on GitHub** remains a secondary escape hatch.
+6. Carl explicitly invokes `help-publish-approved` in chat as a separate action. Closing the final thread never merges or publishes automatically.
+
+GitHub PR approval is not a workflow state. Carl never needs to use **Review changes → Approve**, and agents must never ask him to approve a Help PR in GitHub. The PR exists for implementation plumbing, checks, merge mechanics, and audit history.
 
 ## Local use
 

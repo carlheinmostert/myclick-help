@@ -139,8 +139,9 @@ Version comes from `manifest.yaml`. Built packs are gitignored; CI rebuilds on m
 
 1. Author edits corpus on a branch.  
 2. `help-author-publish` skill: validate, open **PR** (not direct deploy).  
-3. On merge to `main`, CI validates, builds pack, assembles `deploy/help/` + `deploy/help/pack/`.  
-4. Production host: **`myclick.camera/help/`** and **`myclick.camera/help/pack/`** (Vercel project for the marketing/camera site — wire deploy when that project is ready). Do not disturb `/.well-known/` or `/join`.
+3. For a review batch, Carl accepts content by resolving/closing its Help comparison threads, then explicitly invokes `help-publish-approved` in chat. GitHub PR approval is not part of the gate.
+4. On merge to `main`, CI validates, builds pack, assembles `deploy/help/` + `deploy/help/pack/`.
+5. Production host: **`myclick.camera/help/`** and **`myclick.camera/help/pack/`** (Vercel project for the marketing/camera site — wire deploy when that project is ready). Do not disturb `/.well-known/` or `/join`.
 
 ## Consumers
 
@@ -182,5 +183,6 @@ Review Mode is a private overlay on the same static Help used by the public. The
 - Local access uses server-side `gh` authentication through `npm run review`.
 - Review data never enters the public pack.
 - A resolved issue and a published content batch are separate state transitions.
+- GitHub PRs are plumbing and an audit trail. Carl never needs to use **Review changes → Approve**; comparison-thread closure records content approval, and explicit chat invocation authorizes publication.
 - The comparison endpoint never fetches arbitrary preview URLs. It validates the private issue and the allowlisted source metadata, then returns the stored snapshots to the authenticated Review client.
 - Comparison comments are After-only. The create endpoint derives their atom, stable block, full snapshot, parent batch, PR, preview-pack, and commit metadata from the validated parent review issue; client-supplied Before or arbitrary snapshot targets are rejected.
