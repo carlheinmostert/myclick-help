@@ -174,3 +174,4 @@ Review Mode is a private overlay on the same static Help used by the public. The
 - Review data never enters the public pack.
 - A resolved issue and a published content batch are separate state transitions.
 - The comparison endpoint never fetches arbitrary preview URLs. It validates the private issue and the allowlisted source metadata, then returns the stored snapshots to the authenticated Review client.
+- Comparison comments are After-only. The create endpoint derives their atom, stable block, full snapshot, parent batch, PR, preview-pack, and commit metadata from the validated parent review issue; client-supplied Before or arbitrary snapshot targets are rejected.

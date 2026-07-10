@@ -41,6 +41,7 @@ Private GitHub issues are the durable store. The Review drawer renders the origi
 - The reviewer closes the issue to resolve that thread.
 - One private system issue named `[Help review] Reviewer baselines`, labelled `help-review:system`, stores a JSON map of atom review baselines.
 - Every Ready-for-review fix batch adds a hidden `myclick-help-review-comparison:v1` issue comment. It records PR and deployment identity plus immutable full-atom Before and After snapshots. This is private review metadata and never enters the public pack.
+- A comment created against a comparison's After snapshot is a new review issue, linked to the parent Ready issue by structured `reviewContext`. The server copies batch, PR, preview-pack, and commit identity from the validated parent metadata; it does not accept repository or preview URLs from the browser.
 
 The baseline issue is deliberately separate from content PRs and the public pack. GitHub is already the private, access-controlled durable system; a second database would add operational and privacy surface without improving the workflow.
 
@@ -75,6 +76,23 @@ Every review issue begins with a machine-readable HTML comment:
 ```
 
 The human note and quoted original snapshot follow as Markdown. New atom comments include the complete atom snapshot, including title and intended hub ids; older v1 issues remain readable and receive a full snapshot when their next Ready batch is recorded. API validation constrains ids, hashes, sizes, annotation types, target repository, replies, and close transitions. Before either a reply or close mutation, the API fetches the target issue and verifies the private repository's schema metadata plus `help-review` and annotation-type labels. System and ordinary issues are rejected.
+
+Comments made in a comparison add this server-derived object to the ordinary annotation metadata:
+
+```json
+{
+  "reviewContext": {
+    "kind": "comparison-after",
+    "parentIssueNumber": 16,
+    "batchId": "review-2026-07-10",
+    "pullRequest": {},
+    "preview": {},
+    "commits": {}
+  }
+}
+```
+
+The create endpoint accepts only `comparisonSide: after`. It reloads and validates the parent review issue and its durable comparison comment, requires that the parent is open and awaiting Carl, and resolves the requested block or diagram against `after.atom`. Selected quote context and media identity must exist in that snapshot. A forged Before target, arbitrary block, stale quote, client-supplied URL, or atom absent from the durable After snapshot fails closed. A new atom does not need baseline pack membership because the durable After snapshot is the authority.
 
 Ready batches add a second machine-readable comment:
 
@@ -154,7 +172,7 @@ gh auth status
 npm run review
 ```
 
-Open the printed `127.0.0.1` URL inside Cursor. Open a numbered marker or **Open comments** to read the complete conversation, reply, compare, or refresh without leaving Help. A direct comparison URL has `review=1&compare=1&issue=<number>`. For issue #16 locally, use `http://127.0.0.1:8767/index.html?review=1` and `http://127.0.0.1:8767/atom.html?id=navigating-the-app&review=1&compare=1&issue=16`. Local and live clients use the same `/api/help-review?action=...` contract and the same issue/baseline schemas.
+Open the printed `127.0.0.1` URL inside Cursor. Open a numbered marker or **Open comments** to read the complete conversation, reply, compare, or refresh without leaving Help. A direct comparison URL has `review=1&compare=1&issue=<number>`. For issue #16 locally, use `http://127.0.0.1:8767/index.html?review=1` and `http://127.0.0.1:8767/atom.html?id=navigating-the-app&review=1&compare=1&issue=16`. The After pane, Updated only, current side of Inline diff, and mobile After toggle all support text, whole-block, diagram, and concept-icon comments. Before is intentionally read-only. Local and live clients use the same `/api/help-review?action=...` contract and the same issue/baseline schemas.
 
 ## Actionable notification hierarchy
 
@@ -189,6 +207,8 @@ Ready-for-review entries open the atom at `atom.html?id=<atom>&review=1&compare=
 - Stable block ids align unchanged and changed blocks. A unique content hash is the fallback when an unchanged block's id moved. Added and deleted blocks stay on their respective side.
 - Desktop defaults to two independently rendered panes with synchronized proportional scrolling, an opt-out toggle, alignment spacers, change highlighting, pins, and Previous/Next controls.
 - Narrow layouts show an explicit Before/After switch. Inline diff and Updated only remain available at every width.
+- Annotation controls bind only to trusted review roots. After and the current side of Inline diff carry durable After block identities; Before never receives create controls. The selection toolbar is viewport-positioned so it stays usable inside independently scrolling panes.
+- Creating an After annotation preserves the selected comparison mode and scroll-sync preference, refreshes the private dashboard counts, reopens the same parent comparison, and displays the linked child thread without a page navigation.
 - The issue conversation, reply composer, and resolve action stay in the comparison panel. Resolving does not merge or publish. **Mark reviewed** remains on the published atom, because advancing a baseline against an unmerged preview would be incorrect.
 - Pack HTML is rebuilt through an allowlisted DOM policy before insertion. GitHub prose remains plain text plus explicit HTTP(S) links.
 

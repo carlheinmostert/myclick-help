@@ -684,6 +684,123 @@ test("new atoms accept an explicit not-present Before snapshot", () => {
   assert.equal(metadata.before.source, "not-present");
 });
 
+test("comparison child annotation inherits durable After metadata and target", () => {
+  const after = atomSnapshot("one", "c".repeat(64), [
+    {
+      id: "b-111111111111",
+      contentHash: "d".repeat(64),
+      snapshot: "Current preview words only.",
+    },
+  ]);
+  const comparison = Store.validateComparisonMetadata({
+    schemaVersion: 1,
+    batchId: "review-2026-07-10",
+    atomId: "one",
+    issueNumber: 16,
+    pullRequest: {
+      number: 15,
+      url: "https://github.com/carlheinmostert/myclick-help/pull/15",
+    },
+    preview: {
+      baseUrl: "https://myclick-new-atom-carlheinmosterts-projects.vercel.app",
+      packUrl: "https://myclick-new-atom-carlheinmosterts-projects.vercel.app/help/pack/pack.json",
+      packSha256: "e".repeat(64),
+    },
+    commits: { base: "a".repeat(40), head: "b".repeat(40) },
+    before: {
+      source: "not-present",
+      atom: {
+        id: "one",
+        title: "Before title",
+        summary: "Not present.",
+        hubs: ["start"],
+        bodyHtml: "",
+        contentHash: "f".repeat(64),
+        blocks: [],
+      },
+    },
+    after: { atom: after },
+    createdAt: "2026-07-10T08:00:00.000Z",
+  });
+  const annotation = Store.comparisonChildAnnotation({
+    parentIssueNumber: 16,
+    comparisonSide: "after",
+    atomId: "one",
+    blockId: "b-111111111111",
+    quote: "preview words",
+    prefix: "Current ",
+    suffix: " only.",
+    type: "fix-this",
+    comment: "Clarify this.",
+  }, comparison);
+  assert.equal(annotation.originalSnapshot, "Current preview words only.");
+  assert.equal(annotation.contentHash, "d".repeat(64));
+  assert.equal(annotation.atomSnapshot.contentHash, "c".repeat(64));
+  assert.deepEqual(annotation.reviewContext, {
+    kind: "comparison-after",
+    parentIssueNumber: 16,
+    batchId: "review-2026-07-10",
+    pullRequest: comparison.pullRequest,
+    preview: comparison.preview,
+    commits: comparison.commits,
+  });
+  assert.equal(Store.reviewContextMatches(annotation.reviewContext, comparison), true);
+  assert.equal(Store.reviewContextMatches({
+    ...annotation.reviewContext,
+    pullRequest: { number: 999, url: "https://example.invalid" },
+  }, comparison), false);
+});
+
+test("comparison child annotation rejects Before, arbitrary blocks and stale quotes", () => {
+  const after = atomSnapshot("one", "c".repeat(64), [
+    {
+      id: "b-111111111111",
+      contentHash: "d".repeat(64),
+      snapshot: "Current preview words only.",
+    },
+  ]);
+  const comparison = Store.validateComparisonMetadata({
+    schemaVersion: 1,
+    batchId: "review-2026-07-10",
+    atomId: "one",
+    issueNumber: 8,
+    pullRequest: {
+      number: 12,
+      url: "https://github.com/carlheinmostert/myclick-help/pull/12",
+    },
+    preview: {
+      baseUrl: "https://myclick-existing-carlheinmosterts-projects.vercel.app",
+      packUrl: "https://myclick-existing-carlheinmosterts-projects.vercel.app/help/pack/pack.json",
+      packSha256: "e".repeat(64),
+    },
+    commits: { base: "a".repeat(40), head: "b".repeat(40) },
+    before: { source: "comment-created", atom: after },
+    after: { atom: after },
+    createdAt: "2026-07-10T08:00:00.000Z",
+  });
+  const valid = {
+    parentIssueNumber: 8,
+    comparisonSide: "after",
+    atomId: "one",
+    blockId: "b-111111111111",
+    quote: "preview words",
+    type: "discuss-this",
+    comment: "Discuss this.",
+  };
+  assert.throws(
+    () => Store.comparisonChildAnnotation({ ...valid, comparisonSide: "before" }, comparison),
+    /After comparison/
+  );
+  assert.throws(
+    () => Store.comparisonChildAnnotation({ ...valid, blockId: "b-222222222222" }, comparison),
+    /durable After snapshot/
+  );
+  assert.throws(
+    () => Store.comparisonChildAnnotation({ ...valid, quote: "obsolete words" }, comparison),
+    /durable After block/
+  );
+});
+
 test("review target metadata keeps only current manifest hubs and rejects malformed targets", () => {
   const target = Store.reviewTargetMetadata(
     atomSnapshot("one", "c".repeat(64), [
