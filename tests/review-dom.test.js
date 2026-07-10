@@ -209,7 +209,6 @@ async function mountComparison(fixture, options = {}) {
       const value = Object.hasOwn(options, "after")
         ? comparisonResponse(fixture, options.after)
         : comparisonResponse(fixture);
-      if (createdThread) value.threads = [value.thread, createdThread];
       return response(value);
     }
     if (action === "item") {
@@ -243,10 +242,14 @@ async function mountComparison(fixture, options = {}) {
           quote: JSON.parse(init.body).quote,
           comment: JSON.parse(init.body).comment,
           originalSnapshot: JSON.parse(init.body).originalSnapshot,
+          reviewContext: {
+            kind: "comparison-after",
+            parentIssueNumber: fixture.issueNumber,
+          },
         },
         comments: [],
       };
-      return response({ number: 99, url: createdThread.url });
+      return response({ number: 99, url: createdThread.url, thread: createdThread });
     }
     if (action === "reply-thread" && init.method === "POST") {
       return response({ ok: true });
