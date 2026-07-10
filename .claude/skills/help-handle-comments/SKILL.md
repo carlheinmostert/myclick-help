@@ -36,7 +36,7 @@ Validate `compositionId`, `atomId`, stable `blockId`, quote/context, pack versio
 
 ## Discuss-this
 
-Read the atom and relevant product truth. Reply in the issue with the concrete answer or decision needed. Do not edit content unless agreement has emerged in the thread. Keep the issue open. When a complete answer is ready for Carl, add `help-review:ready`.
+Read the atom and relevant product truth. Reply in the issue with the concrete answer or decision needed. GitHub replies appear directly in Carl's Help Review drawer, so write them as the complete in-panel handoff rather than assuming he will open GitHub. Do not edit content unless agreement has emerged in the thread. Keep the issue open. When a complete answer is ready for Carl, add `help-review:ready`.
 
 ## Fix-this batch
 
@@ -66,3 +66,5 @@ For each fix issue, add one comment containing:
 - updated atom link on the preview.
 
 Then add `help-review:ready`. Do not close the issue. Carl reviews the preview and closes accepted threads in Review Mode. Report unresolved discussions and any anchor that moved to **Changed or removed**.
+
+Carl can continue the conversation with the drawer's inline reply composer. Treat each new comment as part of the same issue conversation; do not create a replacement issue.

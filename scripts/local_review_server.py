@@ -20,6 +20,8 @@ REVIEW_LABEL = "help-review"
 SYSTEM_LABEL = "help-review:system"
 BODY_START = "<!-- myclick-help-review:v1\n"
 BODY_END = "\n-->"
+NOTE_START = "\n\n## Reviewer note\n\n"
+NOTE_END = "\n\n## Original block snapshot\n\n"
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9:-]{0,127}$")
 BLOCK_RE = re.compile(r"^b-[a-f0-9]{12}$")
 HASH_RE = re.compile(r"^[a-f0-9]{64}$")
@@ -35,6 +37,19 @@ def gh(method: str, endpoint: str, fields: dict | None = None) -> object:
             command.extend(["-f", f"{key}={value}"])
     result = subprocess.run(command, check=True, text=True, capture_output=True)
     return json.loads(result.stdout) if result.stdout.strip() else {}
+
+
+def gh_pages(endpoint: str) -> list:
+    output = []
+    for page in range(1, 101):
+        separator = "&" if "?" in endpoint else "?"
+        values = gh("GET", f"{endpoint}{separator}per_page=100&page={page}")
+        if not isinstance(values, list):
+            raise ValueError("GitHub paginated response must be an array")
+        output.extend(values)
+        if len(values) < 100:
+            return output
+    raise ValueError("GitHub conversation exceeds the supported pagination limit")
 
 
 def current_user() -> dict:
@@ -69,6 +84,15 @@ def parse_annotation(body: str) -> dict | None:
         return json.loads(body[start + len(BODY_START) : end])
     except json.JSONDecodeError:
         return None
+
+
+def parse_reviewer_note(body: str) -> str:
+    start = body.find(NOTE_START)
+    if start < 0:
+        return ""
+    start += len(NOTE_START)
+    end = body.find(NOTE_END, start)
+    return body[start : end if end >= 0 else None].replace("\0", "").strip()[:8000]
 
 
 def validate_annotation(value: dict) -> dict:
@@ -138,18 +162,17 @@ def issue_body(annotation: dict) -> str:
 
 
 def issue_list(composition: str) -> list[dict]:
-    issues = gh(
-        "GET",
-        f"/repos/{REPO}/issues?state=all&labels={quote(REVIEW_LABEL)}&per_page=100",
+    issues = gh_pages(
+        f"/repos/{REPO}/issues?state=all&labels={quote(REVIEW_LABEL)}",
     )
     output = []
     for issue in issues:
         annotation = parse_annotation(issue.get("body") or "")
         if not annotation or annotation.get("compositionId") != composition:
             continue
-        comments = gh(
-            "GET",
-            f"/repos/{REPO}/issues/{issue['number']}/comments?per_page=100",
+        annotation["comment"] = parse_reviewer_note(issue.get("body") or "")
+        comments = gh_pages(
+            f"/repos/{REPO}/issues/{issue['number']}/comments",
         )
         labels = {label["name"] for label in issue.get("labels", [])}
         state_label = (
@@ -165,18 +188,76 @@ def issue_list(composition: str) -> list[dict]:
                 "state": issue["state"],
                 "stateLabel": state_label,
                 "url": issue["html_url"],
+                "author": {
+                    "login": issue["user"]["login"],
+                    "displayName": issue["user"].get("name") or issue["user"]["login"],
+                    "avatarUrl": issue["user"].get("avatar_url") or "",
+                    "association": (issue.get("author_association") or "").lower(),
+                },
+                "createdAt": issue["created_at"],
+                "updatedAt": issue["updated_at"],
                 "annotation": annotation,
                 "comments": [
                     {
-                        "author": comment["user"]["login"],
+                        "id": comment["id"],
+                        "author": {
+                            "login": comment["user"]["login"],
+                            "displayName": comment["user"].get("name")
+                            or comment["user"]["login"],
+                            "avatarUrl": comment["user"].get("avatar_url") or "",
+                            "association": (
+                                comment.get("author_association") or ""
+                            ).lower(),
+                        },
                         "body": comment.get("body") or "",
                         "createdAt": comment["created_at"],
+                        "updatedAt": comment["updated_at"],
+                        "url": comment["html_url"],
                     }
-                    for comment in comments
+                    for comment in sorted(
+                        comments, key=lambda item: item.get("created_at") or ""
+                    )
                 ],
             }
         )
     return output
+
+
+def require_review_issue(number: int) -> dict:
+    if number < 1:
+        raise ValueError("invalid issue number")
+    issue = gh("GET", f"/repos/{REPO}/issues/{number}")
+    labels = {label["name"] for label in issue.get("labels", [])}
+    annotation = parse_annotation(issue.get("body") or "")
+    valid_schema = bool(
+        annotation
+        and annotation.get("schemaVersion") == 1
+        and ID_RE.fullmatch(str(annotation.get("compositionId") or ""))
+        and BLOCK_RE.fullmatch(str(annotation.get("blockId") or ""))
+        and HASH_RE.fullmatch(str(annotation.get("contentHash") or ""))
+        and annotation.get("type") in {"fix-this", "discuss-this"}
+    )
+    valid_type = bool(
+        annotation
+        and (
+            (
+                annotation.get("type") == "fix-this"
+                and "help-review:fix-this" in labels
+            )
+            or (
+                annotation.get("type") == "discuss-this"
+                and "help-review:discuss-this" in labels
+            )
+        )
+    )
+    if (
+        not valid_schema
+        or REVIEW_LABEL not in labels
+        or SYSTEM_LABEL in labels
+        or not valid_type
+    ):
+        raise PermissionError("issue is not a Help review conversation")
+    return issue
 
 
 def baseline_issue() -> dict | None:
@@ -330,16 +411,30 @@ class Handler(SimpleHTTPRequestHandler):
                 )
             if action == "close-thread":
                 number = int(value.get("issueNumber", 0))
-                issue = gh("GET", f"/repos/{REPO}/issues/{number}")
-                labels = {label["name"] for label in issue.get("labels", [])}
-                if not parse_annotation(issue.get("body") or "") or REVIEW_LABEL not in labels:
-                    raise PermissionError("issue is not a Help review thread")
+                require_review_issue(number)
                 gh(
                     "PATCH",
                     f"/repos/{REPO}/issues/{number}",
                     {"state": "closed", "state_reason": "completed"},
                 )
                 return self.json_response(HTTPStatus.OK, {"ok": True})
+            if action == "reply-thread":
+                number = int(value.get("issueNumber", 0))
+                comment = str(value.get("comment") or "").replace("\0", "").strip()
+                if not comment:
+                    raise ValueError("comment is required")
+                if len(comment) > 8000:
+                    raise ValueError("comment is too long")
+                require_review_issue(number)
+                result = gh(
+                    "POST",
+                    f"/repos/{REPO}/issues/{number}/comments",
+                    {"body": comment},
+                )
+                return self.json_response(
+                    HTTPStatus.CREATED,
+                    {"id": result["id"], "url": result["html_url"]},
+                )
             if action == "mark-reviewed":
                 atom = str(value.get("atomId", ""))
                 if not ID_RE.fullmatch(atom) or not HASH_RE.fullmatch(
