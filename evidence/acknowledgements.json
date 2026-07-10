@@ -1,5 +1,12 @@
 {
   "facts": {
+    "app-shell.bean-handles-and-floating-toolbar": {
+      "atoms": [
+        "first-open",
+        "stuck-where-is-help"
+      ],
+      "reviewed_hash": "ef6dec0c1a3358625fd94ff9652309f6f1018b1ceebd8131c5efb1c88bc13c01"
+    },
     "app-shell.orientation-aware-shell": {
       "atoms": [
         "first-open",
@@ -35,6 +42,17 @@
         "what-is-a-click"
       ],
       "reviewed_hash": "a4f6d770e60100fe0858d9736e9b1c75c112ac0f2c06621eb0e96ee3699f775c"
+    },
+    "clicks-membership-premises.my-clicks-hub": {
+      "atoms": [
+        "capturer-acl-symmetric-vs-asymmetric",
+        "creating-a-click",
+        "inviting-people",
+        "photographer-approval-for-staff",
+        "premises-manage",
+        "what-is-a-click"
+      ],
+      "reviewed_hash": "155414e4cd13823bc68fbf337c48c0ec11ce527249cc99abfce92039e26c3e6e"
     },
     "clicks-membership-premises.photographer-request-approval": {
       "atoms": [
