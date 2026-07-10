@@ -21,6 +21,9 @@ jobs:
       - name: Validate corpus
         run: python3 scripts/validate_corpus.py
 
+      - name: Test Review Mode
+        run: npm test
+
       - name: Build content pack
         run: python3 scripts/build_pack.py
 
@@ -31,11 +34,12 @@ jobs:
           # contents of web/help/ after scripts/sync_to_myclick_web.py.
           # Do not place files that would disturb /.well-known/ or /join.
           rm -rf deploy
-          mkdir -p deploy/help/pack
-          for f in index.html hub.html atom.html article.html app.js help-theme.css; do
+          mkdir -p deploy/help/pack deploy/api
+          for f in index.html hub.html atom.html article.html app.js review-core.js review.js help-theme.css; do
             cp "web/$f" "deploy/help/$f"
           done
           cp -R dist/pack/. deploy/help/pack/
+          cp review-api/help-review.js review-api/review_store.js deploy/api/
           echo "Assembled deploy/help ($(find deploy/help -type f | wc -l) files)"
           echo "To go live: sync into myClick web/help/ and deploy myclick-web."
 

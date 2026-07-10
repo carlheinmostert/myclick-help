@@ -6,7 +6,9 @@
   "scripts": {
     "validate": "python3 scripts/validate_corpus.py",
     "build": "python3 scripts/build_pack.py",
+    "test": "python3 scripts/build_pack.py && python3 -m unittest discover -s tests -p 'test_*.py' && node --test tests/*.test.js",
     "preview": "python3 scripts/build_pack.py && python3 -m http.server 8765 --directory web",
-    "preview:root": "python3 scripts/build_pack.py && python3 -m http.server 8765"
+    "preview:root": "python3 scripts/build_pack.py && python3 -m http.server 8765",
+    "review": "python3 scripts/local_review_server.py"
   }
 }

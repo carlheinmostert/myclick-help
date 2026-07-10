@@ -1,0 +1,63 @@
+---
+name: help-publish-approved
+description: >-
+  Explicitly publish an approved myClick Help review batch. Use only when Carl
+  says “publish approved changes” or clearly authorizes publishing a named Help
+  review PR/batch.
+---
+
+# Publish approved Help changes
+
+## Table of contents
+
+1. [Required authorization](#required-authorization)
+2. [Acceptance gate](#acceptance-gate)
+3. [Merge and sync](#merge-and-sync)
+4. [Production verification](#production-verification)
+
+## Required authorization
+
+This skill is a distinct publish action. An issue closing, the last issue closing, a `help-review:ready` label, or a passing preview is not publish authorization. Carl must explicitly say **Publish approved changes** or name the approved batch and ask to publish it.
+
+## Acceptance gate
+
+1. Identify the Help PR and all review issue numbers it handles.
+2. Confirm every relevant `fix-this` thread is closed by the reviewer:
+
+   ```bash
+   gh issue view NUMBER --repo carlheinmostert/myclick-help \
+     --json state,labels,url
+   ```
+
+3. Confirm the Help PR is open, mergeable, reviewed as required, and all checks pass.
+4. Run `npm test`, validation, and pack build at the PR head.
+5. Stop if an included fix thread remains open, checks fail, or the PR includes unrelated content.
+
+## Merge and sync
+
+1. Merge the approved Help PR without bypassing checks.
+2. Update local `myclick-help/main`.
+3. Run the canonical sync:
+
+   ```bash
+   python3 scripts/sync_to_myclick_web.py /path/to/myClick/web
+   ```
+
+4. Commit only the intended `web/help/` snapshot and Review API files on the branch that owns `myclick-web`.
+5. Push that integration/deploy branch.
+6. Deploy `myclick-web` production from its `web/` root.
+
+Never use a force push. Never merge a different open review batch merely because it shares an atom.
+
+## Production verification
+
+Verify:
+
+- `https://myclick.camera/help/` returns `200`;
+- `latest.json` reports the approved version/hash;
+- the updated atom renders;
+- an unauthenticated session exposes no comments, issue numbers, baselines, or reviewer identity;
+- Review Mode authentication still fails closed or works for an approved collaborator;
+- `/.well-known/apple-app-site-association` and `/join/` remain healthy.
+
+Reply on the merged PR with the production URL and pack hash. Do not reopen or rewrite accepted review issues.

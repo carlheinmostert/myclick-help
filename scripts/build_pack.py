@@ -14,6 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from concept_icons import icon_assets_for_pack, load_concept_icons  # noqa: E402
 from glossary import apply_glossary, glossary_for_pack, load_glossary  # noqa: E402
 from help_yaml import safe_load  # noqa: E402
+from review_blocks import assign_blocks, content_hash, load_registry, save_registry  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 ATOMS = ROOT / "atoms"
@@ -175,12 +176,18 @@ def main() -> None:
         glossary_terms = load_glossary()
         concept_icons = load_concept_icons()
         icon_assets = icon_assets_for_pack(concept_icons)
+        block_registry = load_registry()
     except ValueError as e:
         die(str(e))
 
     atoms_out = []
     for path in sorted(ATOMS.glob("*.md")):
         meta, body = parse_md(path)
+        body_html, blocks = assign_blocks(
+            f"atom:{meta['id']}",
+            apply_glossary(md_to_html(body), glossary_terms),
+            block_registry,
+        )
         atoms_out.append(
             {
                 "id": meta["id"],
@@ -192,7 +199,12 @@ def main() -> None:
                 "summary": meta.get("summary", ""),
                 "diagram": meta.get("diagram"),
                 "bodyMarkdown": body,
-                "bodyHtml": apply_glossary(md_to_html(body), glossary_terms),
+                "bodyHtml": body_html,
+                "contentHash": content_hash(body),
+                "blocks": [
+                    {"id": b["id"], "tag": b["tag"], "contentHash": b["contentHash"]}
+                    for b in blocks
+                ],
             }
         )
 
@@ -202,12 +214,22 @@ def main() -> None:
         atom_ids = re.findall(r"^- ([a-z0-9-]+)\s*$", body, re.M)
         # intro = body before ## Topics
         intro = body.split("## Topics")[0].strip()
+        intro_html, blocks = assign_blocks(
+            f"hub:{meta.get('id') or path.stem}",
+            apply_glossary(md_to_html(intro), glossary_terms),
+            block_registry,
+        )
         hubs_out.append(
             {
                 "id": meta.get("id") or path.stem,
                 "title": meta.get("title") or path.stem,
                 "introMarkdown": intro,
-                "introHtml": apply_glossary(md_to_html(intro), glossary_terms),
+                "introHtml": intro_html,
+                "contentHash": content_hash(intro + "\n" + "\n".join(atom_ids)),
+                "blocks": [
+                    {"id": b["id"], "tag": b["tag"], "contentHash": b["contentHash"]}
+                    for b in blocks
+                ],
                 "atomIds": atom_ids,
             }
         )
@@ -221,6 +243,11 @@ def main() -> None:
     articles_out = []
     for path in sorted(ARTICLES.glob("*.md")):
         meta, body = parse_md(path)
+        body_html, blocks = assign_blocks(
+            f"article:{meta.get('id') or path.stem}",
+            apply_glossary(md_to_html(body), glossary_terms),
+            block_registry,
+        )
         articles_out.append(
             {
                 "id": meta.get("id") or path.stem,
@@ -230,7 +257,12 @@ def main() -> None:
                 "roles": as_list(meta.get("roles")),
                 "atomIds": as_list(meta.get("atoms")),
                 "bodyMarkdown": body,
-                "bodyHtml": apply_glossary(md_to_html(body), glossary_terms),
+                "bodyHtml": body_html,
+                "contentHash": content_hash(body),
+                "blocks": [
+                    {"id": b["id"], "tag": b["tag"], "contentHash": b["contentHash"]}
+                    for b in blocks
+                ],
             }
         )
 
@@ -252,11 +284,14 @@ def main() -> None:
                 "id": svg_path.stem,
                 "alt": alt,
                 "svg": svg_path.read_text(encoding="utf-8"),
+                "reviewBlockId": "b-" + content_hash("diagram:" + svg_path.stem)[:12],
+                "contentHash": content_hash(svg_path.read_text(encoding="utf-8")),
                 "hotspots": hotspots,
             }
         )
 
     pack = {
+        "schemaVersion": 2,
         "version": version,
         "name": manifest.get("name", "myclick-help"),
         "title": manifest.get("title", "myClick Help"),
@@ -268,13 +303,21 @@ def main() -> None:
             "isolation": manifest.get("isolation"),
         },
         "glossary": glossary_for_pack(glossary_terms),
-        "conceptIcons": concept_icons,
+        "conceptIcons": [
+            {
+                **icon,
+                "reviewBlockId": "b-" + content_hash("concept-icon:" + icon["id"])[:12],
+                "contentHash": content_hash(json.dumps(icon, sort_keys=True)),
+            }
+            for icon in concept_icons
+        ],
         "iconAssets": icon_assets,
         "atoms": atoms_out,
         "hubs": hubs_out,
         "articles": articles_out,
         "diagrams": diagrams_out,
     }
+    save_registry(block_registry)
 
     OUT.mkdir(parents=True, exist_ok=True)
     pack_name = f"pack-v{version}.json"

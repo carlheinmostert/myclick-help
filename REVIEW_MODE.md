@@ -1,0 +1,111 @@
+# Help Review Mode
+
+## Table of contents
+
+1. [Purpose](#purpose)
+2. [Trust boundary](#trust-boundary)
+3. [Storage model](#storage-model)
+4. [Issue schema](#issue-schema)
+5. [Anchoring](#anchoring)
+6. [Review baselines](#review-baselines)
+7. [Workflow](#workflow)
+8. [Local use](#local-use)
+9. [Public-pack boundary](#public-pack-boundary)
+
+## Purpose
+
+Help Review Mode lets an approved reviewer annotate the rendered Help without turning private review conversation into public content. The static Help remains unchanged for ordinary visitors. Review code only becomes visible after an authenticated session and an explicit Review Mode toggle.
+
+## Trust boundary
+
+- Live entry is GitHub OAuth with `repo` scope.
+- Every authenticated API request re-checks the signed-in user against the private `carlheinmostert/myclick-help` collaborator permission endpoint.
+- The GitHub access token is held only inside an authenticated-encrypted, `HttpOnly`, `Secure`, `SameSite=Lax` cookie. It is never returned to JavaScript or browser storage.
+- OAuth state is authenticated-encrypted and expires after ten minutes.
+- Mutations require a per-session CSRF token and are rate-limited per warm serverless instance. GitHub applies the durable API rate limit.
+- `HELP_REVIEW_ENABLED=true` and complete credentials are required. Missing configuration fails closed.
+- Local mode uses the existing `gh` credential server-side. The browser receives no GitHub token.
+
+## Storage model
+
+Private GitHub issues are the durable store. This keeps each annotation and its agent replies in one inspectable conversation.
+
+- One normal issue per annotation, labelled `help-review` and either `help-review:fix-this` or `help-review:discuss-this`.
+- Agent replies are ordinary issue comments.
+- `help-review:ready` means the agent reply/change is ready for the reviewer.
+- The reviewer closes the issue to resolve that thread.
+- One private system issue named `[Help review] Reviewer baselines`, labelled `help-review:system`, stores a JSON map of atom review baselines.
+
+The baseline issue is deliberately separate from content PRs and the public pack. GitHub is already the private, access-controlled durable system; a second database would add operational and privacy surface without improving the workflow.
+
+## Issue schema
+
+Every review issue begins with a machine-readable HTML comment:
+
+```json
+{
+  "schemaVersion": 1,
+  "compositionId": "atom:what-myclick-is",
+  "atomId": "what-myclick-is",
+  "blockId": "b-123456789abc",
+  "quote": "exact selected words",
+  "prefix": "up to 48 characters before",
+  "suffix": "up to 48 characters after",
+  "mediaIdentity": "",
+  "packVersion": "0.4.0",
+  "contentHash": "sha256",
+  "originalSnapshot": "complete original block",
+  "type": "fix-this",
+  "pageUrl": "https://myclick.camera/help/atom.html?id=what-myclick-is"
+}
+```
+
+The human note and quoted original snapshot follow as Markdown. API validation constrains ids, hashes, sizes, annotation types, target repository, and close transitions.
+
+## Anchoring
+
+`review-blocks.json` is the checked-in stable-id registry. The pack builder reconciles each composition’s semantic blocks against the previous snapshots:
+
+1. exact content and element type;
+2. similarity match for ordinary edits;
+3. a new stable id for a genuinely new block.
+
+Rendered semantic blocks carry `data-help-block-id` and a content hash. Threads also retain quote, prefix, suffix, original snapshot, pack version, and hash. The client first resolves the stable id, then quote plus context, then quote alone. Anything unresolved remains in the drawer under **Changed or removed**.
+
+## Review baselines
+
+The unit is an atom. **Mark reviewed** writes the exact atom hash, pack version, reviewer, and block snapshots. Merely opening or scrolling does nothing.
+
+The dashboard calculates:
+
+- Not reviewed
+- Reviewed
+- Changed since review
+- Open comments
+- Ready for your review
+
+Changes are cumulative from the last explicit baseline. Only changed blocks receive a side marker. Their details expose a word-level before/after diff; removed blocks remain in private baseline and thread storage.
+
+## Workflow
+
+1. Reviewer creates a `Fix this` or `Discuss this` thread.
+2. Invoke `help-handle-comments`.
+3. Fixes go to one Help branch/PR and preview; discussions receive an issue reply.
+4. Agent comments include what changed, before/after, PR and preview links, then adds `help-review:ready`.
+5. Reviewer accepts by closing threads in Review Mode.
+6. Invoke `help-publish-approved` as a separate explicit action. Closing the final thread never merges or publishes automatically.
+
+## Local use
+
+Prerequisites: authenticated `gh` access to the private Help repo.
+
+```bash
+gh auth status
+npm run review
+```
+
+Open the printed `127.0.0.1` URL inside Cursor. Local and live clients use the same `/api/help-review?action=...` contract and the same issue/baseline schemas.
+
+## Public-pack boundary
+
+The public pack includes stable rendering ids and content hashes because they are content structure, not reviewer data. It contains no issue numbers, comments, selected quotes, reviewer identities, baselines, GitHub URLs, or review state. A build test scans for the private schema marker and review labels.
