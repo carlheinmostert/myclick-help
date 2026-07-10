@@ -1,0 +1,333 @@
+{
+  "facts": {
+    "app-shell.bean-handles-and-floating-toolbar": {
+      "atoms": [
+        "first-open",
+        "stuck-where-is-help"
+      ],
+      "reviewed_hash": "ef6dec0c1a3358625fd94ff9652309f6f1018b1ceebd8131c5efb1c88bc13c01"
+    },
+    "app-shell.orientation-aware-shell": {
+      "atoms": [
+        "first-open",
+        "stuck-where-is-help"
+      ],
+      "reviewed_hash": "cdbbe595e745b24815425012f06045bc5b718d15df5e4e06a410fb3bdc512bc0"
+    },
+    "app-shell.ring-depth-navigation": {
+      "atoms": [
+        "first-open",
+        "stuck-where-is-help"
+      ],
+      "reviewed_hash": "e2fad53ea694c1ef9c0f21fc3a81b6033d7d508447c6b48a0d6fa17aeef19dc4"
+    },
+    "clicks-membership-premises.click-creation": {
+      "atoms": [
+        "capturer-acl-symmetric-vs-asymmetric",
+        "creating-a-click",
+        "inviting-people",
+        "photographer-approval-for-staff",
+        "premises-manage",
+        "what-is-a-click"
+      ],
+      "reviewed_hash": "1d7077c0722e822b40bef79985059514671fd184562c63414b3dd6427ded8994"
+    },
+    "clicks-membership-premises.invite-and-join": {
+      "atoms": [
+        "capturer-acl-symmetric-vs-asymmetric",
+        "creating-a-click",
+        "inviting-people",
+        "photographer-approval-for-staff",
+        "premises-manage",
+        "what-is-a-click"
+      ],
+      "reviewed_hash": "a4f6d770e60100fe0858d9736e9b1c75c112ac0f2c06621eb0e96ee3699f775c"
+    },
+    "clicks-membership-premises.my-clicks-hub": {
+      "atoms": [
+        "capturer-acl-symmetric-vs-asymmetric",
+        "creating-a-click",
+        "inviting-people",
+        "photographer-approval-for-staff",
+        "premises-manage",
+        "what-is-a-click"
+      ],
+      "reviewed_hash": "155414e4cd13823bc68fbf337c48c0ec11ce527249cc99abfce92039e26c3e6e"
+    },
+    "clicks-membership-premises.photographer-request-approval": {
+      "atoms": [
+        "capturer-acl-symmetric-vs-asymmetric",
+        "creating-a-click",
+        "inviting-people",
+        "photographer-approval-for-staff",
+        "premises-manage",
+        "what-is-a-click"
+      ],
+      "reviewed_hash": "bce863904f93ef9e242eda26a5a80415a250b249bdab1a6c93328834b9dd7352"
+    },
+    "clicks-membership-premises.premises-scope": {
+      "atoms": [
+        "capturer-acl-symmetric-vs-asymmetric",
+        "creating-a-click",
+        "inviting-people",
+        "photographer-approval-for-staff",
+        "premises-manage",
+        "what-is-a-click"
+      ],
+      "reviewed_hash": "97b797bb099b0265bce440a5fa227d6d8fad9ec51c3db1836fb7cd0cf2a3239a"
+    },
+    "encrypted-pocket.encrypted-at-rest": {
+      "atoms": [
+        "finished-photo-and-originals",
+        "where-photos-go"
+      ],
+      "reviewed_hash": "ba052e5af3da84a590a159cda48ac478158b3b69bb20e64e643276e4768522a8"
+    },
+    "encrypted-pocket.shred-removes-item": {
+      "atoms": [
+        "finished-photo-and-originals",
+        "where-photos-go"
+      ],
+      "reviewed_hash": "8f3d043fd4e6d064c4b4399beceeaaed21d5e599a8678b2410f8f1fa54454175"
+    },
+    "enrolment.guided-enrolment": {
+      "atoms": [
+        "enrolling-a-person",
+        "enrolment-frames-discarded",
+        "what-enrolment-stores"
+      ],
+      "reviewed_hash": "ed75c6cd4e2310d1e59abba4b10b4faac9e448ece034f772eee3b8de1b99f1ca"
+    },
+    "enrolment.quality-gate": {
+      "atoms": [
+        "enrolling-a-person",
+        "enrolment-frames-discarded",
+        "what-enrolment-stores"
+      ],
+      "reviewed_hash": "f42f6d5ce4c213607cfdcde5ac8675f7079019790cfc308b6083ac7c80fea98d"
+    },
+    "light-table-editing.apple-photos-destination": {
+      "atoms": [
+        "finished-photo-and-originals",
+        "post-shutter-review",
+        "where-photos-go"
+      ],
+      "reviewed_hash": "1cc4cf654fa5d8ba8c6a0413d732f296e797627a09a738ed30eaa3c3768c9c73"
+    },
+    "light-table-editing.protected-light-table": {
+      "atoms": [
+        "finished-photo-and-originals",
+        "post-shutter-review",
+        "where-photos-go"
+      ],
+      "reviewed_hash": "c2baf479b8ab636cade0a2ab9b61ffae85a985589677c8560525baae34a1327b"
+    },
+    "light-table-editing.undo-and-burn": {
+      "atoms": [
+        "finished-photo-and-originals",
+        "post-shutter-review",
+        "where-photos-go"
+      ],
+      "reviewed_hash": "25cc0897e3bb43354fa70a9b8b7b6c7f2673973b9b1784bdba1119857354636f"
+    },
+    "mode-a-capture.capture-orientation": {
+      "atoms": [
+        "mode-a-capture",
+        "post-shutter-review",
+        "video-live-photo-expectations"
+      ],
+      "reviewed_hash": "340b42d998a9a9183808018f98f649f843b4af64b67b261bcdee18d377ac65ab"
+    },
+    "mode-a-capture.capture-pipeline": {
+      "atoms": [
+        "mode-a-capture",
+        "post-shutter-review",
+        "video-live-photo-expectations"
+      ],
+      "reviewed_hash": "ef471e3d245a62fa91f99cce1890a3a43e111552866f2756b7ce6c55cd8a95b4"
+    },
+    "mode-b-import.attended-cancellable-import": {
+      "atoms": [
+        "mode-b-import",
+        "mode-b-school-workhorse"
+      ],
+      "reviewed_hash": "369abb988fb377dce2416c18ae53e71dc83a06e9897c5b02eb862c84d2c5179a"
+    },
+    "mode-b-import.automatic-import-context": {
+      "atoms": [
+        "mode-b-import",
+        "mode-b-school-workhorse"
+      ],
+      "reviewed_hash": "125e78975772b25e399f1bc5b27287001ef08723419154dde6c2bf62e5e5eaf2"
+    },
+    "notifications-live-activity.approval-deep-link": {
+      "atoms": [
+        "approving-photographer-requests",
+        "what-streaming-is"
+      ],
+      "reviewed_hash": "c02c453bd438f6e6d1b3a93a4dca3e7a46f0df6199991729874b1436a5394fda"
+    },
+    "notifications-live-activity.stream-poke": {
+      "atoms": [
+        "approving-photographer-requests",
+        "what-streaming-is"
+      ],
+      "reviewed_hash": "9a5c36400da3b854610b060bf6b22864751c4441c10aec7006dcb7c677afb21a"
+    },
+    "people-and-looks.person-looks": {
+      "atoms": [
+        "co-guardians-honest",
+        "privacy-for-dependents",
+        "re-enrol-when-appearance-changes"
+      ],
+      "reviewed_hash": "de288ffaf708a72adc48a996292dc988982e4dea0845680ca2c73562262bd3bc"
+    },
+    "people-and-looks.responsibility-gate": {
+      "atoms": [
+        "co-guardians-honest",
+        "privacy-for-dependents",
+        "re-enrol-when-appearance-changes"
+      ],
+      "reviewed_hash": "399780b1e08eb9c55bdff3034429d49726345d87effb35d3c115fc721809fc55"
+    },
+    "photo-provenance.identity-free-stamp": {
+      "atoms": [
+        "finished-photo-and-originals"
+      ],
+      "reviewed_hash": "d4b4d615fe28086775d35931a87f8cdf4b1b9d94e3455a46b178f29456a63beb"
+    },
+    "private-key-boundaries.group-key-wraps": {
+      "atoms": [
+        "revocation-forward-only",
+        "what-we-never-do"
+      ],
+      "reviewed_hash": "1bbc7906ce07dc61f2547459a8b2b623540dcb41f12ef5eb4534820231cedaf4"
+    },
+    "private-key-boundaries.rotation-forward-only": {
+      "atoms": [
+        "revocation-forward-only",
+        "what-we-never-do"
+      ],
+      "reviewed_hash": "d4c31c273ddd39c7f9010bc27f81522660af8ef8ae94f946a208fe8cce5c2699"
+    },
+    "recognition-context.premises-read-failure": {
+      "atoms": [
+        "fail-closed",
+        "premises-matter",
+        "recognition-set-from-identity"
+      ],
+      "reviewed_hash": "e71009dd36e78c40a6c42d9c2a48154fb1dedb32feef4a24ebbcf7a9574b89c8"
+    },
+    "recognition-context.premises-scoped-union": {
+      "atoms": [
+        "fail-closed",
+        "premises-matter",
+        "recognition-set-from-identity"
+      ],
+      "reviewed_hash": "d30b8f3967210acac137f27b69926a808b52c4d1486c8fdbd41443e17a9b7c71"
+    },
+    "recognition-obscuring.fail-closed-obscuring": {
+      "atoms": [
+        "face-only-obscuring",
+        "fail-closed",
+        "recognition-plain-english"
+      ],
+      "reviewed_hash": "5f2cdc01b531d7e8c7d1e489172ff7ca59eb084d93deab39a6816ffbe415b078"
+    },
+    "recognition-obscuring.obscure-styles": {
+      "atoms": [
+        "face-only-obscuring",
+        "fail-closed",
+        "recognition-plain-english"
+      ],
+      "reviewed_hash": "c27d89dbd6e6425cbfaf90be428557a5c4a904da0dffc3392ba7d3e22c0a1ba6"
+    },
+    "settings-auth-help.diagnostic-report": {
+      "atoms": [
+        "stuck-where-is-help",
+        "what-we-never-do"
+      ],
+      "reviewed_hash": "912d301373d22e446a62dd50d854bd63a0ea08c75db67cdb1d1773df320ced71"
+    },
+    "settings-auth-help.obscure-style-setting": {
+      "atoms": [
+        "stuck-where-is-help",
+        "what-we-never-do"
+      ],
+      "reviewed_hash": "1b3df76d0e10d3d7987f79d10a7046276bf1bd369fff2bc10b3f4f560d055d97"
+    },
+    "settings-auth-help.passkey-management": {
+      "atoms": [
+        "stuck-where-is-help",
+        "what-we-never-do"
+      ],
+      "reviewed_hash": "924b6a5b8900c989b8278e8a0f7c00270cedf8bea153d787df02e70463fd478a"
+    },
+    "stream-publish-receive.publish-destination-bands": {
+      "atoms": [
+        "receive-scope-dial",
+        "what-streaming-is",
+        "what-you-see-when-receiving",
+        "who-publishes"
+      ],
+      "reviewed_hash": "f93bd25cc53e14c5de805f7d3f5c40407ce2c3eab90559db44d504687ab41545"
+    },
+    "stream-publish-receive.receive-scope": {
+      "atoms": [
+        "receive-scope-dial",
+        "what-streaming-is",
+        "what-you-see-when-receiving",
+        "who-publishes"
+      ],
+      "reviewed_hash": "54a7572a71c0d78679fe953b3e0049d89d34a325d94c8c8308225896b07d8ce8"
+    },
+    "stream-publish-receive.stream-local-cache": {
+      "atoms": [
+        "receive-scope-dial",
+        "what-streaming-is",
+        "what-you-see-when-receiving",
+        "who-publishes"
+      ],
+      "reviewed_hash": "7cd19642c1d2f4a66407e2a347bceaccb5bfd5f66fe9c3c6cbcc272e99f5661d"
+    },
+    "viewfinder.contributing-click-chip": {
+      "atoms": [
+        "recognition-set-from-identity",
+        "viewfinder-chip"
+      ],
+      "reviewed_hash": "90d2ea1ee0751f8f4949141013ea7a33174290f4bb8e9d94f5bccafe37c1657d"
+    },
+    "viewfinder.offline-chrome": {
+      "atoms": [
+        "recognition-set-from-identity",
+        "viewfinder-chip"
+      ],
+      "reviewed_hash": "3f0d5019b697b9ba63425cde6a8f816189522180cb9f37c5fbb089b29ec5f6e7"
+    },
+    "web-help-shell.pack-rendering": {
+      "atoms": [
+        "stuck-where-is-help"
+      ],
+      "reviewed_hash": "c099bf7190b4990230daeade2c33495189ea6fb9dbd6092bdaea7a865d833bc4"
+    },
+    "web-help-shell.review-is-private": {
+      "atoms": [
+        "stuck-where-is-help"
+      ],
+      "reviewed_hash": "f88f4b30558f3f8ba70003acf2b411998cc523d5319d15fbb6f75479cbeac808"
+    },
+    "web-join.join-handoff": {
+      "atoms": [
+        "joining-a-click"
+      ],
+      "reviewed_hash": "53605cc71e0265f3000122001913efe6b8f971df727198ed87d6e34035f7bde7"
+    },
+    "whats-new.release-ledger": {
+      "atoms": [
+        "first-open"
+      ],
+      "reviewed_hash": "2371f9e02ebcb99d88fa4b51d2cdb2c8ba8f448ec3cf382644fb8d7ca817e965"
+    }
+  },
+  "schema_version": 1
+}

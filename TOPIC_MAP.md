@@ -45,15 +45,14 @@ Locked in the ADR-0036 workshop (2026-07-09). Atom ids in `atoms/` match these l
 3. `recognition-set-from-identity`
 4. `viewfinder-chip`
 5. `post-shutter-review`
-6. `normal-mode`
-7. `mode-a-capture`
-8. `mode-b-import`
-9. `fail-closed`
-10. `face-only-obscuring`
-11. `video-live-photo-expectations`
-12. `finished-photo-and-originals`
-13. `troubleshooting-clear-or-blurred`
-14. `premises-matter`
+6. `mode-a-capture`
+7. `mode-b-import`
+8. `fail-closed`
+9. `face-only-obscuring`
+10. `video-live-photo-expectations`
+11. `finished-photo-and-originals`
+12. `troubleshooting-clear-or-blurred`
+13. `premises-matter`
 
 ## Looking after people
 

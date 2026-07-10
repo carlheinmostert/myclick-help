@@ -13,7 +13,7 @@ While you are in the myClick camera, a **viewfinder chip** surfaces which Clicks
 Use it as a sanity check:
 
 - Wrong Click active? Fix membership, premises, or which Clicks you are capturing under before you fill a roll.
-- Unexpectedly empty? You may be outside premises, missing `can_capture`, or in Normal Mode.
+- Unexpectedly empty? You may be outside premises or missing accepted `can_capture`.
 - Multiple Clicks? That can be correct (family + class on the same grounds). Post-shutter review can exclude one if a particular shot should not use both.
 
 The chip is orientation, not a deep settings panel. For premises and ACL changes, go to the Click.

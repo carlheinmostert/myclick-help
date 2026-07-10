@@ -10,6 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from concept_icons import load_concept_icons  # noqa: E402
 from help_yaml import safe_load  # noqa: E402
+from validate_app_evidence import EvidenceError, validate as validate_app_evidence  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 ATOMS = ROOT / "atoms"
@@ -63,6 +64,11 @@ def main() -> None:
 
     if not MANIFEST.exists():
         die("manifest.yaml missing")
+
+    try:
+        validate_app_evidence()
+    except EvidenceError as exc:
+        err(f"app contract evidence: {exc}")
 
     manifest = load_manifest()
     hub_ids = {h["id"] if isinstance(h, dict) else h for h in manifest.get("hubs", [])}

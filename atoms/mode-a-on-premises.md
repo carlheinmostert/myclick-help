@@ -16,5 +16,3 @@ Checklist:
 - Premises cover where you are standing.
 - Viewfinder chip shows the school / class Click.
 - Streaming publish is a separate deliberate step if parents should receive the moment.
-
-Normal Mode is fine for a photo of a trophy with no faces. It is the wrong default on the pitch.

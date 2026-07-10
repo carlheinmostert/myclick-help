@@ -23,6 +23,7 @@ description: >-
 - Only issues with `help-review` plus a valid `myclick-help-review:v1` metadata block are eligible.
 - Never merge or production-publish in this skill.
 - Preserve existing `help-author-publish` PR checks.
+- Before answering or editing any product-behavior claim, read the relevant fact in `evidence/app-contracts.json` and verify its hash and atom mapping in `evidence/acknowledgements.json`. Treat a hash mismatch as unresolved drift requiring review; never infer behavior from reviewer prose.
 
 ## Discover
 
@@ -60,8 +61,9 @@ gh label create help-review:awaiting-agent --repo carlheinmostert/myclick-help -
 
 1. Fetch `origin/main`.
 2. Create a dedicated `feat/help-review-<batch>` branch in its own worktree.
-3. Edit source atoms/assets, never the built pack by hand.
-4. Run:
+3. Read the projected facts and acknowledgements for every atom in the batch.
+4. Edit source atoms/assets, never the built pack by hand.
+5. Run:
 
    ```bash
    npm test
@@ -69,16 +71,16 @@ gh label create help-review:awaiting-agent --repo carlheinmostert/myclick-help -
    npm run build
    ```
 
-5. Confirm `dist/pack/pack.json` contains no `myclick-help-review:v1`, `help-review:`, reviewer identity, issue number, or issue URL.
-6. Push and open a Help PR. The body lists the handled issue numbers but does not use auto-close keywords.
-7. Create a Vercel preview by running `scripts/sync_to_myclick_web.py` into an isolated `myClick` web worktree, committing only `web/help/` and the unchanged Review API vendored files, then `vercel` preview from `web/`. Do not production-deploy. For a comparison child, update the preview branch already recorded in `reviewContext` rather than opening a parallel preview branch.
-8. For every handled issue, run `scripts/record_review_comparison.py` with the issue, PR, exact pre-change pack, exact preview pack, preview base URL, and one batch id. First run without `--post` and inspect the metadata; then run with `--post`. The script records:
+6. Confirm `dist/pack/pack.json` contains no `myclick-help-review:v1`, `help-review:`, reviewer identity, issue number, or issue URL.
+7. Push and open a Help PR. The body lists the handled issue numbers but does not use auto-close keywords.
+8. Create a Vercel preview by running `scripts/sync_to_myclick_web.py` into an isolated `myClick` web worktree, committing only `web/help/` and the unchanged Review API vendored files, then `vercel` preview from `web/`. Do not production-deploy. For a comparison child, update the preview branch already recorded in `reviewContext` rather than opening a parallel preview branch.
+9. For every handled issue, run `scripts/record_review_comparison.py` with the issue, PR, exact pre-change pack, exact preview pack, preview base URL, and one batch id. First run without `--post` and inspect the metadata; then run with `--post`. The script records:
    - Before from the last-reviewed full atom snapshot when available, otherwise the comment-created full atom snapshot;
    - After from the exact pack deployed to the PR preview;
    - for a genuinely new atom absent from the pre-change pack, `before.source: not-present` plus a complete After target (`id`, `title`, and one or more manifest-valid `hubs`);
    - PR URL/number, preview base/pack URL and SHA-256, base/head commits, atom, issue, and batch identity.
-9. Inspect every new-atom metadata payload before posting. The After atom id must match the issue atom id, its title must be present, and its hubs must name current manifest hubs. Never hand-write a target that is absent from the exact preview pack.
-10. For a legacy issue without a full original snapshot, supply the pack built from its recorded baseline/base commit as `--before-pack`. Never use current main merely because it is convenient.
+10. Inspect every new-atom metadata payload before posting. The After atom id must match the issue atom id, its title must be present, and its hubs must name current manifest hubs. Never hand-write a target that is absent from the exact preview pack.
+11. For a legacy issue without a full original snapshot, supply the pack built from its recorded baseline/base commit as `--before-pack`. Never use current main merely because it is convenient.
 
 ## Reply and hand back
 

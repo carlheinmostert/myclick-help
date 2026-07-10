@@ -76,16 +76,6 @@ icons:
     webRelationship: fallback
     provenance: "Click capture status; MyClick/Clicks/MyClicksHubView.swift"
 
-  - id: normal-mode
-    glossaryId: normal-mode
-    appSourceType: none
-    appSource: not-yet-built
-    accessibleLabel: Normal Mode
-    webAsset: assets/icons/concept-icons.svg#icon-normal-mode
-    webRelationship: helpFallback
-    provenance: "No app control yet; explicitly documented in MyClick/Viewfinder/ViewfinderView.swift"
-    notes: "Future product icon decision required; Help fallback is not an app icon."
-
   - id: receive-scope
     glossaryId: receive-scope
     appSourceType: none

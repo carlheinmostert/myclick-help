@@ -14,7 +14,7 @@ Typical uses:
 
 - Exclude a Click that contributed but should not apply to this particular photo.
 - Catch a fail-closed obscure you want to understand (lighting, angle, enrolment quality).
-- Confirm you were not in Normal Mode by accident when you needed recognition.
+- Confirm which automatic Click context contributed before you keep or share the result.
 
 When review is done, the finished photo settles on the **Light Table** — not automatically into Apple Photos. From the Light Table you keep reviewing, develop to **My Photos**, or **Publish** to Click streams.
 
