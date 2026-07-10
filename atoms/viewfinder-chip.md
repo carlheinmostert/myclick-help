@@ -1,19 +1,20 @@
 ---
 id: viewfinder-chip
-title: The viewfinder chip
-hubs: [photographing]
-screens: [camera, help]
-roles: [photographer, school-staff]
-intents: [viewfinder-chip]
-summary: The chip shows which Clicks are contributing to recognition right now — glance before you shoot.
+title: myClicks Hub
+hubs: [getting-oriented, running-a-click, photographing]
+screens: [home, camera, clicks-list, help]
+roles: [member, photographer, school-staff]
+intents: [my-clicks-hub]
+summary: Open the myClicks Hub from the Floating Toolbar anywhere in myClick to see and manage your Clicks.
 ---
 
-While you are in the myClick camera, a **viewfinder chip** surfaces which Clicks are currently contributing to the recognition set.
+The **myClicks Hub** is available throughout myClick from the **Floating Toolbar**. In the camera, **My Clicks** also shows how many Clicks are currently contributing to recognition. Tap it to open the same hub.
 
-Use it as a sanity check:
+The myClicks Hub is where you check and control your Clicks:
 
-- Wrong Click active? Fix membership, premises, or which Clicks you are capturing under before you fill a roll.
-- Unexpectedly empty? You may be outside premises, missing `can_capture`, or in Normal Mode.
-- Multiple Clicks? That can be correct (family + class on the same grounds). Post-shutter review can exclude one if a particular shot should not use both.
+- **My Family**, **Everywhere**, and place-named sections show the Clicks available here.
+- **Unavailable** explains which Clicks are not contributing and why.
+- The eye control turns a non-family Click off for this camera session.
+- **Waiting to join** keeps pending invitations visible.
 
-The chip is orientation, not a deep settings panel. For premises and ACL changes, go to the Click.
+Tap a Click in the hub for its people, premises, sharing, and other settings.

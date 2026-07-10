@@ -1881,38 +1881,44 @@
       {
         "id": "b-92abfd04406c",
         "tag": "p",
-        "snapshot": "While you are in the myClick camera, a viewfinder chip surfaces which Clicks are currently contributing to the recognition set.",
-        "contentHash": "b485f3c179acdcc18732e8850ca18da517592e213f04f663db2d12ad56d57e5e"
+        "snapshot": "The myClicks Hub is available throughout myClick from the Floating Toolbar. In the camera, My Clicks also shows how many Clicks are currently contributing to recognition. Tap it to open the same hub.",
+        "contentHash": "38e95ac0fa9db9f80af98215a0320b493c0a0dcec347f3b4a0b0f32a9e513489"
       },
       {
-        "id": "b-3bf3bdfb3099",
+        "id": "b-2aa67bfada29",
         "tag": "p",
-        "snapshot": "Use it as a sanity check:",
-        "contentHash": "0fe352c6c4319da301a50cbd5cf6b51ff8383252a9db9a5d277ab8650f4f50ac"
+        "snapshot": "The myClicks Hub is where you check and control your Clicks:",
+        "contentHash": "f8bf923110387705af153fab57686d2d5997591812f351cb69879325e295a586"
       },
       {
-        "id": "b-b3379fae4df7",
+        "id": "b-1ac42af9f28f",
         "tag": "li",
-        "snapshot": "Wrong Click active? Fix membership, premises, or which Clicks you are capturing under before you fill a roll.",
-        "contentHash": "c36cb48bcfd72dd8f2ef76c9b518df8effe646ea6a39c5411ca9e007d3ef95c0"
+        "snapshot": "My Family, Everywhere, and place-named sections show the Clicks available here.",
+        "contentHash": "c577c094ba057b182eb5440dfd0f78280c2d8df466a9758b5d068e9fa80d7718"
       },
       {
-        "id": "b-21c0cb48db14",
+        "id": "b-e467321d9e2d",
         "tag": "li",
-        "snapshot": "Unexpectedly empty? You may be outside premises, missing can_capture, or in Normal Mode.",
-        "contentHash": "8061114ffa825e9aa2641346541e601ff75a6f372892f2ed4d69e476ca00e707"
+        "snapshot": "Unavailable explains which Clicks are not contributing and why.",
+        "contentHash": "b12cac1f376016801ef7630c76dbcbdde0c0d11992fa55cab6629760c1c8cbcf"
       },
       {
-        "id": "b-78cb65c28766",
+        "id": "b-07c10f331973",
         "tag": "li",
-        "snapshot": "Multiple Clicks? That can be correct (family + class on the same grounds). Post-shutter review can exclude one if a particular shot should not use both.",
-        "contentHash": "0f73e93d0c31fbdc6089f445156d8a59def79eb24696192c8dc6358a11983242"
+        "snapshot": "The eye control turns a non-family Click off for this camera session.",
+        "contentHash": "6a7871ff595377cc485476df3965abedddfdb98328db0d14467d5bcd96bff003"
       },
       {
-        "id": "b-213561cc09e8",
+        "id": "b-ab77ebb97a0e",
+        "tag": "li",
+        "snapshot": "Waiting to join keeps pending invitations visible.",
+        "contentHash": "f5619bee5e7f82eb4c359355468d6fad6c862d8e7384357d16d5ae682b3175da"
+      },
+      {
+        "id": "b-f087c7a629c5",
         "tag": "p",
-        "snapshot": "The chip is orientation, not a deep settings panel. For premises and ACL changes, go to the Click.",
-        "contentHash": "2e9438cc917835e41b752616c9c81a507910e61a2c30fb735245ec8b0b5e8615"
+        "snapshot": "Tap a Click in the hub for its people, premises, sharing, and other settings.",
+        "contentHash": "b3f19693c101755458d958388c4d86ad2000933aa34002a545cfae2f8074dcff"
       }
     ],
     "atom:vs-airdrop-albums": [
