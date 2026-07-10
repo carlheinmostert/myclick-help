@@ -34,6 +34,7 @@ description: >-
 - **Concept icons.** New or changed defined product concepts use `concept-icons.yaml` and a myClick-owned asset under `assets/icons/`.
 - **Legal stays out.** Link to Privacy / ToS / DPA; do not paste policy prose into atoms.
 - **Review batches stay preview-first.** If the change handles `help-review` issues, use `help-handle-comments`: open a PR and preview, reply and mark ready. Do not merge or publish until Carl separately invokes `help-publish-approved` after the relevant threads are closed.
+- **Help approval lives in Help.** Carl reviews Help content in the full-atom comparison and approves it by resolving/closing the relevant threads. Never ask him to use GitHub's **Review changes → Approve** action; the Help PR is plumbing and an audit trail.
 - **Read app evidence first.** Before drafting or changing a product-behavior claim, read `evidence/app-contracts.json` and its matching entry in `evidence/acknowledgements.json`. A changed or unacknowledged fact hash is drift to review, never permission to guess the new prose. The projection is evidence; Help remains human-authored.
 
 ## Workflow
@@ -56,7 +57,7 @@ description: >-
    ```
 
 7. Commit on a branch (`docs/…` or `feat/help-…`). Ask Carl for the branch name if substantive and unset.
-8. Push and open a PR with a short summary of which hubs/atoms changed, which fact hashes were acknowledged, and why.
+8. Push and open a PR with a short summary of which hubs/atoms changed, which fact hashes were acknowledged, and why. For a review batch, hand Carl the Help comparison links; never ask for GitHub PR approval.
 9. After an ordinary non-review merge (or when Carl asks to ship Help live), sync the pack into the camera site and deploy. For review batches, this step is prohibited until the separate explicit **Publish approved changes** action:
 
    ```bash
@@ -99,3 +100,4 @@ diagram: optional-diagram-id
 - Describe buttons/screens that are not shipped
 - Claim a Help fallback is the exact Apple glyph or an unshipped app icon
 - Treat a closed review issue as permission to merge or publish
+- Ask Carl to approve a Help content PR in GitHub

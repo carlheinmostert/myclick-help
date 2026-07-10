@@ -17,7 +17,12 @@ description: >-
 
 ## Required authorization
 
-This skill is a distinct publish action. An issue closing, the last issue closing, a `help-review:ready` label, or a passing preview is not publish authorization. Carl must explicitly say **Publish approved changes** or name the approved batch and ask to publish it.
+This skill is a distinct publish action with two independent gates:
+
+1. **Content approval** comes from Carl resolving/closing every relevant thread in the Help full-atom comparison.
+2. **Publish authorization** comes from Carl explicitly invoking this skill in chat by saying **Publish approved changes** or naming the approved batch and asking to publish it.
+
+An issue closing, the last issue closing, a `help-review:ready` label, a passing preview, or a GitHub PR review is not publish authorization. Carl does not use GitHub's **Review changes → Approve** action. Never ask him to approve the PR in GitHub; the PR is plumbing and an audit trail.
 
 ## Acceptance gate
 
@@ -29,10 +34,10 @@ This skill is a distinct publish action. An issue closing, the last issue closin
      --json state,labels,url
    ```
 
-3. Confirm the Help PR is open, mergeable, reviewed as required, and all checks pass.
+3. Confirm the Help PR is open and mergeable, the comparison-view thread state records Carl's content approval, and all checks pass. Do not query or require GitHub PR approval reviews.
 4. Run `npm test`, validation, and pack build at the PR head.
 5. Confirm accepted threads are closed, so no `thread:<issue>:awaiting-carl` action survives publication. Remove stale `help-review:ready`, `help-review:awaiting-carl`, and `help-review:awaiting-agent` labels from closed threads if GitHub retained them; closed state is authoritative, but clean labels make ownership auditable.
-6. Stop if an included fix thread remains open, checks fail, or the PR includes unrelated content.
+6. Stop if an included fix thread remains open, checks fail, the PR includes unrelated content, or this skill was not explicitly invoked in chat.
 7. Confirm each Ready fix thread has valid `myclick-help-review-comparison:v1` metadata whose PR/head commit and After pack hash match the batch being published. Never reconstruct or relabel main as the reviewed After version.
 
 ## Merge and sync
