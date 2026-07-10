@@ -10,5 +10,8 @@
     "preview": "python3 scripts/build_pack.py && python3 -m http.server 8765 --directory web",
     "preview:root": "python3 scripts/build_pack.py && python3 -m http.server 8765",
     "review": "python3 scripts/local_review_server.py"
+  },
+  "devDependencies": {
+    "jsdom": "^29.1.1"
   }
 }

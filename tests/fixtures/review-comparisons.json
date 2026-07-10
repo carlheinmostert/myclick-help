@@ -1,0 +1,53 @@
+{
+  "existingAtom": {
+    "issueNumber": 8,
+    "atomId": "viewfinder-chip",
+    "before": {
+      "id": "viewfinder-chip",
+      "title": "Viewfinder chip",
+      "summary": "Before summary.",
+      "bodyHtml": "<p data-help-block-id=\"b-kept00000001\" data-help-content-hash=\"same\">Keep this block.</p><p data-help-block-id=\"b-change000001\" data-help-content-hash=\"old\">The chip showed one active Click.</p><p data-help-block-id=\"b-delete000001\" data-help-content-hash=\"deleted\">Old location guidance.</p>",
+      "contentHash": "before",
+      "blocks": [
+        { "id": "b-kept00000001", "contentHash": "same", "snapshot": "Keep this block." },
+        { "id": "b-change000001", "contentHash": "old", "snapshot": "The chip showed one active Click." },
+        { "id": "b-delete000001", "contentHash": "deleted", "snapshot": "Old location guidance." }
+      ]
+    },
+    "after": {
+      "id": "viewfinder-chip",
+      "title": "Viewfinder chip updated",
+      "summary": "After summary.",
+      "bodyHtml": "<p data-help-block-id=\"b-kept00000001\" data-help-content-hash=\"same\">Keep this block.</p><p data-help-block-id=\"b-change000001\" data-help-content-hash=\"new\">The chip shows every active Click.</p><p data-help-block-id=\"b-added0000001\" data-help-content-hash=\"added\">New privacy guidance.</p>",
+      "contentHash": "after",
+      "blocks": [
+        { "id": "b-kept00000001", "contentHash": "same", "snapshot": "Keep this block." },
+        { "id": "b-change000001", "contentHash": "new", "snapshot": "The chip shows every active Click." },
+        { "id": "b-added0000001", "contentHash": "added", "snapshot": "New privacy guidance." }
+      ]
+    }
+  },
+  "newAtom": {
+    "issueNumber": 16,
+    "atomId": "navigating-the-app",
+    "before": {
+      "id": "navigating-the-app",
+      "title": "Navigating the app",
+      "summary": "",
+      "bodyHtml": "",
+      "contentHash": "empty",
+      "blocks": []
+    },
+    "after": {
+      "id": "navigating-the-app",
+      "title": "Navigating the app",
+      "summary": "Move around myClick without losing your place.",
+      "bodyHtml": "<p data-help-block-id=\"b-newatom000001\" data-help-content-hash=\"new-one\">Use the tab bar to move around the app.</p><p data-help-block-id=\"b-newatom000002\" data-help-content-hash=\"new-two\">Your current Click stays selected.</p>",
+      "contentHash": "new-atom",
+      "blocks": [
+        { "id": "b-newatom000001", "contentHash": "new-one", "snapshot": "Use the tab bar to move around the app." },
+        { "id": "b-newatom000002", "contentHash": "new-two", "snapshot": "Your current Click stays selected." }
+      ]
+    }
+  }
+}
