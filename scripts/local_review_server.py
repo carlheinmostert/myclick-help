@@ -18,6 +18,9 @@ WEB = ROOT / "web"
 REPO = "carlheinmostert/myclick-help"
 REVIEW_LABEL = "help-review"
 SYSTEM_LABEL = "help-review:system"
+READY_LABEL = "help-review:ready"
+AWAITING_CARL_LABEL = "help-review:awaiting-carl"
+AWAITING_AGENT_LABEL = "help-review:awaiting-agent"
 BODY_START = "<!-- myclick-help-review:v1\n"
 BODY_END = "\n-->"
 NOTE_START = "\n\n## Reviewer note\n\n"
@@ -161,6 +164,17 @@ def issue_body(annotation: dict) -> str:
     )
 
 
+def thread_ownership(issue: dict) -> dict:
+    if issue.get("state") == "closed":
+        return {"awaitingCarl": False, "awaitingAgent": False}
+    labels = {label["name"] for label in issue.get("labels", [])}
+    awaiting_carl = AWAITING_CARL_LABEL in labels or READY_LABEL in labels
+    return {
+        "awaitingCarl": awaiting_carl,
+        "awaitingAgent": not awaiting_carl and AWAITING_AGENT_LABEL in labels,
+    }
+
+
 def issue_list(composition: str) -> list[dict]:
     issues = gh_pages(
         f"/repos/{REPO}/issues?state=all&labels={quote(REVIEW_LABEL)}",
@@ -175,12 +189,15 @@ def issue_list(composition: str) -> list[dict]:
             f"/repos/{REPO}/issues/{issue['number']}/comments",
         )
         labels = {label["name"] for label in issue.get("labels", [])}
+        ownership = thread_ownership(issue)
         state_label = (
             "Resolved"
             if issue["state"] == "closed"
             else "Ready for your review"
-            if "help-review:ready" in labels
-            else "Open comments"
+            if ownership["awaitingCarl"]
+            else "Awaiting agent"
+            if ownership["awaitingAgent"]
+            else "Open conversation"
         )
         output.append(
             {
@@ -196,6 +213,7 @@ def issue_list(composition: str) -> list[dict]:
                 },
                 "createdAt": issue["created_at"],
                 "updatedAt": issue["updated_at"],
+                **ownership,
                 "annotation": annotation,
                 "comments": [
                     {
@@ -349,19 +367,27 @@ class Handler(SimpleHTTPRequestHandler):
                     annotation = parse_annotation(issue.get("body") or "")
                     if not annotation or not annotation.get("atomId"):
                         continue
-                    labels = {label["name"] for label in issue.get("labels", [])}
+                    ownership = thread_ownership(issue)
                     comments.append(
                         {
                             "atomId": annotation["atomId"],
+                            "blockId": annotation["blockId"],
                             "number": issue["number"],
-                            "ready": "help-review:ready" in labels,
+                            "state": issue["state"],
+                            "ready": ownership["awaitingCarl"],
+                            **ownership,
+                            "annotation": {
+                                "atomId": annotation["atomId"],
+                                "blockId": annotation["blockId"],
+                                "type": annotation["type"],
+                            },
                         }
                     )
                 return self.json_response(
                     HTTPStatus.OK,
                     {
                         "baselines": baseline_data(baseline_issue())["atoms"],
-                        "comments": comments,
+                        "threads": comments,
                     },
                 )
             self.json_response(HTTPStatus.NOT_FOUND, {"error": "unknown action"})
@@ -391,6 +417,11 @@ class Handler(SimpleHTTPRequestHandler):
                     else "help-review:fix-this"
                 )
                 ensure_label(type_label, "b45a2a", "Help review annotation type")
+                ensure_label(
+                    AWAITING_AGENT_LABEL,
+                    "4f6d9a",
+                    "The next reply or change belongs to the agent",
+                )
                 quote_text = (
                     annotation.get("quote")
                     or annotation.get("mediaIdentity")
@@ -402,7 +433,7 @@ class Handler(SimpleHTTPRequestHandler):
                     {
                         "title": f"[Help review] {annotation.get('atomId') or annotation['compositionId']}: {quote_text[:72]}",
                         "body": issue_body(annotation),
-                        "labels": [REVIEW_LABEL, type_label],
+                        "labels": [REVIEW_LABEL, type_label, AWAITING_AGENT_LABEL],
                     },
                 )
                 return self.json_response(
@@ -425,11 +456,28 @@ class Handler(SimpleHTTPRequestHandler):
                     raise ValueError("comment is required")
                 if len(comment) > 8000:
                     raise ValueError("comment is too long")
-                require_review_issue(number)
+                issue = require_review_issue(number)
+                ensure_label(
+                    AWAITING_AGENT_LABEL,
+                    "4f6d9a",
+                    "The next reply or change belongs to the agent",
+                )
                 result = gh(
                     "POST",
                     f"/repos/{REPO}/issues/{number}/comments",
                     {"body": comment},
+                )
+                labels = [
+                    label["name"]
+                    for label in issue.get("labels", [])
+                    if label["name"]
+                    not in {READY_LABEL, AWAITING_CARL_LABEL, AWAITING_AGENT_LABEL}
+                ]
+                labels.append(AWAITING_AGENT_LABEL)
+                gh(
+                    "PATCH",
+                    f"/repos/{REPO}/issues/{number}",
+                    {"labels": labels},
                 )
                 return self.json_response(
                     HTTPStatus.CREATED,

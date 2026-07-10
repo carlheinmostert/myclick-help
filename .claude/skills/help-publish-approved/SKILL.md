@@ -31,7 +31,8 @@ This skill is a distinct publish action. An issue closing, the last issue closin
 
 3. Confirm the Help PR is open, mergeable, reviewed as required, and all checks pass.
 4. Run `npm test`, validation, and pack build at the PR head.
-5. Stop if an included fix thread remains open, checks fail, or the PR includes unrelated content.
+5. Confirm accepted threads are closed, so no `thread:<issue>:awaiting-carl` action survives publication. Remove stale `help-review:ready`, `help-review:awaiting-carl`, and `help-review:awaiting-agent` labels from closed threads if GitHub retained them; closed state is authoritative, but clean labels make ownership auditable.
+6. Stop if an included fix thread remains open, checks fail, or the PR includes unrelated content.
 
 ## Merge and sync
 
@@ -58,6 +59,8 @@ Verify:
 - the updated atom renders;
 - an unauthenticated session exposes no comments, issue numbers, baselines, or reviewer identity;
 - Review Mode authentication still fails closed or works for an approved collaborator;
+- closed threads no longer contribute actionable badges;
+- atoms whose accepted content is still changed from the last explicit baseline remain badged until Carl uses **Mark reviewed**; publishing must never silently advance that baseline;
 - `/.well-known/apple-app-site-association` and `/join/` remain healthy.
 
 Reply on the merged PR with the production URL and pack hash. Do not reopen or rewrite accepted review issues.

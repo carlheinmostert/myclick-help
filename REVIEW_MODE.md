@@ -10,7 +10,8 @@
 6. [Review baselines](#review-baselines)
 7. [Workflow](#workflow)
 8. [Local use](#local-use)
-9. [Public-pack boundary](#public-pack-boundary)
+9. [Actionable notification hierarchy](#actionable-notification-hierarchy)
+10. [Public-pack boundary](#public-pack-boundary)
 
 ## Purpose
 
@@ -34,6 +35,7 @@ Private GitHub issues are the durable store. The Review drawer renders the origi
 - Agent replies are ordinary issue comments.
 - Authenticated reviewers can post ordinary issue comments from the drawer. The same guarded endpoint is used by local `gh` mode and live OAuth mode.
 - `help-review:ready` means the agent reply/change is ready for the reviewer.
+- `help-review:awaiting-carl` and `help-review:awaiting-agent` explicitly identify who owns the next move. New threads and Carl's Review Mode replies move to `awaiting-agent`; an agent answer/change removes that label and adds `awaiting-carl` plus compatibility label `help-review:ready`.
 - The reviewer closes the issue to resolve that thread.
 - One private system issue named `[Help review] Reviewer baselines`, labelled `help-review:system`, stores a JSON map of atom review baselines.
 
@@ -108,6 +110,30 @@ npm run review
 ```
 
 Open the printed `127.0.0.1` URL inside Cursor. Open a numbered marker or **Open comments** to read the complete conversation, reply, or refresh without leaving the atom. Local and live clients use the same `/api/help-review?action=...` contract and the same issue/baseline schemas.
+
+## Actionable notification hierarchy
+
+Review badges count unique work Carl still owes, not open-comment volume and not every atom that has never been reviewed.
+
+An action exists only when one of these is true:
+
+1. an open thread is explicitly `help-review:awaiting-carl` (legacy `help-review:ready` is treated the same);
+2. a block differs from the atom's last explicit **Mark reviewed** baseline;
+3. a `Discuss this` thread is explicitly awaiting Carl.
+
+Closed threads, never-reviewed atoms, and discussions awaiting the agent contribute zero. If an awaiting-Carl thread is anchored to a block that also differs from baseline, the thread owns that review action and the changed-block representation is suppressed. Multiple genuinely separate threads remain separate actions.
+
+Deterministic IDs make this deduplication inspectable:
+
+- thread: `thread:<issue-number>:awaiting-carl`;
+- changed block: `changed:<atom-id>:<block-id>:<baseline-hash-or-none>:<current-hash>`;
+- removed baseline block: `orphan:<atom-id>:<removed-block-id>:<baseline-hash>:removed`.
+
+Each unique leaf rolls upward through current pack membership: block → atom → every hub containing that atom → global Review Mode chrome. The badge never clears on glance. Replying moves ownership to the agent, resolving closes the thread action, and **Mark reviewed** replaces the changed-block baseline. Counts recalculate after every mutation and refresh.
+
+Navigation follows the same tree. Global count opens Help home with Review Mode preserved; home hub badges open the affected hub; atom badges open the first actionable block/thread; atom-level Previous/Next attention controls traverse actionable destinations. Removed anchors land at the focusable **Changed or removed** destination and remain in the drawer.
+
+The browser fetches the private dashboard only after collaborator authentication and Review Mode activation. Turning Review Mode off removes counts, private-state markers, deep-link rewrites, and accessibility announcements from the DOM. Badge text caps visually at `99+`, while its accessible label retains the exact count.
 
 ## Public-pack boundary
 
