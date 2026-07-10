@@ -18,13 +18,19 @@ WEB = ROOT / "web"
 REPO = "carlheinmostert/myclick-help"
 REVIEW_LABEL = "help-review"
 SYSTEM_LABEL = "help-review:system"
+READY_LABEL = "help-review:ready"
+AWAITING_CARL_LABEL = "help-review:awaiting-carl"
+AWAITING_AGENT_LABEL = "help-review:awaiting-agent"
 BODY_START = "<!-- myclick-help-review:v1\n"
 BODY_END = "\n-->"
+COMPARISON_START = "<!-- myclick-help-review-comparison:v1\n"
+COMPARISON_END = "\n-->"
 NOTE_START = "\n\n## Reviewer note\n\n"
 NOTE_END = "\n\n## Original block snapshot\n\n"
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9:-]{0,127}$")
 BLOCK_RE = re.compile(r"^b-[a-f0-9]{12}$")
 HASH_RE = re.compile(r"^[a-f0-9]{64}$")
+COMMIT_RE = re.compile(r"^[a-f0-9]{40}$")
 
 
 def gh(method: str, endpoint: str, fields: dict | None = None) -> object:
@@ -144,7 +150,156 @@ def validate_annotation(value: dict) -> dict:
         if len(content) > limits.get(key, 128):
             raise ValueError(f"{key} is too long")
         clean[key] = content
+    if value.get("atomSnapshot"):
+        clean["atomSnapshot"] = validate_atom_snapshot(
+            value["atomSnapshot"], clean.get("atomId")
+        )
     return clean
+
+
+def validate_atom_snapshot(value: dict, expected_id: str | None = None) -> dict:
+    if not isinstance(value, dict):
+        raise ValueError("full atom snapshot is required")
+    atom_id = str(value.get("id") or "").strip()
+    content_hash = str(value.get("contentHash") or "").strip()
+    if not ID_RE.fullmatch(atom_id) or (expected_id and atom_id != expected_id):
+        raise ValueError("invalid atom snapshot id")
+    if not HASH_RE.fullmatch(content_hash):
+        raise ValueError("invalid atom snapshot hash")
+    blocks = value.get("blocks")
+    if not isinstance(blocks, list) or len(blocks) > 300:
+        raise ValueError("invalid atom snapshot blocks")
+    clean_blocks = []
+    for block in blocks:
+        block_id = str(block.get("id") or "")
+        block_hash = str(block.get("contentHash") or "")
+        if not BLOCK_RE.fullmatch(block_id) or not HASH_RE.fullmatch(block_hash):
+            raise ValueError("invalid atom snapshot block")
+        clean_blocks.append(
+            {
+                "id": block_id,
+                "tag": str(block.get("tag") or "")[:16],
+                "contentHash": block_hash,
+                "snapshot": str(block.get("snapshot") or "").replace("\0", "")[:16000],
+            }
+        )
+    clean = {
+        "id": atom_id,
+        "title": str(value.get("title") or "").replace("\0", "").strip()[:512],
+        "summary": str(value.get("summary") or "").replace("\0", "").strip()[:4000],
+        "hubs": [
+            str(hub)[:128]
+            for hub in value.get("hubs", [])
+            if ID_RE.fullmatch(str(hub))
+        ],
+        "bodyHtml": str(value.get("bodyHtml") or "").replace("\0", "")[:120000],
+        "contentHash": content_hash,
+        "blocks": clean_blocks,
+    }
+    if value.get("diagramSnapshot"):
+        clean["diagramSnapshot"] = value["diagramSnapshot"]
+    return clean
+
+
+def preview_url_allowed(value: str, pack_only: bool = False) -> bool:
+    parsed = urlparse(value)
+    preview_host = bool(
+        re.fullmatch(
+            r"myclick-[a-z0-9-]+-carlheinmosterts-projects\.vercel\.app",
+            parsed.hostname or "",
+        )
+    )
+    if (
+        parsed.scheme != "https"
+        or parsed.username
+        or parsed.password
+        or parsed.query
+        or parsed.fragment
+        or ((parsed.hostname or "") != "myclick.camera" and not preview_host)
+    ):
+        return False
+    if pack_only and not re.fullmatch(
+        r"/help/pack/[a-zA-Z0-9._-]+\.json", parsed.path
+    ):
+        return False
+    if not pack_only and parsed.path not in {"", "/"}:
+        return False
+    return True
+
+
+def validate_comparison_metadata(value: dict) -> dict:
+    if not isinstance(value, dict):
+        raise ValueError("comparison metadata must be an object")
+    atom_id = str(value.get("atomId") or "")
+    issue_number = int(value.get("issueNumber") or 0)
+    pull = value.get("pullRequest") or {}
+    preview = value.get("preview") or {}
+    commits = value.get("commits") or {}
+    pull_number = int(pull.get("number") or 0)
+    pull_url = str(pull.get("url") or "")
+    if not ID_RE.fullmatch(atom_id) or issue_number < 1:
+        raise ValueError("invalid comparison issue identity")
+    if (
+        pull_number < 1
+        or pull_url
+        != f"https://github.com/{REPO}/pull/{pull_number}"
+    ):
+        raise ValueError("invalid comparison pull request")
+    base_url = str(preview.get("baseUrl") or "")
+    pack_url = str(preview.get("packUrl") or "")
+    if not preview_url_allowed(base_url) or not preview_url_allowed(pack_url, True):
+        raise ValueError("preview URL is not allowlisted")
+    if urlparse(base_url).netloc != urlparse(pack_url).netloc:
+        raise ValueError("preview sources do not share an origin")
+    pack_hash = str(preview.get("packSha256") or "")
+    base_commit = str(commits.get("base") or "")
+    head_commit = str(commits.get("head") or "")
+    if (
+        not HASH_RE.fullmatch(pack_hash)
+        or not COMMIT_RE.fullmatch(base_commit)
+        or not COMMIT_RE.fullmatch(head_commit)
+    ):
+        raise ValueError("invalid preview source identity")
+    before = value.get("before") or {}
+    source = str(before.get("source") or "")
+    if source not in {"last-reviewed", "comment-created"}:
+        raise ValueError("invalid before source")
+    return {
+        "schemaVersion": 1,
+        "batchId": str(value.get("batchId") or "")[:128],
+        "atomId": atom_id,
+        "issueNumber": issue_number,
+        "pullRequest": {"number": pull_number, "url": pull_url},
+        "preview": {
+            "baseUrl": base_url.rstrip("/"),
+            "packUrl": pack_url,
+            "packSha256": pack_hash,
+        },
+        "commits": {"base": base_commit, "head": head_commit},
+        "before": {
+            "source": source,
+            "atom": validate_atom_snapshot(before.get("atom"), atom_id),
+        },
+        "after": {
+            "atom": validate_atom_snapshot(
+                (value.get("after") or {}).get("atom"), atom_id
+            )
+        },
+        "createdAt": str(value.get("createdAt") or "")[:64],
+    }
+
+
+def parse_comparison_metadata(body: str) -> dict | None:
+    start = body.find(COMPARISON_START)
+    end = body.find(COMPARISON_END, start + len(COMPARISON_START))
+    if start < 0 or end < 0:
+        return None
+    try:
+        return validate_comparison_metadata(
+            json.loads(body[start + len(COMPARISON_START) : end])
+        )
+    except (ValueError, TypeError, json.JSONDecodeError):
+        return None
 
 
 def issue_body(annotation: dict) -> str:
@@ -161,6 +316,17 @@ def issue_body(annotation: dict) -> str:
     )
 
 
+def thread_ownership(issue: dict) -> dict:
+    if issue.get("state") == "closed":
+        return {"awaitingCarl": False, "awaitingAgent": False}
+    labels = {label["name"] for label in issue.get("labels", [])}
+    awaiting_carl = AWAITING_CARL_LABEL in labels or READY_LABEL in labels
+    return {
+        "awaitingCarl": awaiting_carl,
+        "awaitingAgent": not awaiting_carl and AWAITING_AGENT_LABEL in labels,
+    }
+
+
 def issue_list(composition: str) -> list[dict]:
     issues = gh_pages(
         f"/repos/{REPO}/issues?state=all&labels={quote(REVIEW_LABEL)}",
@@ -174,13 +340,22 @@ def issue_list(composition: str) -> list[dict]:
         comments = gh_pages(
             f"/repos/{REPO}/issues/{issue['number']}/comments",
         )
+        comparisons = [
+            metadata
+            for comment in comments
+            if (metadata := parse_comparison_metadata(comment.get("body") or ""))
+            and metadata["issueNumber"] == issue["number"]
+        ]
         labels = {label["name"] for label in issue.get("labels", [])}
+        ownership = thread_ownership(issue)
         state_label = (
             "Resolved"
             if issue["state"] == "closed"
             else "Ready for your review"
-            if "help-review:ready" in labels
-            else "Open comments"
+            if ownership["awaitingCarl"]
+            else "Awaiting agent"
+            if ownership["awaitingAgent"]
+            else "Open conversation"
         )
         output.append(
             {
@@ -196,6 +371,8 @@ def issue_list(composition: str) -> list[dict]:
                 },
                 "createdAt": issue["created_at"],
                 "updatedAt": issue["updated_at"],
+                **ownership,
+                "comparison": comparisons[-1] if comparisons else None,
                 "annotation": annotation,
                 "comments": [
                     {
@@ -221,6 +398,31 @@ def issue_list(composition: str) -> list[dict]:
             }
         )
     return output
+
+
+def comparison_for_issue(number: int) -> dict:
+    issue = require_review_issue(number)
+    annotation = parse_annotation(issue.get("body") or "") or {}
+    comments = gh_pages(f"/repos/{REPO}/issues/{number}/comments")
+    comparisons = [
+        metadata
+        for comment in comments
+        if (metadata := parse_comparison_metadata(comment.get("body") or ""))
+        and metadata["issueNumber"] == number
+        and metadata["atomId"] == annotation.get("atomId")
+    ]
+    if not comparisons:
+        raise RuntimeError(
+            "This Ready-for-review thread has no durable comparison snapshot. "
+            "Re-run help-handle-comments."
+        )
+    threads = issue_list(annotation["compositionId"])
+    return {
+        "comparison": comparisons[-1],
+        "thread": next(
+            (thread for thread in threads if thread["number"] == number), None
+        ),
+    }
 
 
 def require_review_issue(number: int) -> dict:
@@ -349,20 +551,36 @@ class Handler(SimpleHTTPRequestHandler):
                     annotation = parse_annotation(issue.get("body") or "")
                     if not annotation or not annotation.get("atomId"):
                         continue
-                    labels = {label["name"] for label in issue.get("labels", [])}
+                    ownership = thread_ownership(issue)
                     comments.append(
                         {
                             "atomId": annotation["atomId"],
+                            "blockId": annotation["blockId"],
                             "number": issue["number"],
-                            "ready": "help-review:ready" in labels,
+                            "state": issue["state"],
+                            "ready": ownership["awaitingCarl"],
+                            **ownership,
+                            "annotation": {
+                                "atomId": annotation["atomId"],
+                                "blockId": annotation["blockId"],
+                                "type": annotation["type"],
+                            },
                         }
                     )
                 return self.json_response(
                     HTTPStatus.OK,
                     {
                         "baselines": baseline_data(baseline_issue())["atoms"],
-                        "comments": comments,
+                        "threads": comments,
                     },
+                )
+            if action == "comparison":
+                number = int(
+                    parse_qs(urlparse(self.path).query).get("issue", ["0"])[0]
+                )
+                return self.json_response(
+                    HTTPStatus.OK,
+                    comparison_for_issue(number),
                 )
             self.json_response(HTTPStatus.NOT_FOUND, {"error": "unknown action"})
         except Exception as error:  # noqa: BLE001
@@ -391,6 +609,11 @@ class Handler(SimpleHTTPRequestHandler):
                     else "help-review:fix-this"
                 )
                 ensure_label(type_label, "b45a2a", "Help review annotation type")
+                ensure_label(
+                    AWAITING_AGENT_LABEL,
+                    "4f6d9a",
+                    "The next reply or change belongs to the agent",
+                )
                 quote_text = (
                     annotation.get("quote")
                     or annotation.get("mediaIdentity")
@@ -402,7 +625,7 @@ class Handler(SimpleHTTPRequestHandler):
                     {
                         "title": f"[Help review] {annotation.get('atomId') or annotation['compositionId']}: {quote_text[:72]}",
                         "body": issue_body(annotation),
-                        "labels": [REVIEW_LABEL, type_label],
+                        "labels": [REVIEW_LABEL, type_label, AWAITING_AGENT_LABEL],
                     },
                 )
                 return self.json_response(
@@ -425,11 +648,28 @@ class Handler(SimpleHTTPRequestHandler):
                     raise ValueError("comment is required")
                 if len(comment) > 8000:
                     raise ValueError("comment is too long")
-                require_review_issue(number)
+                issue = require_review_issue(number)
+                ensure_label(
+                    AWAITING_AGENT_LABEL,
+                    "4f6d9a",
+                    "The next reply or change belongs to the agent",
+                )
                 result = gh(
                     "POST",
                     f"/repos/{REPO}/issues/{number}/comments",
                     {"body": comment},
+                )
+                labels = [
+                    label["name"]
+                    for label in issue.get("labels", [])
+                    if label["name"]
+                    not in {READY_LABEL, AWAITING_CARL_LABEL, AWAITING_AGENT_LABEL}
+                ]
+                labels.append(AWAITING_AGENT_LABEL)
+                gh(
+                    "PATCH",
+                    f"/repos/{REPO}/issues/{number}",
+                    {"labels": labels},
                 )
                 return self.json_response(
                     HTTPStatus.CREATED,
@@ -458,6 +698,10 @@ class Handler(SimpleHTTPRequestHandler):
                     "reviewer": user["login"],
                     "blocks": blocks,
                 }
+                if value.get("atomSnapshot"):
+                    baseline["atomSnapshot"] = validate_atom_snapshot(
+                        value["atomSnapshot"], atom
+                    )
                 data["atoms"][atom] = baseline
                 ensure_label(SYSTEM_LABEL, "6b7280", "Help Review Mode internal state")
                 if issue:

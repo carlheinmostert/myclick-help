@@ -67,6 +67,215 @@ test("changed blocks includes removed baseline blocks", () => {
   assert.deepEqual(value.removed.map((item) => item.id), ["gone"]);
 });
 
+function reviewPack() {
+  return {
+    hubs: [
+      { id: "start", atomIds: ["one", "two"] },
+      { id: "school", atomIds: ["two"] },
+    ],
+    atoms: [
+      {
+        id: "one",
+        hubs: ["start"],
+        contentHash: "1".repeat(64),
+        blocks: [
+          { id: "b-111111111111", contentHash: "a".repeat(64) },
+          { id: "b-222222222222", contentHash: "b".repeat(64) },
+        ],
+      },
+      {
+        id: "two",
+        hubs: ["start", "school"],
+        contentHash: "2".repeat(64),
+        blocks: [{ id: "b-333333333333", contentHash: "c".repeat(64) }],
+      },
+      {
+        id: "never-reviewed",
+        hubs: ["start"],
+        contentHash: "3".repeat(64),
+        blocks: [{ id: "b-444444444444", contentHash: "d".repeat(64) }],
+      },
+    ],
+  };
+}
+
+test("actionable hierarchy rolls unique leaves global to hub, atom and block", () => {
+  const pack = reviewPack();
+  const data = {
+    baselines: {
+      one: {
+        contentHash: "0".repeat(64),
+        blocks: [
+          { id: "b-111111111111", contentHash: "0".repeat(64) },
+          { id: "b-222222222222", contentHash: "b".repeat(64) },
+        ],
+      },
+      two: {
+        contentHash: "2".repeat(64),
+        blocks: [{ id: "b-333333333333", contentHash: "c".repeat(64) }],
+      },
+    },
+    threads: [
+      {
+        number: 7,
+        state: "open",
+        awaitingCarl: true,
+        annotation: {
+          atomId: "two",
+          blockId: "b-333333333333",
+          type: "discuss-this",
+        },
+      },
+      {
+        number: 8,
+        state: "open",
+        awaitingCarl: false,
+        annotation: {
+          atomId: "one",
+          blockId: "b-222222222222",
+          type: "discuss-this",
+        },
+      },
+      {
+        number: 9,
+        state: "closed",
+        awaitingCarl: true,
+        annotation: {
+          atomId: "one",
+          blockId: "b-222222222222",
+          type: "fix-this",
+        },
+      },
+    ],
+  };
+  const rollup = Core.actionableHierarchy(pack, data);
+  assert.equal(rollup.total, 2);
+  assert.equal(rollup.hubs.start.count, 2);
+  assert.equal(rollup.hubs.school.count, 1);
+  assert.equal(rollup.atoms.one.count, 1);
+  assert.equal(rollup.atoms.two.count, 1);
+  assert.equal(rollup.blocks.one["b-111111111111"].count, 1);
+  assert.equal(rollup.blocks.two["b-333333333333"].count, 1);
+  assert.equal(rollup.atoms["never-reviewed"], undefined);
+});
+
+test("ready thread subsumes the changed-block representation at the same leaf", () => {
+  const pack = reviewPack();
+  const data = {
+    baselines: {
+      one: {
+        contentHash: "0".repeat(64),
+        blocks: [{ id: "b-111111111111", contentHash: "0".repeat(64) }],
+      },
+    },
+    threads: [
+      {
+        number: 12,
+        state: "open",
+        ready: true,
+        annotation: {
+          atomId: "one",
+          blockId: "b-111111111111",
+          type: "fix-this",
+        },
+      },
+    ],
+  };
+  const rollup = Core.actionableHierarchy(pack, data);
+  assert.equal(rollup.total, 2);
+  assert.deepEqual(
+    rollup.actions.map((action) => action.id).sort(),
+    [
+      "changed:one:b-222222222222:none:" + "b".repeat(64),
+      "thread:12:awaiting-carl",
+    ]
+  );
+});
+
+test("removed baseline block becomes an atom-level navigable orphan", () => {
+  const pack = reviewPack();
+  const data = {
+    baselines: {
+      one: {
+        contentHash: "0".repeat(64),
+        blocks: [{ id: "b-aaaaaaaaaaaa", contentHash: "f".repeat(64) }],
+      },
+    },
+    threads: [],
+  };
+  const rollup = Core.actionableHierarchy(pack, data);
+  assert.equal(rollup.total, 3);
+  assert.equal(rollup.orphans.one.count, 1);
+  assert.equal(rollup.orphans.one.actions[0].target, "changed-or-removed");
+});
+
+test("badge values cap visually without changing accessible count", () => {
+  assert.deepEqual(Core.badgeValue(7), {
+    text: "7",
+    label: "7 review actions waiting on you",
+  });
+  assert.deepEqual(Core.badgeValue(140), {
+    text: "99+",
+    label: "140 review actions waiting on you",
+  });
+});
+
+test("private review data is inactive when signed out or Review Mode is off", () => {
+  assert.equal(Core.privateReviewActive({ authenticated: true }, true), true);
+  assert.equal(Core.privateReviewActive({ authenticated: true }, false), false);
+  assert.equal(Core.privateReviewActive({ authenticated: false }, true), false);
+  assert.equal(Core.privateReviewActive(null, true), false);
+});
+
+test("reply, resolve and mark-reviewed transitions update actionable counts", () => {
+  const pack = {
+    hubs: [{ id: "start", atomIds: ["one"] }],
+    atoms: [{
+      id: "one",
+      hubs: ["start"],
+      contentHash: "a".repeat(64),
+      blocks: [{ id: "b-111111111111", contentHash: "a".repeat(64) }],
+    }],
+  };
+  const thread = {
+    number: 21,
+    state: "open",
+    awaitingCarl: true,
+    annotation: {
+      atomId: "one",
+      blockId: "b-111111111111",
+      type: "discuss-this",
+    },
+  };
+  assert.equal(Core.actionableHierarchy(pack, { baselines: {}, threads: [thread] }).total, 1);
+  assert.equal(Core.actionableHierarchy(pack, {
+    baselines: {},
+    threads: [{ ...thread, awaitingCarl: false, awaitingAgent: true }],
+  }).total, 0);
+  assert.equal(Core.actionableHierarchy(pack, {
+    baselines: {},
+    threads: [{ ...thread, state: "closed" }],
+  }).total, 0);
+  assert.equal(Core.actionableHierarchy(pack, {
+    baselines: {
+      one: {
+        contentHash: "0".repeat(64),
+        blocks: [{ id: "b-111111111111", contentHash: "0".repeat(64) }],
+      },
+    },
+    threads: [],
+  }).total, 1);
+  assert.equal(Core.actionableHierarchy(pack, {
+    baselines: {
+      one: {
+        contentHash: "a".repeat(64),
+        blocks: [{ id: "b-111111111111", contentHash: "a".repeat(64) }],
+      },
+    },
+    threads: [],
+  }).total, 0);
+});
+
 test("limited markdown keeps HTML inert and links only HTTPS or HTTP", () => {
   const segments = Core.limitedMarkdown(
     "<img src=x onerror=alert(1)> javascript:alert(1)\nSee https://example.com/review."
@@ -125,6 +334,29 @@ test("issue metadata round trips and session is authenticated encryption", () =>
   const sealed = Store.sealSession({ token: "private", exp: 1 }, secret);
   assert.deepEqual(Store.openSession(sealed, secret), { token: "private", exp: 1 });
   assert.throws(() => Store.openSession(sealed.slice(0, -2) + "aa", secret));
+});
+
+test("thread ownership is explicit, with ready retained as a legacy Carl-owned state", () => {
+  const issue = (names, state = "open") => ({
+    state,
+    labels: names.map((name) => ({ name })),
+  });
+  assert.deepEqual(Store.threadOwnership(issue([Store.LABELS.awaitingCarl])), {
+    awaitingCarl: true,
+    awaitingAgent: false,
+  });
+  assert.deepEqual(Store.threadOwnership(issue([Store.LABELS.awaitingAgent])), {
+    awaitingCarl: false,
+    awaitingAgent: true,
+  });
+  assert.deepEqual(Store.threadOwnership(issue([Store.LABELS.ready])), {
+    awaitingCarl: true,
+    awaitingAgent: false,
+  });
+  assert.deepEqual(Store.threadOwnership(issue([Store.LABELS.awaitingCarl], "closed")), {
+    awaitingCarl: false,
+    awaitingAgent: false,
+  });
 });
 
 test("thread listing fetches chronological comments after issue validation", async () => {
@@ -222,4 +454,157 @@ test("reply mutation rejects non-review issues before commenting", async () => {
   } finally {
     global.fetch = originalFetch;
   }
+});
+
+function atomSnapshot(id, hash, blocks) {
+  return {
+    id,
+    title: id === "one" ? "Before title" : "After title",
+    summary: "A complete atom snapshot.",
+    hubs: ["start"],
+    bodyHtml: "<p data-help-block-id=\"" + blocks[0].id +
+      "\" data-help-content-hash=\"" + blocks[0].contentHash + "\">Safe text</p>",
+    contentHash: hash,
+    blocks,
+  };
+}
+
+test("comparison aligns stable ids and classifies changed, added and deleted blocks", () => {
+  const before = [
+    { id: "b-111111111111", contentHash: "a", snapshot: "same" },
+    { id: "b-222222222222", contentHash: "b", snapshot: "old" },
+    { id: "b-333333333333", contentHash: "c", snapshot: "deleted" },
+  ];
+  const after = [
+    { id: "b-111111111111", contentHash: "a", snapshot: "same" },
+    { id: "b-222222222222", contentHash: "d", snapshot: "new" },
+    { id: "b-444444444444", contentHash: "e", snapshot: "added" },
+  ];
+  assert.deepEqual(
+    Core.alignAtomBlocks(before, after).map((row) => row.status),
+    ["aligned", "changed", "deleted", "added"]
+  );
+});
+
+test("comparison alignment gracefully falls back to a unique unchanged content hash", () => {
+  const rows = Core.alignAtomBlocks(
+    [{ id: "b-111111111111", contentHash: "same", snapshot: "kept" }],
+    [{ id: "b-999999999999", contentHash: "same", snapshot: "kept" }]
+  );
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].status, "aligned");
+  assert.equal(rows[0].strategy, "content-hash");
+});
+
+test("comparison mobile layout never squeezes before and after columns", () => {
+  assert.deepEqual(Core.comparisonLayout(1200, "side-by-side", "after"), {
+    mode: "side-by-side",
+    narrow: false,
+    showBefore: true,
+    showAfter: true,
+  });
+  assert.deepEqual(Core.comparisonLayout(540, "side-by-side", "after"), {
+    mode: "side-by-side",
+    narrow: true,
+    showBefore: false,
+    showAfter: true,
+  });
+  assert.equal(Core.comparisonLayout(540, "side-by-side", "before").showBefore, true);
+});
+
+test("synchronized scroll guard prevents feedback loops", () => {
+  const listeners = {};
+  const pane = (name) => ({
+    name,
+    scrollTop: 0,
+    scrollHeight: 1000,
+    clientHeight: 100,
+    addEventListener(type, callback) { listeners[name + ":" + type] = callback; },
+    removeEventListener() {},
+  });
+  const before = pane("before");
+  const after = pane("after");
+  const sync = Core.synchronizeScroll(before, after);
+  before.scrollTop = 450;
+  listeners["before:scroll"]();
+  assert.equal(after.scrollTop, 450);
+  listeners["after:scroll"]();
+  assert.equal(before.scrollTop, 450);
+  sync.destroy();
+});
+
+test("comparison deep links preserve review, issue, focus and compare state", () => {
+  assert.equal(
+    Core.comparisonUrl("atom.html?id=one&from=hub%3Astart", 8, "b-111111111111"),
+    "atom.html?id=one&from=hub%3Astart&review=1&compare=1&issue=8&focus=b-111111111111"
+  );
+});
+
+test("before snapshot selection prioritizes last-reviewed atom then comment-created atom", () => {
+  const baselineAtom = atomSnapshot("one", "a".repeat(64), [
+    { id: "b-111111111111", contentHash: "b".repeat(64) },
+  ]);
+  const commentAtom = atomSnapshot("one", "c".repeat(64), [
+    { id: "b-111111111111", contentHash: "d".repeat(64) },
+  ]);
+  assert.equal(
+    Store.selectBeforeSnapshot({ atomSnapshot: baselineAtom }, { atomSnapshot: commentAtom }).source,
+    "last-reviewed"
+  );
+  assert.equal(
+    Store.selectBeforeSnapshot(null, { atomSnapshot: commentAtom }).source,
+    "comment-created"
+  );
+  assert.throws(() => Store.selectBeforeSnapshot(null, {}), /full atom snapshot/);
+});
+
+test("structured comparison metadata preserves preview pack and commit identity", () => {
+  const before = atomSnapshot("one", "a".repeat(64), [
+    { id: "b-111111111111", contentHash: "b".repeat(64) },
+  ]);
+  const after = atomSnapshot("one", "c".repeat(64), [
+    { id: "b-111111111111", contentHash: "d".repeat(64) },
+  ]);
+  const metadata = Store.validateComparisonMetadata({
+    schemaVersion: 1,
+    batchId: "review-2026-07-10",
+    atomId: "one",
+    issueNumber: 8,
+    pullRequest: {
+      number: 12,
+      url: "https://github.com/carlheinmostert/myclick-help/pull/12",
+    },
+    preview: {
+      baseUrl: "https://myclick-abc-carlheinmosterts-projects.vercel.app",
+      packUrl: "https://myclick-abc-carlheinmosterts-projects.vercel.app/help/pack/pack.json",
+      packSha256: "e".repeat(64),
+    },
+    commits: { base: "a".repeat(40), head: "b".repeat(40) },
+    before: { source: "comment-created", atom: before },
+    after: { atom: after },
+    createdAt: "2026-07-10T08:00:00.000Z",
+  });
+  assert.equal(metadata.preview.packUrl.endsWith("/help/pack/pack.json"), true);
+  assert.equal(metadata.after.atom.contentHash, "c".repeat(64));
+  assert.deepEqual(
+    Store.parseComparisonMetadata(Store.comparisonMetadataComment(metadata)).commits,
+    metadata.commits
+  );
+});
+
+test("preview URL allowlist blocks SSRF, credentials and deceptive hosts", () => {
+  assert.equal(
+    Store.previewUrlAllowed("https://myclick.camera/help/pack/pack.json", true),
+    true
+  );
+  assert.equal(
+    Store.previewUrlAllowed(
+      "https://myclick-abc-carlheinmosterts-projects.vercel.app/help/pack/pack.json",
+      true
+    ),
+    true
+  );
+  assert.equal(Store.previewUrlAllowed("https://myclick.camera.evil.example/help/pack/pack.json"), false);
+  assert.equal(Store.previewUrlAllowed("http://127.0.0.1:9999/private"), false);
+  assert.equal(Store.previewUrlAllowed("https://user:pass@myclick.camera/help/pack/pack.json"), false);
 });
