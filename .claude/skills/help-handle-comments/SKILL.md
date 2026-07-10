@@ -36,7 +36,23 @@ Validate `compositionId`, `atomId`, stable `blockId`, quote/context, pack versio
 
 ## Discuss-this
 
-Read the atom and relevant product truth. Reply in the issue with the concrete answer or decision needed. GitHub replies appear directly in Carl's Help Review drawer, so write them as the complete in-panel handoff rather than assuming he will open GitHub. Do not edit content unless agreement has emerged in the thread. Keep the issue open. When a complete answer is ready for Carl, add `help-review:ready`.
+Read the atom and relevant product truth. Reply in the issue with the concrete answer or decision needed. GitHub replies appear directly in Carl's Help Review drawer, so write them as the complete in-panel handoff rather than assuming he will open GitHub. Do not edit content unless agreement has emerged in the thread. Keep the issue open.
+
+Ownership labels are load-bearing notification state:
+
+- New threads and any reply Carl sends in Review Mode carry `help-review:awaiting-agent`.
+- When a complete answer or change is ready for Carl, remove `help-review:awaiting-agent`, then add both `help-review:ready` and `help-review:awaiting-carl`.
+- Never leave both ownership labels on an issue. `help-review:ready` remains the compatibility signal for older Review clients, but `help-review:awaiting-carl` is the explicit owner.
+- A discussion does not badge merely because it is open. It badges only while its explicit owner is Carl.
+
+Create the ownership labels if this is the first run:
+
+```bash
+gh label create help-review:awaiting-carl --repo carlheinmostert/myclick-help --force \
+  --color b42318 --description "The next reply or review action belongs to Carl"
+gh label create help-review:awaiting-agent --repo carlheinmostert/myclick-help --force \
+  --color 4f6d9a --description "The next reply or change belongs to the agent"
+```
 
 ## Fix-this batch
 
@@ -65,6 +81,6 @@ For each fix issue, add one comment containing:
 - preview URL;
 - updated atom link on the preview.
 
-Then add `help-review:ready`. Do not close the issue. Carl reviews the preview and closes accepted threads in Review Mode. Report unresolved discussions and any anchor that moved to **Changed or removed**.
+Then remove `help-review:awaiting-agent` and add `help-review:ready` plus `help-review:awaiting-carl`. Do not close the issue. Carl reviews the preview and closes accepted threads in Review Mode. Report unresolved discussions and any anchor that moved to **Changed or removed**.
 
 Carl can continue the conversation with the drawer's inline reply composer. Treat each new comment as part of the same issue conversation; do not create a replacement issue.
