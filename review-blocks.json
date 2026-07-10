@@ -1,0 +1,2731 @@
+{
+  "schemaVersion": 1,
+  "compositions": {
+    "atom:account-one-human": [
+      {
+        "id": "b-13d504ba6878",
+        "tag": "p",
+        "snapshot": "myClick uses an account-as-principal model: one human, one account. Always.",
+        "contentHash": "8b80e6cd90f0a6e9c0f1968eeda894a9b3d020ffcf913839248200b7a69611d7"
+      },
+      {
+        "id": "b-00f035861c15",
+        "tag": "p",
+        "snapshot": "That account can wear different hats in different Clicks:",
+        "contentHash": "4545c154920e6709a63f8a890d393394d4a8ee4393eb81bf6f117ea0807a6855"
+      },
+      {
+        "id": "b-ff4a2f1d4c37",
+        "tag": "li",
+        "snapshot": "Biometrically enrolled in a family Click (your face is on the roster).",
+        "contentHash": "27ebf37fd81dc7ea17c4f0840736d3438c70741402ae0f7aa35f5097962e1db6"
+      },
+      {
+        "id": "b-8e7393f27679",
+        "tag": "li",
+        "snapshot": "Authenticated-only in a class Click (you manage a child&#x27;s membership without enrolling your own face).",
+        "contentHash": "ef33d75a8af05a75fc3d1ab4c7fc111558b4bbc388009b1f7395b3b606cacfcb"
+      },
+      {
+        "id": "b-79bf7f0335cf",
+        "tag": "li",
+        "snapshot": "Admin + photographer in a school marketing Click without being on the recognition roster yourself.",
+        "contentHash": "4936e245352da0129b0f9fd803b6f5e0d7dd398f39199c219991ce007839d00f"
+      },
+      {
+        "id": "b-143db4ce3c8d",
+        "tag": "p",
+        "snapshot": "Schools often use a shared Apple ID pattern for an institutional account (for example a marketing mailbox). That is still one account principal — treat shared credentials with the same care you would any school system login.",
+        "contentHash": "88582bb7f988d5cc8a2641abe5b0a8cd817c974c696bfcdf7f61a1c2c2ec8123"
+      },
+      {
+        "id": "b-17bdcf20fdd9",
+        "tag": "p",
+        "snapshot": "You do not create a separate &quot;parent account&quot; and &quot;school account&quot; as different product types. You join or create Clicks; membership attributes do the rest.",
+        "contentHash": "17820e787c866045b748d3e6c8cfa150f0d2ed38ed60b8ba60bc872edbbfd1c0"
+      }
+    ],
+    "atom:adding-vs-enrolling": [
+      {
+        "id": "b-12492199cc68",
+        "tag": "p",
+        "snapshot": "Adding / joining makes an account a member of a Click (authenticated relationship).",
+        "contentHash": "68e1d1e68d5aa6dbfa14d3cf20f235c617368dfa86821abd9faf65ddaa06a185"
+      },
+      {
+        "id": "b-b08f6017184e",
+        "tag": "p",
+        "snapshot": "Enrolling puts a face on the recognition roster (is_biometrically_enrolled for that person record).",
+        "contentHash": "6120fd44eab99b71402b79b87ec9d56b763bf10234102845e5fc0bfa7be9cf07"
+      },
+      {
+        "id": "b-84021fbca2b2",
+        "tag": "p",
+        "snapshot": "A parent often joins a class Click to opt a child in without enrolling themselves. A marketing officer may administer and capture without ever enrolling their own face.",
+        "contentHash": "b4812cf7034f9badfc6d103f113bfa8562200d9e368c64dd9e66b2cdbfea6467"
+      },
+      {
+        "id": "b-59162b445a5c",
+        "tag": "p",
+        "snapshot": "Do not confuse &quot;they are in the member list&quot; with &quot;the camera will keep them clear.&quot; Only enrolment (for that person) does the second job.",
+        "contentHash": "893d86c47c1bf9a9a1e3ac35b204792fbe3f60baebfc97399293e179fd84559d"
+      }
+    ],
+    "atom:admin-must-enable-streaming": [
+      {
+        "id": "b-7026992ed8cd",
+        "tag": "p",
+        "snapshot": "If receivers see nothing and photographers cannot publish to members, check the admin streaming toggle first.",
+        "contentHash": "68a2445ffa64a5f38be7b1a36e13ccc8c9859101553a3b52855a0f99451a196e"
+      },
+      {
+        "id": "b-d8982cf2c7ab",
+        "tag": "p",
+        "snapshot": "Enabling streaming is a deliberate Click configuration. It should match a real plan for distribution and parent communication — not an accidental switch during setup.",
+        "contentHash": "6d17e19abe7c77fd43ef9f8a67b1434e82fefbf4994bf70b4be9bf09604febd6"
+      }
+    ],
+    "atom:approving-photographer-requests": [
+      {
+        "id": "b-9ba6726df75c",
+        "tag": "p",
+        "snapshot": "Photographer access is a two-sided grant. Whether the UI surfaces a request from the member or a proposal from the admin, the end state requires explicit accept by the person who will capture.",
+        "contentHash": "763205d96a69b419571c5758a3e76b141acd395e65b041e9d854f8e4e6baf0d4"
+      },
+      {
+        "id": "b-03c3cc378b57",
+        "tag": "p",
+        "snapshot": "Do not share a staff Apple ID password as a substitute for granting can_capture on the correct account. Do not leave former volunteers with capture rights after they leave.",
+        "contentHash": "7bfd07a73fb41cc513d2f4ca76765dd5223c91bfd5e3d4894804f15a58714fd8"
+      },
+      {
+        "id": "b-58af7134ce66",
+        "tag": "p",
+        "snapshot": "After approval + accept, they should see the camera / import paths work under that Click; until then, fail loud is correct.",
+        "contentHash": "e051960dc8888857c8f3def692fbb7fda488f5f9f968d40bec0af657aee5eb0a"
+      }
+    ],
+    "atom:asymmetric-acl-staff": [
+      {
+        "id": "b-cf2ea00d5e7d",
+        "tag": "p",
+        "snapshot": "For institutional Clicks, set capturer ACL so staff (and approved photographers) capture, not the entire parent body.",
+        "contentHash": "aae82e69d42ae24aa5bddd9313677f0d84fbaff97eeae0011e555d1716e721e9"
+      },
+      {
+        "id": "b-47f68219f026",
+        "tag": "p",
+        "snapshot": "Parents still matter: they join, enrol children, receive streams, and can be admins in some governance models — but &quot;800 parents may shutter&quot; is not the safe default.",
+        "contentHash": "f08bbfbe6accbd68a4d0c788f66be44a2a2fccb1eb89899195e41b920adf0734"
+      },
+      {
+        "id": "b-730a78f0ed07",
+        "tag": "p",
+        "snapshot": "Approve photographer rights per person; require accept; remove capture when staff leave.",
+        "contentHash": "de288d46f0a3bdd4e27b2d2e2f95c57ab4b64d3b200977793c2712424e88d20c"
+      }
+    ],
+    "atom:beta-offer": [
+      {
+        "id": "b-664c7e5ae011",
+        "tag": "p",
+        "snapshot": "For schools in a closed beta, myClick may offer arrangements such as free Pro for that school&#x27;s participating parents and a free school account for the duration of the beta. That framing comes from the founding plan for early school partners.",
+        "contentHash": "6adcfbc89c462affa94bfb44f862ca78c798bcb9bbf72141d9b8738bd5413b30"
+      },
+      {
+        "id": "b-c7ea5b4ec1ce",
+        "tag": "p",
+        "snapshot": "This is not a permanent public price list. Terms can differ by agreement, geography, and phase. Nothing in Help overrides a written beta or commercial agreement with your school.",
+        "contentHash": "54baf05fe0951e3a07ddff1f9037b9f2014041dc5194d6fcff1eee924f31224d"
+      },
+      {
+        "id": "b-342f27e80f1f",
+        "tag": "p",
+        "snapshot": "If you are evaluating myClick for beta: ask the myClick contact what applies to *your* school this term, and put it in writing. If you are a parent, ask your school whether they are in a closed beta and what they were offered — do not assume a website rumour equals entitlement forever.",
+        "contentHash": "a08f6bcd8f8e165394fec5dbf1b322c47571785792ee8beb1f61e6fc3ad31aa2"
+      }
+    ],
+    "atom:capturer-acl-symmetric-vs-asymmetric": [
+      {
+        "id": "b-109265eb5b36",
+        "tag": "p",
+        "snapshot": "Symmetric ACL — adult members (or a defined peer set) can capture. Typical for family and some class parent groups.",
+        "contentHash": "c3328f159d56c246d706d746b68e1c0802ca9f5c9f011ee1e49117cbd155c82a"
+      },
+      {
+        "id": "b-0e26a4c52c24",
+        "tag": "p",
+        "snapshot": "Asymmetric ACL — only admin-selected staff capture; parents are receivers / guardians, not photographers. Typical for school marketing and large institutional Clicks.",
+        "contentHash": "fc642d503bf61fe5ad70ea62be1acabc503019c0314e9da3d66ec7f63d4567f4"
+      },
+      {
+        "id": "b-b7238d0f2fe9",
+        "tag": "p",
+        "snapshot": "Asymmetric ACL plus an opted-in children roster is what makes an 800-parent school Click workable. If everyone can capture, you have not simplified consent — you have multiplied it.",
+        "contentHash": "e7e8f142da1f37de9584dff7fc570c138f2117ddc3e49b833aa9f77274d96098"
+      }
+    ],
+    "atom:class-vs-marketing-click": [
+      {
+        "id": "b-727273ca6232",
+        "tag": "p",
+        "snapshot": "Class Click — one class (or tight cohort). Guardians join to opt children in. Teachers capture. Streaming for class life works well.",
+        "contentHash": "f9d17e78f0bfaf772bedee53a7d3f35f53e24d9bea3ba9eea5217959be31e99f"
+      },
+      {
+        "id": "b-b08864ce69ec",
+        "tag": "p",
+        "snapshot": "Marketing / school photo Click — wider roster of opted-in children for newsletters, admissions, social. Capture stays on staff (asymmetric). Premises on school grounds.",
+        "contentHash": "c9869932c2a954358504df6630e7bed64dc723cd5eb36f0dfa67ef7cbd83a1a5"
+      },
+      {
+        "id": "b-706cc4538147",
+        "tag": "p",
+        "snapshot": "You can run both. What hurts is one mega-Click with unclear ACL and every parent as photographer. Separate purpose → separate Click when the audience and blast radius differ.",
+        "contentHash": "a77e90f27f114f9caf86a2dd0253bdf3527cd41e13aad64de286564b9fcc6ce6"
+      }
+    ],
+    "atom:click-categories": [
+      {
+        "id": "b-c333415a3d82",
+        "tag": "p",
+        "snapshot": "Under the hood everything is a Click. In practice, shapes differ:",
+        "contentHash": "fe51bcb1b7a6dac04902ee882c406a6f799b5574e99d226e30bd74de55bcf330"
+      },
+      {
+        "id": "b-d16a9627a973",
+        "tag": "li",
+        "snapshot": "Family — small, often symmetric capture, unrestricted or home-centric premises.",
+        "contentHash": "674c84724da020a0dce927269412123606de2ae0a6d2be74138267537a4d0497"
+      },
+      {
+        "id": "b-42d524a06733",
+        "tag": "li",
+        "snapshot": "Class — guardians opt children in; teachers may capture; streaming for events is common.",
+        "contentHash": "cf4b5bf921f9a135545bf0639498e39fe8986f7a58516caef3d33e487b168966"
+      },
+      {
+        "id": "b-1bfaefd68389",
+        "tag": "li",
+        "snapshot": "School marketing / photo group — asymmetric ACL (staff capture), large opted-in roster, premises on school grounds.",
+        "contentHash": "9c9f5dfa6d49847763967b55bb1b77e7b90980d299bc20da3f0b8e824aeec0b4"
+      },
+      {
+        "id": "b-8e025f16e7ef",
+        "tag": "p",
+        "snapshot": "Pick the shape on purpose. A marketing Click with &quot;every parent can capture&quot; is usually the wrong blast radius. A family Click with school-grounds premises only may frustrate weekend photos.",
+        "contentHash": "b0c1b4055041aad33193122224bf33fe847b1661ba9ad3d649f386f7b3e1fcb0"
+      }
+    ],
+    "atom:co-guardians-honest": [
+      {
+        "id": "b-baad1210353a",
+        "tag": "p",
+        "snapshot": "Families are not always one adult. Co-guardians may both need membership, receive access, or enrolment rights depending on how the Click is run.",
+        "contentHash": "638744c1a528d63f667c48a0aa09bcf9d51cdf40df559208d80e41b115edd2b8"
+      },
+      {
+        "id": "b-9d417f525071",
+        "tag": "p",
+        "snapshot": "Honest constraints:",
+        "contentHash": "6963af491d1d139741c6c2b1b4b5d1c356b269d4ddbd4cc449053cae51e7bf87"
+      },
+      {
+        "id": "b-bac0493bd6b1",
+        "tag": "li",
+        "snapshot": "Do not enrol the same child twice as two different people &quot;to be safe.&quot;",
+        "contentHash": "2ce44e5cf329c8af9c15ad822b3b377a1b477668a78e8eee47e84e4dd93e6cb0"
+      },
+      {
+        "id": "b-ac143237071b",
+        "tag": "li",
+        "snapshot": "Agree who owns re-enrolment when appearance changes.",
+        "contentHash": "9afd12c5c44e3d68973c06008bfdecc735764f7aa86e5ce4dd49cfd88081d77f"
+      },
+      {
+        "id": "b-c73906675864",
+        "tag": "li",
+        "snapshot": "Removal and leaving affect recognition going forward — talk before you yank a co-guardian in anger mid-term.",
+        "contentHash": "e278c7fe173e2d3458db813d1cfcfc47295e505f8b5e2a58aa5faa9e66c78343"
+      },
+      {
+        "id": "b-d877b188555f",
+        "tag": "p",
+        "snapshot": "If the product surfaces a duplicate-child consent path, use it; do not invent a second shadow roster.",
+        "contentHash": "e5f733dfaa29bb3707dc4b7ada43c138ed31a70f6bda313284f3e6b5c80e66ed"
+      }
+    ],
+    "atom:consent-what-you-agree": [
+      {
+        "id": "b-dbf2b65ebc62",
+        "tag": "p",
+        "snapshot": "When you enrol someone (yourself or a dependent) into a Click, you are agreeing that members with capture rights under that Click may keep that person&#x27;s face clear in photos taken or processed in that Click&#x27;s context — typically at the Click&#x27;s premises.",
+        "contentHash": "eba5da60f4b58efc6e370287c44c46ae29b65ebbbdf50bd39409c417b6c3d601"
+      },
+      {
+        "id": "b-46c9e9c39da9",
+        "tag": "p",
+        "snapshot": "You are not agreeing that myClick stores a gallery of children&#x27;s face photos in the cloud. Enrolment frames are used to extract an embedding and then discarded. Unrecognised faces encountered during capture or import are matched in memory and zeroed; we do not build a stranger database.",
+        "contentHash": "a39ebb025749dd3079505202d7edcf158a9c6e7c0ac75575af2e50d4def4d26c"
+      },
+      {
+        "id": "b-5266eb40d4c8",
+        "tag": "p",
+        "snapshot": "Photographer rights are a separate consent: an admin cannot silently drop you into a biometric-processing capture role. They propose; you accept.",
+        "contentHash": "1b56b96b9df2c220dc92373d55238732fde6d579d7ad76465a1fcb538fe4428d"
+      },
+      {
+        "id": "b-531836ad1962",
+        "tag": "p",
+        "snapshot": "Streaming is another dial: receiving published photos is not the same as enrolling a face. You can receive without being on the roster, and you can be on the roster without receiving everything.",
+        "contentHash": "23b15a90dc374066d5b3bd7b4e6a6b8349087bfaf24305046d5e3a699b08d739"
+      },
+      {
+        "id": "b-2a7df12612fe",
+        "tag": "p",
+        "snapshot": "Legal documents (Privacy Policy, Terms, school DPA) live on their own pages. Help explains the product honestly; it is not a substitute for those documents.",
+        "contentHash": "68387c44ab6b34d39bc9e47281fed53d5c68b472c616f2edee3bdb3526f7a646"
+      }
+    ],
+    "atom:creating-a-click": [
+      {
+        "id": "b-c680abfa6d4c",
+        "tag": "p",
+        "snapshot": "Create a Click from the Clicks list. The product should mint something like a default name immediately, show you the Click, and let you rename inline.",
+        "contentHash": "6443c661f18b81ef5e19432be5517065ffcafc7856d7d0a8696fe5e25b2a5e4b"
+      },
+      {
+        "id": "b-1a97aa94495a",
+        "tag": "p",
+        "snapshot": "Next steps that usually matter:",
+        "contentHash": "3972db78ea2e63924e55554709bf6c4dc26b65969901dcbc4ef5851bae913aa2"
+      },
+      {
+        "id": "b-8a9bcb8ccfbc",
+        "tag": "li",
+        "snapshot": "Decide category / purpose (family, class, marketing — see click categories).",
+        "contentHash": "978877a709d14dff0a99237041518081aa01f1c31df1f3588058730d3bb7f21d"
+      },
+      {
+        "id": "b-3eb21638dde6",
+        "tag": "li",
+        "snapshot": "Set premises or consciously choose unrestricted.",
+        "contentHash": "617c887dc427250e7268ed46edfacaf69118e6d063a555326fc0bb6035d03aef"
+      },
+      {
+        "id": "b-987d84b975ef",
+        "tag": "li",
+        "snapshot": "Invite members.",
+        "contentHash": "4529d69eba49de92be869e196347c9ffb6fe4f89202c86914ce77ef02748cf09"
+      },
+      {
+        "id": "b-3896cf1df956",
+        "tag": "li",
+        "snapshot": "Decide capturer ACL pattern before fifty people join.",
+        "contentHash": "86a3afea968d578b3297c9c4c66dba96b32f01e39d5103274bd3cea9b171b66b"
+      },
+      {
+        "id": "b-00a7438223fc",
+        "tag": "li",
+        "snapshot": "Only enable streaming when you mean to distribute.",
+        "contentHash": "2d79221fc529f177f0ff5f48441b1a9b4c32feabab4c18704a9773ce90beca1b"
+      },
+      {
+        "id": "b-04489cb82828",
+        "tag": "p",
+        "snapshot": "Do not create five overlapping Clicks for the same class because naming was unclear. Rename the one you have.",
+        "contentHash": "b11504088e53360d427cebeccf2e4dffd7bdc34416e2012f04f6597b343a37b1"
+      }
+    ],
+    "atom:enrolling-a-person": [
+      {
+        "id": "b-79bc3cb8a948",
+        "tag": "p",
+        "snapshot": "Enrolment adds someone to a Click&#x27;s recognition roster.",
+        "contentHash": "b8140803b52881e1a55d6f7b7fbaa66f752eca462069a6d37e87aaa17f0ea98b"
+      },
+      {
+        "id": "b-e335a88359c8",
+        "tag": "p",
+        "snapshot": "Product habit: we do not make you fill a blank form to create a person. The app mints a sensible default name, shows it immediately, and lets you rename inline. Persist as you go.",
+        "contentHash": "04e10ca715c9d0ee8a341ed8e657508936016246acb86e0364376b0dd05ba228"
+      },
+      {
+        "id": "b-22cc65072110",
+        "tag": "p",
+        "snapshot": "You will capture enrolment frames on device. Those frames exist to extract an embedding. They are not meant to become a keepsake album inside myClick.",
+        "contentHash": "3abfce0938be9329e3d09072df5410f1fe670eb3e85ca01956bf7b3de992b85a"
+      },
+      {
+        "id": "b-915673fb3a62",
+        "tag": "p",
+        "snapshot": "Only enrol people you have the right to enrol. For dependents, that is a guardian responsibility. Duplicate-child edge cases are handled with explicit consent rules in the product — do not try to &quot;share&quot; one child&#x27;s biometric by informal workarounds.",
+        "contentHash": "b518c376bfecf21bd2766b06598cfa0240db750f01aa83485da743f0f57abd32"
+      }
+    ],
+    "atom:enrolment-frames-discarded": [
+      {
+        "id": "b-ff3a57678afd",
+        "tag": "p",
+        "snapshot": "During enrolment, the app captures frames to compute an embedding. When extraction succeeds, those frames are discarded from memory / working storage according to the capture posture — they are not retained as a face photo library.",
+        "contentHash": "5785ed53f73f280831e3df356641fb21546bafde9f1e3d0cb77fb189e06aeff1"
+      },
+      {
+        "id": "b-9e01d13c0db3",
+        "tag": "p",
+        "snapshot": "If enrolment fails partway, follow the in-app retry. Do not screenshot enrolment frames &quot;as backup&quot; into a shared staff chat; that recreates the problem myClick is trying to avoid.",
+        "contentHash": "80c75ab95f897a7e37c05e09ba049e19b5e0915c1b534744eca6e0e3b0a29fd4"
+      }
+    ],
+    "atom:every-teacher-photograph-safely-stream-to-parents": [
+      {
+        "id": "b-fe44dd733447",
+        "tag": "p",
+        "snapshot": "This is the school differentiator to say in one breath:",
+        "contentHash": "063f6c51eaa87ae7e212e2c162139884a79b6a66993c545df40f17de67efc91d"
+      },
+      {
+        "id": "b-061d25f6d158",
+        "tag": "p",
+        "snapshot": "Any approved teacher (or staff photographer) can shoot or import under the school / class Click, keep opted-in children clear, obscure everyone else, and — when streaming is on — publish finished moments to guardians who chose to receive.",
+        "contentHash": "53d750cdab8a1eaa55aed64ec735401014d6d3d38968c36faa0d938c560ea3b8"
+      },
+      {
+        "id": "b-80a824f21be8",
+        "tag": "p",
+        "snapshot": "Why that matters:",
+        "contentHash": "4d2d2fc3084d8efef66448d796b1ba19e37363252ddab11528341f94feef24d4"
+      },
+      {
+        "id": "b-cec925ca07d2",
+        "tag": "li",
+        "snapshot": "You are not limited to one official photographer who &quot;knows the spreadsheet.&quot;",
+        "contentHash": "a1c719ee565feafb1c0f9acb8c0e8021aaf28dc7e49b8901422b831c6dceb7c5"
+      },
+      {
+        "id": "b-35ad7b9499a6",
+        "tag": "li",
+        "snapshot": "Parents are not asked to trust an open shared album.",
+        "contentHash": "e9013c52db5de7919e6ead5c7905ccc70a3ee4cd8d262993c2df5f3f1211cc30"
+      },
+      {
+        "id": "b-fa8094d489dc",
+        "tag": "li",
+        "snapshot": "Consent lives in membership + enrolment, not in a race to blur before the newsletter deadline.",
+        "contentHash": "a24c06e132c232e7f88e9a83720871cc9e870adc8e1e997d2e13cfdf3a42902b"
+      },
+      {
+        "id": "b-0a2c0fdb2290",
+        "tag": "p",
+        "snapshot": "What it is not: surveillance of classrooms for admin dashboards. Publishing is deliberate. Receiving is opted. Recognition is on-device.",
+        "contentHash": "3d9c81cfa363f329fe871903b7271622749a5d468c8a40ba476479f97e56e23f"
+      },
+      {
+        "id": "b-dbbbc181665c",
+        "tag": "p",
+        "snapshot": "Roll this out with asymmetric ACL (staff capture), guardian opt-in for children, premises on school grounds, and a clear parent explanation of forward-only revocation.",
+        "contentHash": "c77e84790fef838d4bcb1fe77e7c46269b82f68e918f375da6cb0d12a400bcbe"
+      }
+    ],
+    "atom:face-only-obscuring": [
+      {
+        "id": "b-3af4da3fa232",
+        "tag": "p",
+        "snapshot": "myClick obscures faces, not entire bodies by default. Whole-body silhouettes read as aggressive and often destroy the photo&#x27;s usefulness for the families who *are* consented.",
+        "contentHash": "dfe294d153e42417257db63b2547b7ac2840759a885bfa79265e176615bd7e7b"
+      },
+      {
+        "id": "b-de016f4fc08b",
+        "tag": "p",
+        "snapshot": "Configurable treatment (blur vs icon, strength) is a product setting territory — Help will not invent controls that are not shipped. The principle stays: protect identity of unconsented faces without turning every playground photo into a witness-protection poster.",
+        "contentHash": "eb3753b913bc81cb1186e4afb26850d28a366db4c37bda653e05c25e654d77e7"
+      }
+    ],
+    "atom:fail-closed": [
+      {
+        "id": "b-caee5018704c",
+        "tag": "p",
+        "snapshot": "Fail closed means: when the on-device pipeline cannot confidently decide that a face is in the recognition set, that face is obscured.",
+        "contentHash": "b32115582912dc8dcda99e33a23062f112d140d76d06a0c2a56e2b4a765d3b4b"
+      },
+      {
+        "id": "b-9d44b7a9c324",
+        "tag": "p",
+        "snapshot": "Why: the cost of a wrong clear face on a stranger&#x27;s child is higher than the cost of an extra blur you notice in review.",
+        "contentHash": "a016a120e98c13f11977e12b88366660757415cd4f50aca6b5ce4003e9a33f1d"
+      },
+      {
+        "id": "b-2a0d3f0a546c",
+        "tag": "p",
+        "snapshot": "What to do when something looks over-blurred:",
+        "contentHash": "4f5d1d5e7316d7e4c5b7bc786b8a6e37bcdea4dd7f46e2c8b25d1585e0bad9c1"
+      },
+      {
+        "id": "b-192177ef4cae",
+        "tag": "li",
+        "snapshot": "Check enrolment quality and whether the person is actually on the Click roster.",
+        "contentHash": "7df1f9aa93baae89b996cc0cec9e06cde6963c16fa62738eb6891746506c7dea"
+      },
+      {
+        "id": "b-f50f9c622d59",
+        "tag": "li",
+        "snapshot": "Check premises / active Clicks / Normal Mode.",
+        "contentHash": "79f44fa5b66d9a870ff08f983f86b0ee6236d65f409f707d1d16d53efc660f9c"
+      },
+      {
+        "id": "b-2c46eacf24e2",
+        "tag": "li",
+        "snapshot": "Re-shoot or re-import with better angle and light if the face was barely visible.",
+        "contentHash": "bf66221e3763496df8efa505d5bbb461e7f5ec8631a6e5dfe287c352f23af52c"
+      },
+      {
+        "id": "b-101112b7d99e",
+        "tag": "li",
+        "snapshot": "Use review tools as shipped — do not expect a silent &quot;cloud second opinion.&quot;",
+        "contentHash": "0781023b93aaa9ffad959fdfc69808932f2e27e19dce3949fc6202c4d4a16e78"
+      }
+    ],
+    "atom:finished-photo-and-originals": [
+      {
+        "id": "b-a823a950a0e5",
+        "tag": "p",
+        "snapshot": "What you should plan to keep: the finished photo after obscuring (or a Normal Mode shot you intentionally took without recognition). That finished result lands on the Light Table first. From there you develop to My Photos, Publish to Click streams, or keep reviewing — Apple Photos is not the automatic landing pad.",
+        "contentHash": "723b0f089437d02d2e8844bf53a27cd08e57b5fbe7640486394576e6644c721b"
+      },
+      {
+        "id": "b-fb62d63a8177",
+        "tag": "p",
+        "snapshot": "What you should not plan on: myClick as a vault of recoverable cleartext originals for Mode A captures. Flow A never writes that original; Flow B holds encrypted scratch only long enough to finish the job.",
+        "contentHash": "2c85f70b8ea625b7d8411675076db6842b9f178139f120947cad27f58d7159af"
+      },
+      {
+        "id": "b-2094e6e1c3c0",
+        "tag": "p",
+        "snapshot": "Mode B starts from originals you already had outside the app. myClick processes into the Light Table and does not become a second archive of the clear imports.",
+        "contentHash": "4b5b7bdf18a9348fae46e6832cee7999165fefab8e742975e352652ad89fc14d"
+      },
+      {
+        "id": "b-15cf84dd49d9",
+        "tag": "p",
+        "snapshot": "If your school policy requires retaining untouched DSLR masters, keep those in your existing DAM / drive workflow — Mode B is the redaction pass, not a replacement archives policy.",
+        "contentHash": "6d72d3bab6f001c27cd7325f6e7312108540b3317c6104852452ba23faa51ec9"
+      }
+    ],
+    "atom:first-open": [
+      {
+        "id": "b-2336efb3258a",
+        "tag": "p",
+        "snapshot": "On first open you will sign in (passkey / passwordless flow as shipped) and land on a home surface that points you toward Clicks — not a blank form asking you to invent a life story.",
+        "contentHash": "a9a61425f2ae7451cc276fbb6ed9ff97641a01faba080360ef8ff5576587a188"
+      },
+      {
+        "id": "b-5003e25c8ce8",
+        "tag": "p",
+        "snapshot": "Typical first paths:",
+        "contentHash": "89dd83533d9d9244ce1cd376888a8a29110f951fd431bfb39719ec733a03d7e7"
+      },
+      {
+        "id": "b-d6388488bf79",
+        "tag": "li",
+        "snapshot": "You were invited — open the invite / join flow, accept membership, then follow whatever the admin asked (opt a child in, request photographer rights, set receive preferences).",
+        "contentHash": "ced6c76f3541155b00fa4a2b20237c0d0a2ce68b36b1633d25b8783ae9f65cd3"
+      },
+      {
+        "id": "b-0ac0f5e00ee2",
+        "tag": "li",
+        "snapshot": "You are starting fresh — create a Click with a sensible default name, rename it inline, invite the people who belong there.",
+        "contentHash": "357a290850b7a0a19660b48f29b73dd9d7866dd44b4ac1b157974ff9e78d85ae"
+      },
+      {
+        "id": "b-c45790fb05a1",
+        "tag": "li",
+        "snapshot": "You are school staff onboarding — join or create the school / class Click your lead described; do not invent a parallel Click &quot;just to try&quot; if your school already has one.",
+        "contentHash": "d6f79cb6346111a994f638f3de1a28c5cbf8cbe3e707c564ede48579ad30701d"
+      },
+      {
+        "id": "b-c3336b8ca6a5",
+        "tag": "p",
+        "snapshot": "You will not be forced to enrol a face on day one. Enrolment is deliberate and consent-shaped. Photographer rights are two-sided: someone proposes, you accept.",
+        "contentHash": "337e65f6cf7e319ea5a914efb8ae6bcd57d0bdfac86d16742095f995a419eab8"
+      },
+      {
+        "id": "b-01362e62bc20",
+        "tag": "p",
+        "snapshot": "If something feels missing, open Help from the app (or this site) and start with Getting oriented — that is what this hub is for.",
+        "contentHash": "f57048dd9b00d85088da70bb5dc37e86033b8b00f865e40b8529c20648875b56"
+      }
+    ],
+    "atom:inviting-people": [
+      {
+        "id": "b-4ba29cb31e3d",
+        "tag": "p",
+        "snapshot": "Use the Click invite flow. Good invites state:",
+        "contentHash": "59e14e8194bfaaf8a1b8e1b4c55dda5cc5ff062c2ade1094054e44fb953db40a"
+      },
+      {
+        "id": "b-b34ae3a776d9",
+        "tag": "li",
+        "snapshot": "Which Click (class name / school photo group).",
+        "contentHash": "c27e0bc539c925d62793e70077bddefabf91e638c67428eea12bddd6fa2842f3"
+      },
+      {
+        "id": "b-dae419970a96",
+        "tag": "li",
+        "snapshot": "Whether the person should enrol a child, only receive, or request photographer rights.",
+        "contentHash": "634debc90ec3d488893da15217d5ad9251727a98bfc9b589d81a72effb024c31"
+      },
+      {
+        "id": "b-b0b4cceedf5f",
+        "tag": "li",
+        "snapshot": "That revocation is forward-only.",
+        "contentHash": "bb688a44eed05f7735203a5ba1ddf443232c10da431983133f14f4955fc7f5af"
+      },
+      {
+        "id": "b-e2b170961f35",
+        "tag": "p",
+        "snapshot": "Avoid parallel invite tracking in spreadsheets that drift from the member list. The Click membership list is the source of truth.",
+        "contentHash": "f0e7ed24f346ebda78d55492e7b079b6347aa59374aadb5810f1743abaf51144"
+      }
+    ],
+    "atom:joining-a-click": [
+      {
+        "id": "b-692f1b193a45",
+        "tag": "p",
+        "snapshot": "Joining a Click means you are entering a private circle with shared recognition and (sometimes) shared photo streams. Read the invite context before you accept.",
+        "contentHash": "2222b6070bf0f43c2fd6326b61577e084c6989968de722435fffc2c1d982670a"
+      },
+      {
+        "id": "b-4418a7d94c3f",
+        "tag": "p",
+        "snapshot": "After you join:",
+        "contentHash": "2414d452ea872ce9899424705ad165fdf90b6df2b88b3d1348be5a3bd5ba9092"
+      },
+      {
+        "id": "b-aa4c89145f80",
+        "tag": "li",
+        "snapshot": "You may be authenticated-only — present as a member without your face on the roster (common for parents opting a child in).",
+        "contentHash": "c547d17d3b0d7f10e0ebc1dd528249b0b9687ef31dd20361349e8fb8c0fd91e9"
+      },
+      {
+        "id": "b-b1959bfc3b93",
+        "tag": "li",
+        "snapshot": "You may be asked to enrol yourself or a dependent — that stores an embedding, not a photo album of faces on our servers.",
+        "contentHash": "8e6b2990dc6be4a3499267e34484df3cd160b0190b6b81f776f3d2c93e17d436"
+      },
+      {
+        "id": "b-84fc3c8118ba",
+        "tag": "li",
+        "snapshot": "You may later request photographer rights — capture is not automatic for every member; admins approve, and you must accept the grant.",
+        "contentHash": "637f7a3366328172b0db0292bbea871a072495ee87f586a2292fdb51a6d5f807"
+      },
+      {
+        "id": "b-368995558c0e",
+        "tag": "li",
+        "snapshot": "You may set receive scope if the Click streams — how much of the published stream you want to see.",
+        "contentHash": "df7112d281707748a4894e756d6470505a612b0a1948861abba452df7b6d5034"
+      },
+      {
+        "id": "b-c01dab261d31",
+        "tag": "p",
+        "snapshot": "Leaving and removal are real. Revocation of recognition is forward-only: future captures respect the change; photos already on other people&#x27;s devices cannot be retroactively scrubbed by myClick. We say that plainly because it is true.",
+        "contentHash": "74fbd836a178b6f17216ce66fd42ae15a53002b8e3becdcd68a1aa14e485d215"
+      }
+    ],
+    "atom:joining-to-opt-child-in": [
+      {
+        "id": "b-968206a0d090",
+        "tag": "p",
+        "snapshot": "Common school / class pattern:",
+        "contentHash": "9f020a1b80ea0bb16f7e2252fed579c929d1a91c905d21bb0d72cf652cd73514"
+      },
+      {
+        "id": "b-c23e5ab2147d",
+        "tag": "li",
+        "snapshot": "Guardian receives an invite to the class or school Click.",
+        "contentHash": "cb68dd48e7f23642258e186a6b5923b3f125c38ee0dbf83bf7f3a8f6d49299d0"
+      },
+      {
+        "id": "b-6621ce2d8353",
+        "tag": "li",
+        "snapshot": "Guardian joins (their own face not required).",
+        "contentHash": "ecf6f5a658cb2d00200c1af5c0996ddc86114ed36cb14586f235252745c16cac"
+      },
+      {
+        "id": "b-84a507798334",
+        "tag": "li",
+        "snapshot": "Guardian enrols the child who should be recognisable.",
+        "contentHash": "7f04c9a148f34f6e3744cf47ff13bc24a5e80e7d5ce685c37237a709049bb8bb"
+      },
+      {
+        "id": "b-9e3460abe8a2",
+        "tag": "li",
+        "snapshot": "Guardian sets receive preferences if the Click streams (sports day, concerts).",
+        "contentHash": "a42650f1272b2b38e005f4e4b8c0a2ba6de7613553e4103a35010ac7fd57191e"
+      },
+      {
+        "id": "b-6fa62e328cc8",
+        "tag": "p",
+        "snapshot": "Admin curation may remove mistaken joins; opt-in is designed to be immediate for guardians with admin cleanup available — follow the flows your build ships rather than side-channel spreadsheets.",
+        "contentHash": "ecf63965970832392a8243cedf60a92f3e033ebc914d138cacd158019edd3268"
+      }
+    ],
+    "atom:mode-a-capture": [
+      {
+        "id": "b-e8319af193ab",
+        "tag": "p",
+        "snapshot": "Mode A means the photo or video is taken with the myClick camera.",
+        "contentHash": "ec641c04e32138b116f5d9d038c262c33ad96c112f7fd6d6c593833dc7de062a"
+      },
+      {
+        "id": "b-7d2937a61c60",
+        "tag": "p",
+        "snapshot": "Recognition set = your accepted can_capture Clicks, filtered by active premises. Viewfinder chip shows contributors; post-shutter review lets you adjust per capture. After processing, the finished result lands on the Light Table for review, My Photos, or Publish — not an automatic dump to Apple Photos.",
+        "contentHash": "55be493866e0360f62ff5c26a8760a2977638b3658d187630fce8c51f914cf92"
+      },
+      {
+        "id": "b-b914d1200d0c",
+        "tag": "p",
+        "snapshot": "On-disk honesty matters:",
+        "contentHash": "b275cd25c400b0f0f8dd50c265129b6da8cd9cd421a0b4d28e9d96dd9757b899"
+      },
+      {
+        "id": "b-829a756e641f",
+        "tag": "li",
+        "snapshot": "Flow A (frame-accessible capture): the unobscured frame stays in memory, gets processed, and is not kept as a cleartext original you can reopen later.",
+        "contentHash": "dfaada870d56fc20959832e8781321d4de09f5385bcdca67b17f12d5b83daf39"
+      },
+      {
+        "id": "b-ec6cb6cf9552",
+        "tag": "li",
+        "snapshot": "Flow B (some OS-owned pipelines — certain cinematic / ProRes / slow-mo / Live Photo paired movie cases): iOS may hand the app a finished file. Those originals are held as encrypted scratch with strong protection, tracked, and crypto-shredded after obscuring — not treated as a second photo library.",
+        "contentHash": "1d5722cda5311274c2b5c3d25671cab1891b71e5f21900a5f3bd96add7f9f900"
+      },
+      {
+        "id": "b-c4b12f5835fa",
+        "tag": "p",
+        "snapshot": "If a capture mode cannot meet the posture, the product should fail loud rather than silently keep a clear original &quot;for convenience.&quot;",
+        "contentHash": "c01eb74d0bd87e3940a25e96c59c82feb27a0c0b1a5d71782294f20452caa8b9"
+      }
+    ],
+    "atom:mode-a-on-premises": [
+      {
+        "id": "b-63c3fb8e7692",
+        "tag": "p",
+        "snapshot": "Mode A shines when staff already have a phone out on grounds: sideline moments, classroom celebrations, quick assemblies.",
+        "contentHash": "c18ea3da8a94d029c33f285064f8421ece2a18f71e67c9798a94f98d8eed66f5"
+      },
+      {
+        "id": "b-63e920c1455d",
+        "tag": "p",
+        "snapshot": "Checklist:",
+        "contentHash": "7715d501d6e1e92d35ae1adc0c2f1e4cc47ffc60d6d23c8a5352e68879cea889"
+      },
+      {
+        "id": "b-31ff147bee86",
+        "tag": "li",
+        "snapshot": "Photographer grant accepted on the right Click.",
+        "contentHash": "4855a314ddc242970ca69a31c363fd13f28beb6a007f8f533f0500456dc71731"
+      },
+      {
+        "id": "b-269a2d696133",
+        "tag": "li",
+        "snapshot": "Premises cover where you are standing.",
+        "contentHash": "980616add6069492f71a49ec2a8b5ab700a5703bf6431ea40190524f05641d69"
+      },
+      {
+        "id": "b-25b02457044a",
+        "tag": "li",
+        "snapshot": "Viewfinder chip shows the school / class Click.",
+        "contentHash": "60384a038316eb87a3f1a13597a0513b4636c0455e64a16ca1bce0a2b5f37a24"
+      },
+      {
+        "id": "b-870d2b4ccd8a",
+        "tag": "li",
+        "snapshot": "Streaming publish is a separate deliberate step if parents should receive the moment.",
+        "contentHash": "9092072d13beeb31c8cbdb836a62d0fa93703395d29f49f1955f54d65a4825b7"
+      },
+      {
+        "id": "b-850bf14a9e91",
+        "tag": "p",
+        "snapshot": "Normal Mode is fine for a photo of a trophy with no faces. It is the wrong default on the pitch.",
+        "contentHash": "361a877f270828654a8843e775276765577a2e5cbeccf77427aca8287f4ec4e1"
+      }
+    ],
+    "atom:mode-b-import": [
+      {
+        "id": "b-7ccd753f4e40",
+        "tag": "p",
+        "snapshot": "Mode B is for photos that already exist outside myClick: DSLR cards, a parent&#x27;s camera roll, AirDrop / WeTransfer deliveries, last year&#x27;s day photos.",
+        "contentHash": "87dbfebc2d94ecac6cf25d2737a80a9d73b84473e24e8230fcd16cb679edd963"
+      },
+      {
+        "id": "b-6b74dcdd5089",
+        "tag": "p",
+        "snapshot": "Because those files were not shot under your myClick photographer identity, you choose the Click at import time. That is intentional.",
+        "contentHash": "cf6034037a26fb34981c78c10712518e3bb7965fc7c783d9c7556dc9676c65f5"
+      },
+      {
+        "id": "b-e247a66dca7f",
+        "tag": "p",
+        "snapshot": "Workflow shape:",
+        "contentHash": "d9c00be5a8882d0c1ffcdc8299688a59a0c1add18b50796bdad48a52fdc2bdd6"
+      },
+      {
+        "id": "b-c340c9733f9a",
+        "tag": "li",
+        "snapshot": "Pick the Click context (class, marketing, etc.).",
+        "contentHash": "e54b4faa2d2357515f08cc26b6072d08a42ceb5b93100a5f288a2b1f595b12f6"
+      },
+      {
+        "id": "b-6abde80932df",
+        "tag": "li",
+        "snapshot": "Import a batch.",
+        "contentHash": "def5fab6c643d1cc835bd94ed20b594b435afae578f29cba427e82bdb3238f09"
+      },
+      {
+        "id": "b-9f79b2e44ebc",
+        "tag": "li",
+        "snapshot": "Process with recognition; the Light Table grid fills as each sealed, obscured result lands.",
+        "contentHash": "1584c9300eb2a9f6571c77ad55f05c351a3d940792bf9258411a1b41d7d69c86"
+      },
+      {
+        "id": "b-e32fc7050349",
+        "tag": "li",
+        "snapshot": "Review on the Light Table, then develop to My Photos and/or Publish to Click streams as you choose.",
+        "contentHash": "841f6f3f8def4b47e28ed4d021a431b5272c5857590943cd485c8df18dd92262"
+      },
+      {
+        "id": "b-b91debd35252",
+        "tag": "li",
+        "snapshot": "myClick does not retain the imported original as its own library copy.",
+        "contentHash": "d36cb0e683bcef26d543454fb5ed44dca2a6dacf7d21262c5a09b5e302282f32"
+      },
+      {
+        "id": "b-23a75d0f726d",
+        "tag": "p",
+        "snapshot": "For schools, Mode B is the upgrade path away from manual spreadsheet cross-reference and Photoshop redaction. It is positioned as improving a workflow where originals already exist — not as a concession that weakens Mode A&#x27;s capture guarantee.",
+        "contentHash": "5beba2aff109820fe96cbdcc7ec9a5fc9f0f3e8f56ddfd118eb129d6503dec2b"
+      }
+    ],
+    "atom:mode-b-school-workhorse": [
+      {
+        "id": "b-d6dfc1ae8741",
+        "tag": "p",
+        "snapshot": "Many school shoots will not start in the myClick shutter. They start on a DSLR or a parent&#x27;s camera.",
+        "contentHash": "011edc2b3c34b78f427f58d9389d01debfb2044db935813e08a1a10c0dab238c"
+      },
+      {
+        "id": "b-66b7f08b36fc",
+        "tag": "p",
+        "snapshot": "Mode B is how those batches become consent-aware outputs: choose the Click, import, watch the Light Table fill, review, then develop to My Photos or Publish to the right streams. Originals stay in your existing storage policy; myClick does not become the DAM, and finished results do not auto-dump to Apple Photos.",
+        "contentHash": "04b919e81feb0f9bbc2196a08f9deebbe1d86ec2575a0834335b403449b92c10"
+      },
+      {
+        "id": "b-e80d5620d778",
+        "tag": "p",
+        "snapshot": "Train one or two staff deeply on Mode B before you mandate Mode A for everyone. Wins compound when the newsletter pipeline stops depending on heroic late-night Photoshop.",
+        "contentHash": "b1986a649cec8f270483eb7733922e9b6023e3aa74296379154571f168b6923f"
+      }
+    ],
+    "atom:multiple-admins": [
+      {
+        "id": "b-dd055f7c72ae",
+        "tag": "p",
+        "snapshot": "Institutional Clicks should not depend on one person&#x27;s phone.",
+        "contentHash": "40ea321fb1ac06a9dbb7f888123d971dfcbc5696917798ca3fd4055edecc50a8"
+      },
+      {
+        "id": "b-c46d6db97fea",
+        "tag": "p",
+        "snapshot": "Appoint multiple admins. Prefer named staff accounts over a single shared password wherever your school policy allows. Document who can invite, who approves photographers, and who toggles streaming.",
+        "contentHash": "efb554a795244fb1b051d3f317b37be82e6e10e0d798b673f99c98b8c42a09e6"
+      },
+      {
+        "id": "b-37a73838dc13",
+        "tag": "p",
+        "snapshot": "If you use a shared school Apple ID pattern, still keep a written break-glass path — Help cannot replace your IT handover checklist.",
+        "contentHash": "5695b022c40bc7fe34d3a9598adbf23f1f7f59c54b7e7d77474164ea6359d1d4"
+      }
+    ],
+    "atom:my-family-vs-everything": [
+      {
+        "id": "b-b8ad4fbfa260",
+        "tag": "p",
+        "snapshot": "On a large school Click, &quot;receive everything&quot; can be noisy. Prefer a tighter scope when you mainly want moments featuring your enrolled family members; widen when you truly want more of the event.",
+        "contentHash": "1fb2770cf13e01d29c3d0024fbc203c74102578883dd89e8037ff196ff4b4d8a"
+      },
+      {
+        "id": "b-7a7c4e6ae7c2",
+        "tag": "p",
+        "snapshot": "Photographers and admins should not shame parents for choosing a narrow dial. The dial exists so streaming stays usable.",
+        "contentHash": "08cc17782f8041a913ee75bf354a4a68689cfb9074f655311f6e0a58d082a90b"
+      }
+    ],
+    "atom:normal-mode": [
+      {
+        "id": "b-5e65cd26793e",
+        "tag": "p",
+        "snapshot": "Normal Mode is a per-capture override for shots that do not need recognition obscuring — a still life of a birthday cake, a landscape, a document.",
+        "contentHash": "aaf8b29e35f1ed88fd0cb78e5902494dfa0d0ca1e8560395ce827d9ebf1be335"
+      },
+      {
+        "id": "b-13dcf5869f55",
+        "tag": "p",
+        "snapshot": "Default posture is recognition on. Normal Mode is the exception you choose when the privacy machinery would only get in the way.",
+        "contentHash": "5cb7cfc37e67e089393f636f4ca61911bfbc1c23ca7cc1c55b6d765069f7e345"
+      },
+      {
+        "id": "b-a4f7e83726a8",
+        "tag": "p",
+        "snapshot": "Do not leave Normal Mode on out of habit on a sports field. The whole point of myClick in public is the opposite default.",
+        "contentHash": "724749ef6ed746f95489bd41320c0754dbaa8c41b632765994dd0125dc358392"
+      }
+    ],
+    "atom:opt-in-children-roster": [
+      {
+        "id": "b-5111d4fa7906",
+        "tag": "p",
+        "snapshot": "Build the recognition roster from guardian enrolment. That is the school-friendly consent story.",
+        "contentHash": "24827bb8a1545f1b6018674083e384c9c277e98c9ff92f7b6b3115ae93fab8bb"
+      },
+      {
+        "id": "b-e900e1915045",
+        "tag": "p",
+        "snapshot": "Operational tips:",
+        "contentHash": "9d9bd96af2e2908c7e631fa4242ee29c929bf0fe3525db22064291dfe5198b00"
+      },
+      {
+        "id": "b-15baaac9793b",
+        "tag": "li",
+        "snapshot": "Invite guardians with clear instructions (join → enrol child → set receive).",
+        "contentHash": "d09de00d6b89e86781228eefd6a418b02956354269b5009f3a7cfb30a674a887"
+      },
+      {
+        "id": "b-b632b2187c2f",
+        "tag": "li",
+        "snapshot": "Do not batch-enrol from an old portrait day folder in a back office.",
+        "contentHash": "2bc9bb6717850ea512470122af631d7572065b3e06223d10b64a081ed8c2ebde"
+      },
+      {
+        "id": "b-227abc2876fa",
+        "tag": "li",
+        "snapshot": "Accept that some children will remain obscured — that is success, not failure.",
+        "contentHash": "69e42a1a63ba97ad90701ae2ca6c7b96d4b482c31ab34f4e5b62aa02f1a59455"
+      },
+      {
+        "id": "b-a3a684c4a385",
+        "tag": "li",
+        "snapshot": "When a child leaves the school, remove them promptly; remember forward-only limits for past photos.",
+        "contentHash": "32add62a1eb80086f9fbbcc14804ee7c0a029f3e1e825992b18d230026048cda"
+      }
+    ],
+    "atom:photographer-approval-for-staff": [
+      {
+        "id": "b-2c47d067106b",
+        "tag": "p",
+        "snapshot": "Staff photographer onboarding:",
+        "contentHash": "7532750a4df2174572ec5c501cdde13bb70d5b2e660c943a0342434eda035c4d"
+      },
+      {
+        "id": "b-53be78c98868",
+        "tag": "li",
+        "snapshot": "Member account exists (invite).",
+        "contentHash": "97708434097d04c03433bab055edaa07b6bebdfe21948f58260f3bd5d5b8743b"
+      },
+      {
+        "id": "b-59f3292ad655",
+        "tag": "li",
+        "snapshot": "Admin grants / approves photographer.",
+        "contentHash": "9f8b49feb99b06906f9bd8f9257468f551cc69b093ff158dcf700c0ca1dea8a9"
+      },
+      {
+        "id": "b-3a0e6d266771",
+        "tag": "li",
+        "snapshot": "Staff accepts.",
+        "contentHash": "0dc40e0a777ae14ef5c6f37e03dcd28c0c845ea77d55add7e257356cc1220c4c"
+      },
+      {
+        "id": "b-9de1994516a1",
+        "tag": "li",
+        "snapshot": "Short practical drill: Mode A chip check + Mode B tiny batch.",
+        "contentHash": "9020296d517964ac1373bbee07fa56e72c8ec57ffa5a94fe862f1a3ced6840ad"
+      },
+      {
+        "id": "b-4426cb2f14dd",
+        "tag": "p",
+        "snapshot": "Offboarding: remove capture (and admin) promptly. Forward-only still applies to photos already published — another reason not to delay.",
+        "contentHash": "7ab2f09fb6e226523d256b83b81992c80d4646de4bef06484ebeec8eb614a252"
+      }
+    ],
+    "atom:photographer-means-can-capture": [
+      {
+        "id": "b-bdc368d44f01",
+        "tag": "p",
+        "snapshot": "In myClick, photographer means you have can_capture on a Click: you may take Mode A photos or run Mode B import under that Click&#x27;s recognition context.",
+        "contentHash": "c7827d36e0538892897a803a8b63578f11df9987809b0d56ac9d9f7875f5bd86"
+      },
+      {
+        "id": "b-7cd4d24d60fd",
+        "tag": "p",
+        "snapshot": "How you get there:",
+        "contentHash": "a30f6023ea4ced540355970897e57677a9806e397455c40dfaa8db2630c14a9e"
+      },
+      {
+        "id": "b-f68a139fdd33",
+        "tag": "li",
+        "snapshot": "An admin proposes photographer rights (or you request them, depending on the flow shipped).",
+        "contentHash": "4e491eecef184e46c98419ff2b062fc7ea1a1aad37c00b39e865a23cc563fff6"
+      },
+      {
+        "id": "b-050bd0279a28",
+        "tag": "li",
+        "snapshot": "You explicitly accept. Admins cannot drop people into biometric-processing capture roles without that accept step.",
+        "contentHash": "72eadd37c63f4f2a27b00b0dce922c9fb451cb93d634a5912c13aa2b2f0401d8"
+      },
+      {
+        "id": "b-925dd497dbd4",
+        "tag": "li",
+        "snapshot": "Until then, you may still be a member, guardian, or receiver — just not a capturer.",
+        "contentHash": "0ca34ee0863864a2589843b5572f18ea0f49cfd3421c08d62b2aa525aef42bba"
+      },
+      {
+        "id": "b-8b965e4081d6",
+        "tag": "p",
+        "snapshot": "School pattern: staff are often photographers on an asymmetric ACL (staff capture; parents generally do not). Family / class peer groups are often symmetric (adults can capture).",
+        "contentHash": "44cfeed0e74f18c6f6f36823648f14f348032d6044be2fb53bcfa14aa5180932"
+      },
+      {
+        "id": "b-2c753c16d958",
+        "tag": "p",
+        "snapshot": "If the shutter or import path refuses you, check membership and whether your photographer grant is accepted — not only whether you &quot;feel like&quot; the photographer.",
+        "contentHash": "8173bad87f630f6f097aadc3ff910594dc68b24acd7fe9eb3aab7df34c13870b"
+      }
+    ],
+    "atom:point-members-at-help": [
+      {
+        "id": "b-28b576ad694d",
+        "tag": "p",
+        "snapshot": "When parents ask &quot;where do photos go?&quot; or teachers ask &quot;why is everyone blurred?&quot;, send them to this Help corpus:",
+        "contentHash": "461965567d8ef695404a73ca1470ad95a41061e3fb6309d1ffac49ae6ec48e61"
+      },
+      {
+        "id": "b-9c903d89c36e",
+        "tag": "li",
+        "snapshot": "Getting oriented for first principles.",
+        "contentHash": "ff3aa9df81f328bf7ccea5035b3c9864085d5e06d92f65db0ef9e32fa54504d3"
+      },
+      {
+        "id": "b-4e13cc2ef7b9",
+        "tag": "li",
+        "snapshot": "Photographing for shutter / import behaviour.",
+        "contentHash": "9ef0580b461b89042581ce58dde830feeecae388038aaa94f29d7666554efe29"
+      },
+      {
+        "id": "b-2a7b4e061a69",
+        "tag": "li",
+        "snapshot": "Looking after people for enrolment.",
+        "contentHash": "c5aefd47f7f7a89279c9bb4b551058f168579cfb0b4b1b7eac6dcb88b47bac3b"
+      },
+      {
+        "id": "b-a10c40daec64",
+        "tag": "li",
+        "snapshot": "Receiving streams for the dial.",
+        "contentHash": "059fdba5251d9fd82f792720948e3d376005d4899a02fafc886ba43bc55d5f5b"
+      },
+      {
+        "id": "b-af3fc8268ea1",
+        "tag": "li",
+        "snapshot": "School for institutional rollout.",
+        "contentHash": "8fbdf84ec824e7292b0b2edd5ed5e5effa6033b3cf9da05078c66c2b08308b19"
+      },
+      {
+        "id": "b-bbc63a2a06f9",
+        "tag": "p",
+        "snapshot": "A parallel PDF that is not updated with the app will be wrong by mid-term. This pack is the product guide.",
+        "contentHash": "27f3faf197b2552e166f4d554db6b5e4837f64df376e2340206a52ee64962235"
+      }
+    ],
+    "atom:pointers-other-hubs": [
+      {
+        "id": "b-9b0f78e169c7",
+        "tag": "p",
+        "snapshot": "If your question is actually:",
+        "contentHash": "44e8dcd68d687aa7b27c6050fd2d79e8e4eb3de24e68809ebc45116dfbd13d92"
+      },
+      {
+        "id": "b-426dc85f35b2",
+        "tag": "li",
+        "snapshot": "Why faces look wrong → Photographing / Looking after people.",
+        "contentHash": "bbe4418616b2bd598017d19d5a40466564126fbba92410a23003b5f5a5aa304f"
+      },
+      {
+        "id": "b-a175cb08a0ac",
+        "tag": "li",
+        "snapshot": "Who can publish → Photographing + Running a Click.",
+        "contentHash": "9ae83578462e103d0aee80c4fd72c861703a51b06c13e76d499fa684718adb80"
+      },
+      {
+        "id": "b-267343cbffb2",
+        "tag": "li",
+        "snapshot": "School sports day rollout → School hub.",
+        "contentHash": "a959be3637e516c4efbcc4b9b9ff700c45fdcdb0d5c57957c8c5fd4fd37d63d9"
+      },
+      {
+        "id": "b-276d0ca6bd4b",
+        "tag": "li",
+        "snapshot": "What myClick is at all → Getting oriented.",
+        "contentHash": "149d4ad3143c95c55e7a0fdb42e44c12922fd657ddfd5893d036f93ce8b4d5f9"
+      },
+      {
+        "id": "b-848e98958cb7",
+        "tag": "p",
+        "snapshot": "Receiving streams is one hub on purpose. It should stay short and operational.",
+        "contentHash": "c6bcf3987c56502374b32e72eda50d7513a11f2374be71e41fcf5f15c26316bb"
+      }
+    ],
+    "atom:post-shutter-review": [
+      {
+        "id": "b-50a47afff3c4",
+        "tag": "p",
+        "snapshot": "After a Mode A capture, you get a review step. This is where you check that obscuring looks right and that the Click context for this shot is what you intended.",
+        "contentHash": "4beb6c43a9fe1bdb79d66bb573c0fdea7eceb40dffe16aa9e72ae6621202fb94"
+      },
+      {
+        "id": "b-2ef95c61443b",
+        "tag": "p",
+        "snapshot": "Typical uses:",
+        "contentHash": "b8c7b32e2acf301e32e7044b09f232cd9c61f92ecb1fa45dd591a4068be0c761"
+      },
+      {
+        "id": "b-e54ea1ea8f54",
+        "tag": "li",
+        "snapshot": "Exclude a Click that contributed but should not apply to this particular photo.",
+        "contentHash": "0bc4b65fafa4ecf688e4b3e498e4ae757dfed201b1145cee4143b3a75ca82762"
+      },
+      {
+        "id": "b-e4e8a99d0886",
+        "tag": "li",
+        "snapshot": "Catch a fail-closed obscure you want to understand (lighting, angle, enrolment quality).",
+        "contentHash": "5e640325f30c9e7538e67b3dc51608d9a8a2083f521e99cd51895ec2c7924a5b"
+      },
+      {
+        "id": "b-3b1bc0c6b202",
+        "tag": "li",
+        "snapshot": "Confirm you were not in Normal Mode by accident when you needed recognition.",
+        "contentHash": "8db9e2ca5b95a63ff07aa4ad459de0aed4f000a130003457773875734e73ae04"
+      },
+      {
+        "id": "b-2c03ab8ae2a0",
+        "tag": "p",
+        "snapshot": "When review is done, the finished photo settles on the Light Table — not automatically into Apple Photos. From the Light Table you keep reviewing, develop to My Photos, or Publish to Click streams.",
+        "contentHash": "7b85ce85b22e83332205f097391e9906b189447ed0e97492a36b23577f69e42f"
+      },
+      {
+        "id": "b-fbcdec24c0f6",
+        "tag": "p",
+        "snapshot": "Review is not a promise that every edge case is perfect. It is the human checkpoint the product owes you before the finished output is what you keep and share.",
+        "contentHash": "98d8ef9c5458f8753222b6985a7347ae862f8b1ea13e0099e780f53e9e0a5a80"
+      }
+    ],
+    "atom:premises-manage": [
+      {
+        "id": "b-99638d91864e",
+        "tag": "p",
+        "snapshot": "Premises are polygons on a map. Admins should keep them accurate enough that on-grounds capture works and off-grounds capture does not silently include the school Click.",
+        "contentHash": "db5eaa971fb5cd05b5ba03433f82172b70ab2f9d880670a68abe77c254dfc68e"
+      },
+      {
+        "id": "b-425b5b132b89",
+        "tag": "p",
+        "snapshot": "Tips:",
+        "contentHash": "14d2484a34f78e25402642a3dc483491ebbbbd4e590c9567c51482d8ad7d79f4"
+      },
+      {
+        "id": "b-ddcd759a55d6",
+        "tag": "li",
+        "snapshot": "Prefer real school boundaries over a single pin with a huge radius if the UI gives you polygon control.",
+        "contentHash": "e0a4720e7333e1bb8eeebb6be1d9421bdf45e48f3091ef84189fb1379710824b"
+      },
+      {
+        "id": "b-f272d34cbd5f",
+        "tag": "li",
+        "snapshot": "Update after campus moves / sports venue changes.",
+        "contentHash": "6d6d1b14502525389bf308f0f53bfabc1a106da4b4b3da0223e9a0790340a9e2"
+      },
+      {
+        "id": "b-4424e3a98cfd",
+        "tag": "li",
+        "snapshot": "Document for staff which Click is premises-bound vs unrestricted.",
+        "contentHash": "a30ff63eed2fe4b244218887517c390fa6a469e6c558343ab53a6fa3f5494cfd"
+      },
+      {
+        "id": "b-283c4aa13343",
+        "tag": "p",
+        "snapshot": "Photographers who work off-site may need a different Click or an intentional unrestricted family Click — not a hacked school boundary covering the whole city.",
+        "contentHash": "e34a0995a588fb0097308a08a297c2b80e60269a9aca5220bac12c962c191642"
+      }
+    ],
+    "atom:premises-matter": [
+      {
+        "id": "b-530625a27acb",
+        "tag": "p",
+        "snapshot": "Premises are map polygons on a Click (school grounds, campus, a defined venue). They scope when that Click is active for capture-context union.",
+        "contentHash": "84845c52a907e0f4fcbebc08a0e5a869a072820c61d4aa88d58577c7a31843c1"
+      },
+      {
+        "id": "b-8443f54532cf",
+        "tag": "p",
+        "snapshot": "If you are a photographer and recognition seems empty outdoors, check:",
+        "contentHash": "10228d23829596ff5ad23e63b1be6e45ebdd824d3810a5a76e42c839fa610015"
+      },
+      {
+        "id": "b-9ef2f0466235",
+        "tag": "li",
+        "snapshot": "Is the Click premises-bound while you are off grounds?",
+        "contentHash": "5ec56d78b51b69cd9859cb104fc971f270560e4b09588aa52a4a89bf50cb8aa8"
+      },
+      {
+        "id": "b-c332cd11316e",
+        "tag": "li",
+        "snapshot": "Is location permission available to the app when the build requires it for premises?",
+        "contentHash": "26a4cb7ce47c81ff2e167611d1c267ad97e4b5fe1289c41ec31569ac52078380"
+      },
+      {
+        "id": "b-2aafc5626e09",
+        "tag": "li",
+        "snapshot": "Are you relying on an unrestricted Click by mistake?",
+        "contentHash": "952a315ba5d0fa78ea7347a1cd381575e59da811f2f85af060d0a90c3ff08150"
+      },
+      {
+        "id": "b-85c7607452a8",
+        "tag": "p",
+        "snapshot": "Unrestricted (always-on, anywhere) Clicks exist for real family needs — and they carry a stark warning because the blast radius is larger. Admins should not make a whole school Click unrestricted &quot;for convenience.&quot;",
+        "contentHash": "c934fcc1d702a9904a9ef2a4805d8c87dd3bd2ca343515f7e31241d86a17a06b"
+      }
+    ],
+    "atom:premises-school-grounds": [
+      {
+        "id": "b-31d26937cc72",
+        "tag": "p",
+        "snapshot": "Set premises to real school grounds (and satellite sports fields if needed). Photographers off-campus should not silently inherit the full school recognition set unless you intentionally designed that.",
+        "contentHash": "6fdbf95f5dc97090e659e22289a18b745a67c61eadb2dd4720f93376835d893e"
+      },
+      {
+        "id": "b-b957b6d8ccb3",
+        "tag": "p",
+        "snapshot": "If a match is at an away venue, decide the policy: temporary premises, a different Click, or accept that recognition may be empty / Mode B later.",
+        "contentHash": "db47b553be973e6c81798a766a886205ddeb7322b34c7ca93ba84e89c0f51222"
+      },
+      {
+        "id": "b-b0e1095185e9",
+        "tag": "p",
+        "snapshot": "Unrestricted school Clicks are almost always the wrong convenience.",
+        "contentHash": "dcdfdcaf44079dd74bf2cf4a75cf7a7e67177a5f543d2560e6efcecf90c427a6"
+      }
+    ],
+    "atom:privacy-for-dependents": [
+      {
+        "id": "b-89af21c6daf5",
+        "tag": "p",
+        "snapshot": "Children do not sign POPIA / GDPR forms with full agency in practice — guardians do. myClick&#x27;s school-friendly pattern is opt-in roster: children appear in recognition because a guardian enrolled them, not because a spreadsheet assumed yes.",
+        "contentHash": "90227f4cf273abda979d1e2efcb27bc02240b242d977d13b3ac35b63aea401c9"
+      },
+      {
+        "id": "b-f97cdab10f26",
+        "tag": "p",
+        "snapshot": "Staff should not enrol children from a hallway photo &quot;to help.&quot; Use the guardian join / enrol path.",
+        "contentHash": "a9b3e4c8213fd73a1ae557f16dacc964cac2be676045fb8ab02266349dfc581f"
+      },
+      {
+        "id": "b-db21913391d9",
+        "tag": "p",
+        "snapshot": "Dependents&#x27; embeddings are still embeddings: protect admin access to school accounts, avoid shared logins on personal phones without policy, and delete / remove when a child leaves the school Click.",
+        "contentHash": "2d758cdb2648313bc67f16109ea7c4c1f5f0148fa01e0a0244be5e8e21021dac"
+      },
+      {
+        "id": "b-9675e1410d4a",
+        "tag": "p",
+        "snapshot": "Help is not legal advice; school DPAs and your Information Officer still own the formal basis.",
+        "contentHash": "4cafa53c9ced699839344e4a47cd8f906b9d603f20da74c3eb54d566124c7220"
+      }
+    ],
+    "atom:privacy-receiving-not-enrolling": [
+      {
+        "id": "b-f70a61facd30",
+        "tag": "p",
+        "snapshot": "Receiving published photos does not enrol your biometrics. Enrolment is a separate, explicit path.",
+        "contentHash": "b013a92b1a8147109d49a8e05d6f8031e0024c74972a81479e613fa608478060"
+      },
+      {
+        "id": "b-da25385148d8",
+        "tag": "p",
+        "snapshot": "Likewise, enrolling a child does not force you to receive the entire school firehose — set the dial.",
+        "contentHash": "cc826975e8215455ec6094eb864c582535abfa825ce281c787b2db13c2c14e4d"
+      },
+      {
+        "id": "b-340b37c9a013",
+        "tag": "p",
+        "snapshot": "Keep these mental model pieces separate when explaining the product to another parent. Mixing them creates fear that is unnecessary or consent that is incomplete.",
+        "contentHash": "305f704bba801a1588be337a61a59ca6a9bf5150a9ab0628d78f524f0c37cbca"
+      }
+    ],
+    "atom:re-enrol-when-appearance-changes": [
+      {
+        "id": "b-c6485d23a9ad",
+        "tag": "p",
+        "snapshot": "Children change. If recognition quality drops after a major appearance change, re-enrol.",
+        "contentHash": "6211051c41066c1d67afee40247290472e21744c32b1bcd658d2965112185d19"
+      },
+      {
+        "id": "b-6b58e2f307fc",
+        "tag": "p",
+        "snapshot": "Re-enrolment refreshes the embedding material. Crypto design aims to reuse the appropriate content key rather than inventing a confusing duplicate person — follow the in-app re-enrol flow rather than creating &quot;Jamie 2&quot;.",
+        "contentHash": "19138cbb7f44dbdf4fe816900fe827ff99e2a0b1e3452ec06e7c086992c624cd"
+      },
+      {
+        "id": "b-49464e73f8ec",
+        "tag": "p",
+        "snapshot": "Photographers: if a whole class suddenly fail-closes after term break, ask guardians about re-enrolment before blaming the camera.",
+        "contentHash": "a1d6c89d618c89b9b53c0261b3958d8ca34b77d29033aca78371ee98aabd146b"
+      }
+    ],
+    "atom:receive-scope-dial": [
+      {
+        "id": "b-1e6cac1c5925",
+        "tag": "p",
+        "snapshot": "Receive scope is your dial on a streaming Click. It controls how much of what is published you pull into your receiving experience.",
+        "contentHash": "a0a91452597a5714397a866509c21f1b575864dc5f5c9bfd020d778d529aaea5"
+      },
+      {
+        "id": "b-001ec7fd2cee",
+        "tag": "p",
+        "snapshot": "Exact labels follow the shipped UI. Conceptually you can aim tighter (for example preferring photos relevant to your family / enrolled dependents) or wider (more of the Click&#x27;s published set).",
+        "contentHash": "dc158aeb2898d073974c771cb41bd39a5ccf0f993b6d67382f0c1c682ae073ac"
+      },
+      {
+        "id": "b-5fcf6902c033",
+        "tag": "p",
+        "snapshot": "This dial is not enrolment. Turning receive down does not remove your child from the recognition roster. Turning it up does not enrol anyone.",
+        "contentHash": "5621ef7cf150fdbb177b1867a2767939031a22fb545ea47c2f7f930c862302b5"
+      }
+    ],
+    "atom:recognition-plain-english": [
+      {
+        "id": "b-7e3f77c7d296",
+        "tag": "p",
+        "snapshot": "Recognition means: for each face in a photo or frame, myClick asks whether that face matches someone on the active recognition set. If yes, the face stays clear. If no — or if the pipeline cannot decide — the face is obscured.",
+        "contentHash": "33c673068d73a6f52a93a19870cfbb9322faaef245a969f0fcaf68a4c6e6f1b5"
+      },
+      {
+        "id": "b-96600173c746",
+        "tag": "p",
+        "snapshot": "Matching runs on the iPhone (Neural Engine). The durable biometric artefact is an embedding (a compact face vector), not a cloud folder of kid selfies.",
+        "contentHash": "2dfe667c29a14bcae2b37e1acf20493497b12b9cc1a388314ea5f8d4b4f88dc3"
+      },
+      {
+        "id": "b-4548d6e5bde5",
+        "tag": "p",
+        "snapshot": "Unrecognised faces are not enrolled by accident. Their embeddings are computed in memory for the obscure-or-keep decision and then zeroed. That is deliberate: we do not build a database of children we do not have consent to remember.",
+        "contentHash": "b9c8057e7ac2282383d2f0119686a0059f25219518f88dc1760af3d569fca410"
+      },
+      {
+        "id": "b-7183b00dedfd",
+        "tag": "p",
+        "snapshot": "Fail-closed is the rule. Ambiguity obscures. You can review after capture; you should not expect the system to &quot;guess clear&quot; when unsure.",
+        "contentHash": "35d134363e83d9aeaaba4df6aef67b53c36825239e520aae8a02db944e85938e"
+      }
+    ],
+    "atom:recognition-set-from-identity": [
+      {
+        "id": "b-97122ff49176",
+        "tag": "p",
+        "snapshot": "In Mode A and Mode B, you do not hand-pick a Click context. myClick builds the recognition set from your identity as the signed-in photographer:",
+        "contentHash": "01c3d81f14b3e1310aff45950b1adedb30d1c30124b2eef0eb38494d288a20c2"
+      },
+      {
+        "id": "b-cad803ff7258",
+        "tag": "li",
+        "snapshot": "The union of Clicks where you have accepted can_capture.",
+        "contentHash": "c1d90489991cf45071ceb454fa3e47af0a772175125a2a029e87ed978b664933"
+      },
+      {
+        "id": "b-23147b02707b",
+        "tag": "li",
+        "snapshot": "Filtered to Clicks active at the phone&#x27;s current premises, plus unrestricted Clicks.",
+        "contentHash": "ac6a911dbb3dac21dfb190c4ced8e6818c11d9383e8fe432b9a00664d3437510"
+      },
+      {
+        "id": "b-667296a35db9",
+        "tag": "p",
+        "snapshot": "Mode A may refresh that context while you are shooting. Mode B fixes the same context when the batch starts, then uses it for the whole import.",
+        "contentHash": "3699a0cbe0f93dc6cb251defb486855f86f51d9fc10bd52c874826188358ae12"
+      }
+    ],
+    "atom:removing-a-member": [
+      {
+        "id": "b-3d9ad23d0d88",
+        "tag": "p",
+        "snapshot": "Remove members who should no longer access the Click or appear in future recognition contexts tied to that membership.",
+        "contentHash": "15cb5b686500943073a81fcb44d979a191c8a8799af3ea2490664a5fe6af52f0"
+      },
+      {
+        "id": "b-84a4bfb852e4",
+        "tag": "p",
+        "snapshot": "Effects are forward-looking. Tell guardians plainly if their child&#x27;s recognition will stop. Rotate responsibilities (who captures, who admins) before you remove the only admin.",
+        "contentHash": "feda12aee32481e1a0a11172535452bc629f6dc43eacf86226fffd0eaa26a454"
+      },
+      {
+        "id": "b-21322875b5fb",
+        "tag": "p",
+        "snapshot": "If you removed the wrong person, re-invite promptly; do not try to &quot;undo&quot; by restoring from a spreadsheet of face photos.",
+        "contentHash": "5ae33fa15bffe6f7ba06f7777e5fe74e7ea31c3532e775360901571f52fe9393"
+      }
+    ],
+    "atom:removing-or-leaving": [
+      {
+        "id": "b-de8d8b725023",
+        "tag": "p",
+        "snapshot": "A member can leave; an admin can remove. Group keys rotate on membership change. Recognition and streaming rights update for future activity.",
+        "contentHash": "76b89390e63b41732758a71d10931ae45b8b3cd2f7b9b67171cc9d4e07b302b7"
+      },
+      {
+        "id": "b-92466b74c1a5",
+        "tag": "p",
+        "snapshot": "What leaving does not do: reach into Apple Photos on someone else&#x27;s phone and re-blur last Saturday. That limitation is structural, not a missing button.",
+        "contentHash": "9ebeca5c659f3bf97d954ff59417f848f478dbe71fe57b86acb6b30afe7de65e"
+      },
+      {
+        "id": "b-5b988caa3c69",
+        "tag": "p",
+        "snapshot": "If a child should no longer be recognisable, remove or un-enrol per the shipped controls, and tell photographers to stop using stale assumptions. Re-enrolment later is possible when appropriate.",
+        "contentHash": "e365f0d4506bd533532b9c9a0509675db89503803238af85708ba088be2905ed"
+      }
+    ],
+    "atom:revocation-forward-only": [
+      {
+        "id": "b-2d48d8449fb5",
+        "tag": "p",
+        "snapshot": "When membership or enrolment changes, myClick&#x27;s job is to respect the new truth from then on. Key rotation and roster updates are forward-immediate in product intent.",
+        "contentHash": "3ddc7341c4b1c0134add11128b073ef4f8f4785ab47e5f4d070bf7ac598af516"
+      },
+      {
+        "id": "b-636769083562",
+        "tag": "p",
+        "snapshot": "Forward-only means: we cannot promise a global recall of clear faces in photos that already shipped to other members&#x27; devices or were exported.",
+        "contentHash": "76902536cf86a78e5680ffc9167ebbedd99aebe6fc46a1bc74053539e7532946"
+      },
+      {
+        "id": "b-8a6182270854",
+        "tag": "p",
+        "snapshot": "Say this to parents in plain language. Over-promising retroactive magic is how trust dies.",
+        "contentHash": "9d03887bdd88633f7463f8201201235858535f78c0759f8c6f0da7565883e6b2"
+      }
+    ],
+    "atom:roles-comparison-short": [
+      {
+        "id": "b-d3035e9c8689",
+        "tag": "p",
+        "snapshot": "Inside a Click, three attributes matter most — and they are independent:",
+        "contentHash": "ec06cf6398ae1ca79eadfabac524df2791612356c52b894b15d30cb465f5ebe9"
+      },
+      {
+        "id": "b-cc69992e6563",
+        "tag": "table",
+        "snapshot": "AttributePlain English Biometrically enrolledThis person&#x27;s face is on the recognition roster. Can captureThis person may take or process photos under this Click (photographer). Two-sided grant. AdminThis person can invite, remove, configure premises, manage capturer ACL, toggle streaming, and so on.",
+        "contentHash": "71ef8e8c2e7210d6b6a43adc6d17b472a2ed7dcce3f13ad23ae0496e0106c58b"
+      },
+      {
+        "id": "b-9b83737855bc",
+        "tag": "p",
+        "snapshot": "Examples:",
+        "contentHash": "1889f03338b79bbad8bdcdc925ef5e83069569c17e433174ef9a49f62e7d5ee7"
+      },
+      {
+        "id": "b-4f8b7e0f5249",
+        "tag": "li",
+        "snapshot": "A school marketing officer: can capture + admin, not enrolled.",
+        "contentHash": "0075ba3c2b1a4f14cee625e0dc2e2e151948c3a2eb02cee0046063c5a7632c60"
+      },
+      {
+        "id": "b-58f84f454167",
+        "tag": "li",
+        "snapshot": "A parent in a class Click: authenticated member, child enrolled, parent not enrolled, receive stream on.",
+        "contentHash": "1a049b50793ce0d4c9d2291b842c13542277495e43ef4bba86ea4302fe477861"
+      },
+      {
+        "id": "b-67b9495c780b",
+        "tag": "li",
+        "snapshot": "A family peer: enrolled + can capture, maybe admin.",
+        "contentHash": "5bfae6940374c6de2145c2c9da8432581a00dfbf9f470242f0aac7b73e1182fb"
+      },
+      {
+        "id": "b-4b2659c50182",
+        "tag": "p",
+        "snapshot": "Help also uses soft role tags for ranking articles (new, photographer, receiver, admin, guardian, school-staff, member). Those tags do not lock you out of reading other hubs — they help surface the right starting points.",
+        "contentHash": "1b57c8f2f7fab5a5d07add71cf3b2ee856ba16039e0c0a16e2adf3adc732a5a4"
+      }
+    ],
+    "atom:rollout-start-small": [
+      {
+        "id": "b-88e0d2ce824f",
+        "tag": "p",
+        "snapshot": "Suggested rollout:",
+        "contentHash": "9157b5e86c0bb24b7e70355ab5f9c5699e7de9de09d69f67b16b60d6bfe1b78b"
+      },
+      {
+        "id": "b-6486eb03b463",
+        "tag": "li",
+        "snapshot": "One willing class or one marketing pipeline (not both on day one unless staffed).",
+        "contentHash": "d6dc5b93163317175a630b1948b78806c238ed227b8b990572c2858a12c73be3"
+      },
+      {
+        "id": "b-ee0c3624b287",
+        "tag": "li",
+        "snapshot": "Train two admins and a handful of photographers.",
+        "contentHash": "39dcac499326b1ff78eeddf517c128ff66efe68ba30e89816ade32d20562adec"
+      },
+      {
+        "id": "b-e9c96696d899",
+        "tag": "li",
+        "snapshot": "Get guardians through join + enrol + receive once.",
+        "contentHash": "36b8c8690512b7cdd174051bb9bb29640168aee0e0f23bd51eda5714375d13a6"
+      },
+      {
+        "id": "b-e189e4a37d78",
+        "tag": "li",
+        "snapshot": "Run a real event (assembly, match, newsletter batch).",
+        "contentHash": "4b27d6948f1b811323f33fb616241a94894336772d003d496085fcf22775138b"
+      },
+      {
+        "id": "b-f5348d17905d",
+        "tag": "li",
+        "snapshot": "Collect friction; fix process; then widen.",
+        "contentHash": "753fda692aca0d22f04326805d0693ff93a7081e8ca84c7955c035f3d570f4a8"
+      },
+      {
+        "id": "b-4ffe79d6b9cf",
+        "tag": "p",
+        "snapshot": "Whole-school mandates before Mode B is fluent create spreadsheet nostalgia.",
+        "contentHash": "f472e8c59220a0c7f2d31e6b082767a574f4427ac0764af3bc1c1e279e7910b1"
+      }
+    ],
+    "atom:shared-school-apple-id-pattern": [
+      {
+        "id": "b-f418ad42244d",
+        "tag": "p",
+        "snapshot": "A shared marketing@school… Apple ID can be a pragmatic institutional account. It is still one account principal in myClick.",
+        "contentHash": "47ddc91ce0b23246c6a165bbd394e16f07e99c80b66ed49f6cf033f734bf57a2"
+      },
+      {
+        "id": "b-e681c25ac2ae",
+        "tag": "p",
+        "snapshot": "Hardening habits:",
+        "contentHash": "1ea22d012d34cd3bc0864c9e1bd076951cfbb9ced2ce4592c2d74a5ff3686c7d"
+      },
+      {
+        "id": "b-351a47019ff0",
+        "tag": "li",
+        "snapshot": "Limit who knows the credentials.",
+        "contentHash": "0c62599ecdb74aad75f3f118e9312ee8e32b684571a780f1ec742a1c9cc1e8b1"
+      },
+      {
+        "id": "b-f05eee17bb8b",
+        "tag": "li",
+        "snapshot": "Prefer individual staff accounts with admin / photographer grants when workable.",
+        "contentHash": "8769c1dee335e6a47b5d63de68ef40373235a6c82ab8512468105db217cdb7a3"
+      },
+      {
+        "id": "b-1788298e9901",
+        "tag": "li",
+        "snapshot": "Document handover when marketing staff change.",
+        "contentHash": "947be79fd371bbe237435b9112f40db41ea27719bf830377101b45abc299bbf1"
+      },
+      {
+        "id": "b-ac36cb4a9722",
+        "tag": "li",
+        "snapshot": "Do not enrol children&#x27;s faces under a shared login from a personal device with a messy photo library open beside it.",
+        "contentHash": "277d4c142629a743e1b06a2fb8fae449b1b1284947b6e313893aa5bf6e52c8b3"
+      },
+      {
+        "id": "b-4866c0ce362a",
+        "tag": "p",
+        "snapshot": "Help cannot replace your school&#x27;s access-control policy; it can refuse to romanticise shared passwords.",
+        "contentHash": "8c2b3b1411c93ebb61e1e80dd1109abb8f1b0328ff8cf3d8a6c1db8f9f7003f6"
+      }
+    ],
+    "atom:streaming-click-toggle": [
+      {
+        "id": "b-e99ec00362ab",
+        "tag": "p",
+        "snapshot": "Streaming is not automatic for every Click. An admin enables the Click as a streaming Click. Until then, photographers should not expect publish-to-members to work, and receivers should not expect a feed.",
+        "contentHash": "010865da3dda460568843c008a279cc7a685190a2926fd1d7962dbf990bd7805"
+      },
+      {
+        "id": "b-cef902b57fc1",
+        "tag": "p",
+        "snapshot": "Enable streaming when you have a real distribution intent (class moments, sports day, marketing selects). Leave it off for Clicks that are capture-and-export only.",
+        "contentHash": "b563c4163cf733a7c46fb96659f6cdea50a719a33db249c1300e862b1fa4d30a"
+      },
+      {
+        "id": "b-462e229807d6",
+        "tag": "p",
+        "snapshot": "Receivers still control their own receive scope after you enable the pipe.",
+        "contentHash": "6f8d87f2764d73f710b246c4e135a63c0860cde5ff18a25508375c4f91e9d2df"
+      }
+    ],
+    "atom:streaming-for-guardians-sports-day": [
+      {
+        "id": "b-8739a9f92c84",
+        "tag": "p",
+        "snapshot": "Sports day / concert playbook:",
+        "contentHash": "bbf7a20d6a68c2cb107513dd208bbfd9317c6e5c0768f9c9aeeb737c341603dd"
+      },
+      {
+        "id": "b-dde47fe711a3",
+        "tag": "li",
+        "snapshot": "Admin enables streaming on the relevant Click(s) ahead of time.",
+        "contentHash": "36086907e051616e69aaaad638f0fc4bb6331558e8499382a25e40959feb0906"
+      },
+      {
+        "id": "b-b9f17c637fc4",
+        "tag": "li",
+        "snapshot": "Guardians join, enrol, set receive dial before the day.",
+        "contentHash": "9e6290a10ecd66981da8d495455254e6ae4986a74083e8a5b55b619a80bbece5"
+      },
+      {
+        "id": "b-ed49baeef3f0",
+        "tag": "li",
+        "snapshot": "Staff photograph under the Click; review; publish finished items.",
+        "contentHash": "0750655be5041397cbb9eac4b677855a33a4fae87dd8196b2c2967111ed96e46"
+      },
+      {
+        "id": "b-9815b271b213",
+        "tag": "li",
+        "snapshot": "Parents receive in-app — not a public Facebook album.",
+        "contentHash": "7d7d1f5ede27978558d7055fc4222d07840aff85b7eebb2a6759dec12b47913e"
+      },
+      {
+        "id": "b-d713852b8b20",
+        "tag": "p",
+        "snapshot": "Communicate forward-only and fail-closed in the same note. Parents handle honesty better than a surprise blur with no explanation.",
+        "contentHash": "c650fa04b5da602fcec8a1edbc13cc1c8c6f30626fafb674a946a412831e3097"
+      }
+    ],
+    "atom:stuck-where-is-help": [
+      {
+        "id": "b-00feb0abb636",
+        "tag": "p",
+        "snapshot": "If you are stuck:",
+        "contentHash": "151755d252cb1c116429c317ebbdd96552bf01ea61db3114b460239d92bde2d8"
+      },
+      {
+        "id": "b-814df2095bf1",
+        "tag": "li",
+        "snapshot": "Open Help in the app (global entry).",
+        "contentHash": "7bb698d5b5276787898b25990578075953f773ccea2b001a518a2c06a80c24df"
+      },
+      {
+        "id": "b-3107a00feb4a",
+        "tag": "li",
+        "snapshot": "Or open myclick.camera/help/ in a browser — same product guide.",
+        "contentHash": "ba480851a71c20b3a65c277dfc690bc52de4f90e3c31f7aded2c18c3f682c557"
+      },
+      {
+        "id": "b-32f4bea2d159",
+        "tag": "li",
+        "snapshot": "Pick a hub that matches what you were trying to do (photographing, receiving, running a Click, looking after people, school).",
+        "contentHash": "96bb99fea380bfb209769885885d5809c13f3b1d8197893501ddb96627870bf2"
+      },
+      {
+        "id": "b-4dad44bf417b",
+        "tag": "li",
+        "snapshot": "Read the short atoms; follow &quot;also see&quot; links into neighbouring hubs.",
+        "contentHash": "11053675bb368a73b26e876b5e1b64733b57d31f641b360846798cce72e792a9"
+      },
+      {
+        "id": "b-a761d775bfa2",
+        "tag": "p",
+        "snapshot": "Later, screen-local “?” entry points and an in-app Assistant will read from this same pack. They are not a second knowledge base. Internal engineering docs are never the Assistant&#x27;s reading room.",
+        "contentHash": "765d85bada07648f0831292c805c23e4386acbde07bfac1aefe5b9a3d1dc4744"
+      },
+      {
+        "id": "b-b548c58e2259",
+        "tag": "p",
+        "snapshot": "If Help is wrong or missing a shipped control, that is a content bug — tell the person who invited you to the beta, or file feedback through the channel your school/admin uses.",
+        "contentHash": "d6dd2a1fe58a6b0e551913b48efcc6ba3e447daf0ce9e32861f3985e78f5342f"
+      }
+    ],
+    "atom:subject-contributor-role": [
+      {
+        "id": "b-a836fffe1807",
+        "tag": "p",
+        "snapshot": "Plain split:",
+        "contentHash": "c0d9758f7d4e5fc47facf483fc2fc693f7a17cc2f446d32b4fa41d03d9e8b3d4"
+      },
+      {
+        "id": "b-39e1a9d9c7c0",
+        "tag": "li",
+        "snapshot": "Subject — enrolled to be recognised (kept clear when consented).",
+        "contentHash": "4701fba816462231d8cff7a70d8a8ed6b92dcc1bbf066e38b5a629c0d362025c"
+      },
+      {
+        "id": "b-b23bd55f4b00",
+        "tag": "li",
+        "snapshot": "Contributor / photographer — allowed to capture or publish under the Click.",
+        "contentHash": "0a24f6b78e82f13b67b97cfea5d12add52b1007094c78bed50e9df5b49b09684"
+      },
+      {
+        "id": "b-bcca62dbb66d",
+        "tag": "li",
+        "snapshot": "Receiver — sees streamed output per their dial, without needing to be enrolled.",
+        "contentHash": "839bc47bc11c76c525213867666225358fe0cd3e3ac7463b522d48e9cc8c26fc"
+      },
+      {
+        "id": "b-c32c544885a7",
+        "tag": "p",
+        "snapshot": "One account can be several of these across Clicks. A child is typically a subject. A teacher may be contributor only. A parent may be receiver + guardian manager without being a subject.",
+        "contentHash": "b8ff09491174c2f1343d92295b4a318868a21200ec7662f09c0143e95b60cc37"
+      }
+    ],
+    "atom:troubleshooting-clear-or-blurred": [
+      {
+        "id": "b-873235625954",
+        "tag": "p",
+        "snapshot": "Someone who should be clear is blurred",
+        "contentHash": "929d3fc17c16231c3472d55a5b2394679ffa6d561dbf2d87b3c514e5e749d5ce"
+      },
+      {
+        "id": "b-25fae07a22d8",
+        "tag": "li",
+        "snapshot": "Are they enrolled on a Click that was active for this capture/import?",
+        "contentHash": "f49e43ac5aaa107c4fa1653f093f21c91d61a2a8baf59cf6fffee99fb7ee922f"
+      },
+      {
+        "id": "b-43c659ab46b3",
+        "tag": "li",
+        "snapshot": "Mode A: were you inside premises / had the right Clicks on the chip?",
+        "contentHash": "c7efc82dc1c29cd1c769a94d731b7ebb77c3b6818091cee0f6da805cde98f466"
+      },
+      {
+        "id": "b-36c52649e7fc",
+        "tag": "li",
+        "snapshot": "Mode B: did you pick the correct Click at import?",
+        "contentHash": "fc34693234327ba0557dfbd6360dbdb6272a3aed1bb5f2082bd54cba221e1420"
+      },
+      {
+        "id": "b-194cca0a6bfd",
+        "tag": "li",
+        "snapshot": "Is enrolment out of date (haircut, glasses, age jump)? Re-enrol.",
+        "contentHash": "7ed42eb8236bd97aa499f733d00b4e56e178d45fdb3c0b5fc2d4671d41509d57"
+      },
+      {
+        "id": "b-78a95c75ff81",
+        "tag": "li",
+        "snapshot": "Was the face tiny, edge-on, or crushed by backlight? Fail-closed will obscure.",
+        "contentHash": "7dd5f4c3d3090056fa632777d1e128fc47d2c9079eddc2ce8fe07b80c32753a7"
+      },
+      {
+        "id": "b-163c6aca8c93",
+        "tag": "p",
+        "snapshot": "Someone who should be obscured is clear",
+        "contentHash": "8099fb639baca52b4675aa3ad6713c71b04afebc9f2e985905c35a31806b84c8"
+      },
+      {
+        "id": "b-906eda88bba8",
+        "tag": "li",
+        "snapshot": "Stop and check which Clicks contributed — accidental overlapping roster?",
+        "contentHash": "223a956c4e9adef6ad2c981206cc9641b95cdff45e3c46aee9fc765c8f87d632"
+      },
+      {
+        "id": "b-683b3fb99384",
+        "tag": "li",
+        "snapshot": "Normal Mode on?",
+        "contentHash": "cb66f9d6e1f601040effc2d063467569f1305ced8581adacb156c72cfead5250"
+      },
+      {
+        "id": "b-833f4cc1742b",
+        "tag": "li",
+        "snapshot": "Wrong Click selected on Mode B?",
+        "contentHash": "0a4f29e00dc86e766ec2170c6a17efd0fffa49c3e1c7777f4fe5aebef56c0a26"
+      },
+      {
+        "id": "b-d97228ae8c1c",
+        "tag": "li",
+        "snapshot": "Report as a product defect if roster and mode look correct — do not &quot;fix&quot; it by deleting the stranger from reality.",
+        "contentHash": "ebb3dee163f20950cbbbfb17a654c7ca5e89926d070a198d35bc93e5e3436066"
+      },
+      {
+        "id": "b-10889bd70e50",
+        "tag": "p",
+        "snapshot": "When in doubt, obscure and re-check membership before publishing a stream.",
+        "contentHash": "03d9b321c6e1ef4054c62fc800e3cc37c34ef300e613ff144168917a764b19ad"
+      }
+    ],
+    "atom:troubleshooting-receive": [
+      {
+        "id": "b-37b5711f387f",
+        "tag": "p",
+        "snapshot": "See nothing?",
+        "contentHash": "309f982052dbc88e70e8af43594dadb53d1bdae1eea339ba621dfab6aafed545"
+      },
+      {
+        "id": "b-b36266c0cba5",
+        "tag": "li",
+        "snapshot": "Are you a member of the Click?",
+        "contentHash": "2c57cfa7612333226e92ac364880221becb44659b1deb42a9006ae3f4a976a4e"
+      },
+      {
+        "id": "b-39ad256fd1b6",
+        "tag": "li",
+        "snapshot": "Has an admin enabled streaming?",
+        "contentHash": "eb019020b2f4e5ea2fd4902e985a6b5625c41d539ae8ef27960de0c32742700c"
+      },
+      {
+        "id": "b-cd7c97f55b09",
+        "tag": "li",
+        "snapshot": "Did a photographer publish finished items (not only capture to Photos)?",
+        "contentHash": "824ca0c152d70e1988859bc053be13216fe3696b836013e6859985060298d4d5"
+      },
+      {
+        "id": "b-d1641dafd921",
+        "tag": "li",
+        "snapshot": "Is your receive scope too tight for what was published?",
+        "contentHash": "6bbadc59242e4bba47d76514160c4022a6587b5d9480b0632108b837a978eb3f"
+      },
+      {
+        "id": "b-8d1e3800e4b7",
+        "tag": "li",
+        "snapshot": "Network / offline cache — try again when online if your build caches packs and streams differently.",
+        "contentHash": "800f36f3133ad6354f218ac6fead9bbe45f21ec9c7acadf839b3d3e72bad886d"
+      },
+      {
+        "id": "b-2395a96a4670",
+        "tag": "p",
+        "snapshot": "Still broken with all five green? That is a defect worth reporting — not a reason to demand teachers AirDrop instead forever.",
+        "contentHash": "0f95fa1675a7e874141bdc4bf3608faa33490f9dfbf0e7ae5c594750f64ba657"
+      }
+    ],
+    "atom:turning-off": [
+      {
+        "id": "b-69d7476dc85b",
+        "tag": "p",
+        "snapshot": "You can reduce or stop receiving while remaining a member — useful when you need a quiet week but your child should still be recognisable on the roster.",
+        "contentHash": "bdfa1604ebb5e3bc9d7ee900b675279b615eedde35139fc95c99db44333ca096"
+      },
+      {
+        "id": "b-452fe2f0784a",
+        "tag": "p",
+        "snapshot": "Leaving the Click is the bigger action (future recognition / access implications). Prefer the receive dial when the only problem is feed noise.",
+        "contentHash": "c5112e982c5b478c2c32ffc24c3e4e2285a80693aa2af017681da687c1794d1d"
+      }
+    ],
+    "atom:unrestricted-clicks-warning": [
+      {
+        "id": "b-586803e5c832",
+        "tag": "p",
+        "snapshot": "An unrestricted Click is active without premises filtering. That is useful for a family that photographs everywhere they go together.",
+        "contentHash": "932cf7265245fa0efe0ce8491c169c528a644cfa069a4fe87cf8014da04bf0e6"
+      },
+      {
+        "id": "b-828d68d1814b",
+        "tag": "p",
+        "snapshot": "It is a bad default for a school marketing Click. The recognition universe should not follow a teacher to a weekend mall without a deliberate, warned choice.",
+        "contentHash": "867ed57d1db5aa8e32555472a53d195b51513a77e53c58a5a1ecec27d5f7de07"
+      },
+      {
+        "id": "b-e561714c6298",
+        "tag": "p",
+        "snapshot": "If you enable unrestricted, read the warning. Tell members what you did. Prefer premises for institutional Clicks.",
+        "contentHash": "42eb402e45d03bc879f2377c4097cea5f0e2478ceb256f4f6c069569b4437705"
+      }
+    ],
+    "atom:video-live-photo-expectations": [
+      {
+        "id": "b-3dcf02f8f0f3",
+        "tag": "p",
+        "snapshot": "Video and Live Photos are not &quot;a still photo with extra frames&quot; in engineering terms. Some capture paths are OS-owned (Flow B): the system may produce a file myClick must handle as encrypted scratch, then obscure, then shred.",
+        "contentHash": "2e85045df729797fade7dd1c2b3c6daab712d1c3dfa92893fec5dacce7610ed4"
+      },
+      {
+        "id": "b-4d47b6ed511b",
+        "tag": "p",
+        "snapshot": "Expectations to hold:",
+        "contentHash": "64e450ea2dafdc52b8df639cc978ad640f7cd6efbcc70916dbac33c00d54c7b2"
+      },
+      {
+        "id": "b-a9637cf55d70",
+        "tag": "li",
+        "snapshot": "Processing can take longer; review may be scrub- or batch-oriented rather than instant.",
+        "contentHash": "b6c22237e7a74020e3b222489a066ea7797f12dd72d282d6ba81535ee4cd0bc7"
+      },
+      {
+        "id": "b-82b9660b21d6",
+        "tag": "li",
+        "snapshot": "Fail-closed still applies across frames — we do not leave a clear stranger face because one frame was hard.",
+        "contentHash": "080c9a6c20b746de7c1e98b33ff6c8db91571321ddb93ff9a925e3736ecb1c51"
+      },
+      {
+        "id": "b-70521335e271",
+        "tag": "li",
+        "snapshot": "If a mode cannot meet the privacy posture, it should not silently degrade into keeping clear originals.",
+        "contentHash": "5df64462b5dcd52a5891d248d2d9990f1663042302b7ce7c1129f3157b7e1498"
+      },
+      {
+        "id": "b-eaa10d2221c8",
+        "tag": "p",
+        "snapshot": "For school sports and assemblies, prefer the capture modes your build documents as supported for Mode A; use Mode B when the footage already lives elsewhere.",
+        "contentHash": "c9651a6f95b33ce9131b5f9d8eb37fdc65a493e29a16014ed64838e055b663d1"
+      }
+    ],
+    "atom:viewfinder-chip": [
+      {
+        "id": "b-92abfd04406c",
+        "tag": "p",
+        "snapshot": "While you are in the myClick camera, a viewfinder chip surfaces which Clicks are currently contributing to the recognition set.",
+        "contentHash": "b485f3c179acdcc18732e8850ca18da517592e213f04f663db2d12ad56d57e5e"
+      },
+      {
+        "id": "b-3bf3bdfb3099",
+        "tag": "p",
+        "snapshot": "Use it as a sanity check:",
+        "contentHash": "0fe352c6c4319da301a50cbd5cf6b51ff8383252a9db9a5d277ab8650f4f50ac"
+      },
+      {
+        "id": "b-b3379fae4df7",
+        "tag": "li",
+        "snapshot": "Wrong Click active? Fix membership, premises, or which Clicks you are capturing under before you fill a roll.",
+        "contentHash": "c36cb48bcfd72dd8f2ef76c9b518df8effe646ea6a39c5411ca9e007d3ef95c0"
+      },
+      {
+        "id": "b-21c0cb48db14",
+        "tag": "li",
+        "snapshot": "Unexpectedly empty? You may be outside premises, missing can_capture, or in Normal Mode.",
+        "contentHash": "8061114ffa825e9aa2641346541e601ff75a6f372892f2ed4d69e476ca00e707"
+      },
+      {
+        "id": "b-78cb65c28766",
+        "tag": "li",
+        "snapshot": "Multiple Clicks? That can be correct (family + class on the same grounds). Post-shutter review can exclude one if a particular shot should not use both.",
+        "contentHash": "0f73e93d0c31fbdc6089f445156d8a59def79eb24696192c8dc6358a11983242"
+      },
+      {
+        "id": "b-213561cc09e8",
+        "tag": "p",
+        "snapshot": "The chip is orientation, not a deep settings panel. For premises and ACL changes, go to the Click.",
+        "contentHash": "2e9438cc917835e41b752616c9c81a507910e61a2c30fb735245ec8b0b5e8615"
+      }
+    ],
+    "atom:vs-airdrop-albums": [
+      {
+        "id": "b-aa5de9c618be",
+        "tag": "p",
+        "snapshot": "AirDrop, WhatsApp groups, and shared albums are familiar — and they routinely leak unobscured faces because the redaction step was manual and skipped.",
+        "contentHash": "3dbb39bc8a5c6d74c79c7d3fc2b5bab47bd84e29e6942643038b9fbbe6be63ae"
+      },
+      {
+        "id": "b-9d8acaa0687c",
+        "tag": "p",
+        "snapshot": "myClick streaming is slower to adopt and stricter: obscure first, publish to members who opted in, respect receive scope.",
+        "contentHash": "8e4f11ec5ec5eaa6c52d7bc691ba97aead504f4b8b5af59bb5ae64702c708609"
+      },
+      {
+        "id": "b-f8e918c88857",
+        "tag": "p",
+        "snapshot": "Schools can still export finished photos for a yearbook pipeline. Streaming is the parent-facing distribution path that matches the consent model — not a ban on every other tool.",
+        "contentHash": "20d0629aab89696e093e1490cca6c1236021305dbf7b4cb0aebbd9cade742cb7"
+      }
+    ],
+    "atom:what-admin-can-do": [
+      {
+        "id": "b-d7e7a04a15d9",
+        "tag": "p",
+        "snapshot": "Admins govern a Click:",
+        "contentHash": "1a551c4a2196a9b4fb5a6fe2c3ace9cb53c890bb242681d1ae366a6ebd897047"
+      },
+      {
+        "id": "b-db91de8d1afa",
+        "tag": "li",
+        "snapshot": "Invite and remove members.",
+        "contentHash": "675a3bad2d0d0f123f2af743e5c54fa80655da5079bcfc4fbbd2d3c824e9448f"
+      },
+      {
+        "id": "b-ad84428b2c80",
+        "tag": "li",
+        "snapshot": "Configure premises (or unrestricted, with warning).",
+        "contentHash": "7b24f332bfbfb097511dcfed24c73b533e6f26678bda2140bda2925f9a5f965f"
+      },
+      {
+        "id": "b-0863176c9da8",
+        "tag": "li",
+        "snapshot": "Manage who may capture (symmetric vs asymmetric ACL patterns).",
+        "contentHash": "1c85c86f076d213a7d297161dda863aa8163adbcb32fc946a3ac7adcf6395b11"
+      },
+      {
+        "id": "b-c9dea636e970",
+        "tag": "li",
+        "snapshot": "Approve photographer requests / grants (with member accept).",
+        "contentHash": "906397500afb3da229f3fb464bbb329ba892a14433504d634c9eba86461a14e4"
+      },
+      {
+        "id": "b-91b42dbbbf17",
+        "tag": "li",
+        "snapshot": "Toggle whether the Click is a streaming Click.",
+        "contentHash": "c5bd87eceeb9f70c331a4a88acff5b16ab450362e57ecdf9927df8ab8ee8fddf"
+      },
+      {
+        "id": "b-54f9402b006a",
+        "tag": "li",
+        "snapshot": "Point people at Help instead of inventing parallel PDF guides.",
+        "contentHash": "c991a63d0185324f2e720c4217f3b2c26576231a8ec091c7ea684e2cb91f420d"
+      },
+      {
+        "id": "b-9c97cb2d5cd1",
+        "tag": "p",
+        "snapshot": "Admins are not above consent. Photographer grants are two-sided. Guardian opt-in still owns children&#x27;s faces. Admin power is stewardship, not a back door past the privacy model.",
+        "contentHash": "8446dc85babc7aa987c7635a7f9882b190f0cc0dce7c5e5dbedf2236cc375e1d"
+      }
+    ],
+    "atom:what-enrolment-stores": [
+      {
+        "id": "b-c8fa7a406d2b",
+        "tag": "p",
+        "snapshot": "The durable biometric artefact is a face embedding (a compact vector), encrypted with keys aligned to the account / Click crypto design. That is what recognition compares against.",
+        "contentHash": "66a041d2d7258a5d92e39f2a0a097a364bae7a194ae4bc872194d981283db441"
+      },
+      {
+        "id": "b-34cbbafe2e88",
+        "tag": "p",
+        "snapshot": "Enrolment is not &quot;upload these JPEGs to myClick&#x27;s servers so staff can browse faces.&quot; Frames are working material for extraction.",
+        "contentHash": "7b50dcd72f9f97371040cbd7a53d511f561939cc833cc928685724319a8c06f2"
+      },
+      {
+        "id": "b-9d5fbbb29bfa",
+        "tag": "p",
+        "snapshot": "Names and membership metadata exist so humans can administer the Click. Treat displayed names as editable labels, not legal identity documents.",
+        "contentHash": "84b6590ab51ee038f0283dfd4352d4fd1153d2807808dfd2cb290fd64e93e6b5"
+      },
+      {
+        "id": "b-66bd87bf30d7",
+        "tag": "p",
+        "snapshot": "If you need the formal data map, read the Privacy Policy. This atom is the plain-English version for guardians.",
+        "contentHash": "6221604779889a60570ddd250ca4498dc71039741ad710439ef02c0378d41f6e"
+      }
+    ],
+    "atom:what-is-a-click": [
+      {
+        "id": "b-c8445f46737a",
+        "tag": "p",
+        "snapshot": "A Click is the universal grouping primitive in myClick. It is a private circle of people who consent to recognise each other&#x27;s children at specified places (premises).",
+        "contentHash": "13a0d3f5a8decebf285e6dca8da9e8467b0fbff707a7203983890bb4e1f136ca"
+      },
+      {
+        "id": "b-881ee2e52ce9",
+        "tag": "p",
+        "snapshot": "Your family can be a Click. A class can be a Click. A school&#x27;s marketing-photo group can be a Click. Same idea whether there are four members or four hundred.",
+        "contentHash": "60f94767113d3bbb76eda182d16769a3507838d82af48f3da226c0eb19a26b9f"
+      },
+      {
+        "id": "b-e267ca7280df",
+        "tag": "p",
+        "snapshot": "What a Click carries:",
+        "contentHash": "8a3a9b0d0352f863633800b92278f2396dd13a2e789ae4fa9265ecbd6e083dff"
+      },
+      {
+        "id": "b-6fe8e66942b6",
+        "tag": "li",
+        "snapshot": "Membership — who is in, with roles (admin, photographer rights, biometric enrolment, and so on).",
+        "contentHash": "dc8d27ef357c0b6d50a4f48954af20eed2572677798a10ccadae2c699a75219a"
+      },
+      {
+        "id": "b-63d2a2aa94b6",
+        "tag": "li",
+        "snapshot": "Recognition roster — whose faces the camera is allowed to keep clear when capturing under this Click.",
+        "contentHash": "5a65e11261d8444ca2cd02bedb907a101725b44840d8dabd13e962c911eab8f5"
+      },
+      {
+        "id": "b-8f16e3e84186",
+        "tag": "li",
+        "snapshot": "Premises — optional map polygons that scope when the Click is &quot;active&quot; for capture. Some Clicks are unrestricted (anywhere); those come with a stark warning.",
+        "contentHash": "23b5929f96c054df4e1420f9ad012e9f94da61f9358d8bbca2651c6041014fa3"
+      },
+      {
+        "id": "b-a180070ce6d6",
+        "tag": "li",
+        "snapshot": "Capturer ACL — who may take or process photos under this Click (symmetric peer groups vs asymmetric staff-only patterns).",
+        "contentHash": "dccdb44d4c3fb40060d99ef4022cedb74a2b79fd24aa2dadacd69c54fce61b02"
+      },
+      {
+        "id": "b-7f21327cb896",
+        "tag": "li",
+        "snapshot": "Streaming (when enabled) — whether finished photos can be published to members who chose to receive.",
+        "contentHash": "87c27191b89939cfd9f3e53f7f0067c2550347536ad6dcb7c932932010fd59b1"
+      },
+      {
+        "id": "b-c2a8c1e23098",
+        "tag": "p",
+        "snapshot": "There is no separate &quot;Family&quot; entity under the hood. The first Click you create often *feels* like &quot;your family&quot; in the UI; structurally it is still a Click.",
+        "contentHash": "a19d988dd1bb9df8e1d5dd6cd5232b9d597ed0053e1c8f549c09a503323184d3"
+      },
+      {
+        "id": "b-3d1aeb98f9b0",
+        "tag": "p",
+        "snapshot": "Tap the interactive diagram on this topic (web Help) for a whiteboard walkthrough of how people, premises, and recognition fit together.",
+        "contentHash": "487ba70c0c242bd141d67ab09bae9ee8d3bece26c9fc9832cf173264ba4299cf"
+      }
+    ],
+    "atom:what-is-not-in-v1": [
+      {
+        "id": "b-71cd4e1eb5f7",
+        "tag": "p",
+        "snapshot": "Useful expectations for early builds and v1 positioning:",
+        "contentHash": "38c4bd3af124ff2235748541453e32878d1100e0a21161f70ac546c9c70f42f4"
+      },
+      {
+        "id": "b-14558e4a516f",
+        "tag": "li",
+        "snapshot": "iOS first. Android is post-v1.0.",
+        "contentHash": "e3a22a6d4dadcd6572466b0bd4a53e3e3290670f271b90a0e482cb8fb27ca1bd"
+      },
+      {
+        "id": "b-5d7e19ea45f9",
+        "tag": "li",
+        "snapshot": "No full school web portal at launch for running the product day to day — the phone (and this Help site) carry the workflow.",
+        "contentHash": "39dd8e12863f81a433dc0005732d9e1b09d386930f524b2e7ee6e6de8fca284c"
+      },
+      {
+        "id": "b-eba6e1f36790",
+        "tag": "li",
+        "snapshot": "No retroactive scrub of photos already in someone else&#x27;s Photos library.",
+        "contentHash": "603e678f24a36cb9c72dbe73ea29b3c7b377af87b4e9e81fcfbfbebd2baa46a8"
+      },
+      {
+        "id": "b-1670be9219fb",
+        "tag": "li",
+        "snapshot": "No cloud face recognition service (no &quot;send the school album to a vendor API&quot;).",
+        "contentHash": "b8f61de1b18887b8493c6132ea9796d35ecb57e5b5032d4c91f4c1f7fd457b79"
+      },
+      {
+        "id": "b-e25ca033c7ff",
+        "tag": "li",
+        "snapshot": "Brand and domain details may still be settling; product behaviour in Help tracks what the app actually does.",
+        "contentHash": "0fef0fdffd293dba5cb202d30621b5615c49cee1c030048e71aca613a55ddb4c"
+      },
+      {
+        "id": "b-10e46deae513",
+        "tag": "p",
+        "snapshot": "If something appears in a pitch deck but not in the app yet, Help will not invent the UI. We would rather say &quot;not in this build&quot; than describe a button that is not there.",
+        "contentHash": "084192c6da0da5017b85fe5733b89321aa60f10e7b8492135f73ea087708063f"
+      }
+    ],
+    "atom:what-myclick-is-not-for-schools": [
+      {
+        "id": "b-927d60d708c7",
+        "tag": "p",
+        "snapshot": "Do not buy or pitch myClick as:",
+        "contentHash": "070a0d05b19f1a5cd3065e063e7f9d3afce4c47e1aff3c61dc24ec7a04b02091"
+      },
+      {
+        "id": "b-93c609a79330",
+        "tag": "li",
+        "snapshot": "Classroom surveillance / live CCTV.",
+        "contentHash": "bd09903138cd04a493868a17d4bf5491668b0fe9f587076d3bd084f1203daf3d"
+      },
+      {
+        "id": "b-df705e7374b7",
+        "tag": "li",
+        "snapshot": "A student information system.",
+        "contentHash": "2cac97082fd8d955ad82986f5fa86a37a42192fa81266845d1157da11ebfd9a9"
+      },
+      {
+        "id": "b-9324b1403d7a",
+        "tag": "li",
+        "snapshot": "A public marketing CDN that ignores opt-in.",
+        "contentHash": "5c3c73f2ee0da410987184f6bd2e14604b0b970eeb0e93aca016b976e78bfd30"
+      },
+      {
+        "id": "b-ca4a3ec398c1",
+        "tag": "li",
+        "snapshot": "A guarantee that every historical archive will be re-scrubbed.",
+        "contentHash": "d4310d399d23731421dae144f6272806a3d6ef2974fa13b62ebc7c83f9891af0"
+      },
+      {
+        "id": "b-48b2217e03fe",
+        "tag": "li",
+        "snapshot": "An Android staff-phone solution at v1.",
+        "contentHash": "16947583031bc1cd5ed865c8d0add696be9374fc46fa6d7ba586010a5bd16451"
+      },
+      {
+        "id": "b-76385e8d4b6d",
+        "tag": "p",
+        "snapshot": "Do pitch it as consent-aware capture + import processing + optional guardian streaming under Clicks.",
+        "contentHash": "999fbc65e61f018a07cb283e9ca24804923c15eeb21ddfcdb09063d1fec087b1"
+      }
+    ],
+    "atom:what-myclick-is": [
+      {
+        "id": "b-03442cb8d380",
+        "tag": "p",
+        "snapshot": "myClick is a native iOS camera and photo-processing app for parents and schools who need to photograph children without leaving strangers&#x27; faces clear in the finished picture.",
+        "contentHash": "8a16e1eef9d1df8f92bc6d85e82d3171093f603593c35beb6c1cd31c68b376b7"
+      },
+      {
+        "id": "b-8cd2efd2b9e4",
+        "tag": "p",
+        "snapshot": "The idea is simple. You belong to one or more Clicks — private circles of people who have consented to recognise each other&#x27;s children at specified places. When you take or import a photo under those Clicks, faces myClick recognises stay clear. Faces it does not recognise are obscured (blur or icon — configurable). Matching runs on the device. Raw images of children&#x27;s faces are not uploaded to myClick&#x27;s servers for recognition.",
+        "contentHash": "0f516989fcd33576126a912dbdb0c7ca68b97cf48d7391632fc6b29916347cd5"
+      },
+      {
+        "id": "b-b21de14a56ba",
+        "tag": "p",
+        "snapshot": "There are two ways photos enter the product:",
+        "contentHash": "969398be76ba34741da29e9b9f65837dce7a25aee8acd76308ed8f283282f9d8"
+      },
+      {
+        "id": "b-50eb23434716",
+        "tag": "li",
+        "snapshot": "Mode A — you capture with the myClick camera.",
+        "contentHash": "f0c56cc382008dd5669c707f93fa9075d8303f13b7777c01ed7e7645cf6b29be"
+      },
+      {
+        "id": "b-ab6a865b4dea",
+        "tag": "li",
+        "snapshot": "Mode B — you import photos taken elsewhere (a DSLR shoot, an old camera roll, a WeTransfer drop) and process them under a Click you choose.",
+        "contentHash": "2967397c09af0989d91d7bc62b39e46befe2a64bbd746b32e9127d3f2af3f9a9"
+      },
+      {
+        "id": "b-42a98663a018",
+        "tag": "p",
+        "snapshot": "myClick is not a replacement for Apple Camera for every everyday shot. It is the contextual camera you reach for when other people&#x27;s children might be in frame — school grounds, sports day, a birthday party in a park — and the workflow tool schools use instead of hours of manual spreadsheet-and-Photoshop touch-up.",
+        "contentHash": "80f7ba9c832a32f85a553adaa15dba08a4c6a135e0576f23e0aa31e4c7ee29b6"
+      },
+      {
+        "id": "b-da3e4f2222a1",
+        "tag": "p",
+        "snapshot": "Honest limit: myClick cannot reach into photos that already left the device. Privacy here is about what we write next, not rewriting the past.",
+        "contentHash": "8371690417204ee797f2f19c49bd1dab57cfb23ce369f28c292ca6a625cd0f0c"
+      }
+    ],
+    "atom:what-school-promises-parents": [
+      {
+        "id": "b-3e010c77d545",
+        "tag": "p",
+        "snapshot": "Safe promises:",
+        "contentHash": "9838e539aa2044a88c7105ab7f27d3626286e9317374933ce96083b7a6ae0841"
+      },
+      {
+        "id": "b-d0b9e21a465e",
+        "tag": "li",
+        "snapshot": "We use an opt-in roster for recognition.",
+        "contentHash": "f9a4a31246e13d8c7b686fc0af45f5e2f3603b361e03221757a74f1e3ddc3c7f"
+      },
+      {
+        "id": "b-5fc86f52e22f",
+        "tag": "li",
+        "snapshot": "Staff capture under controlled rights.",
+        "contentHash": "b4905b6ab457312281a2fb14ae67b7c8557ff806bd12448d42c4eb8c0e38cca4"
+      },
+      {
+        "id": "b-28346efb2cd7",
+        "tag": "li",
+        "snapshot": "Unrecognised faces are obscured; we fail closed.",
+        "contentHash": "bfc2c3bc414a2c69d1ddd10c288d28aa3a9350574dc0514362018836b480022e"
+      },
+      {
+        "id": "b-ad9a55c0c502",
+        "tag": "li",
+        "snapshot": "Streaming is optional for guardians.",
+        "contentHash": "d0500a3fb51c76e05baeb0922e378e7d5a1e4f2053df19e1db3891ac587b126a"
+      },
+      {
+        "id": "b-94675f0f7f30",
+        "tag": "li",
+        "snapshot": "We cannot un-share photos already on other devices.",
+        "contentHash": "80a2091cf49caf7e2378775a2b1c3fd711045242fda4cec6af5d49c09bc3e959"
+      },
+      {
+        "id": "b-a9ac41b8316b",
+        "tag": "p",
+        "snapshot": "Unsafe promises:",
+        "contentHash": "c23d547070f70b9881abd43c506aa8fed7e2dff82db7afb440be69963db377e6"
+      },
+      {
+        "id": "b-1b0e96dace33",
+        "tag": "li",
+        "snapshot": "&quot;Nobody will ever appear blurred by mistake.&quot;",
+        "contentHash": "ae10fc04c0cbfe273e90181187cbf66b0644d456f7bb44df25c4cf7410b049c9"
+      },
+      {
+        "id": "b-f582e6c97be2",
+        "tag": "li",
+        "snapshot": "&quot;We can delete the photo from every grandparent&#x27;s phone.&quot;",
+        "contentHash": "c6828b82be86e133d0d6c89510015591c9e4bd34ddd8687fbb0265f5042aaf28"
+      },
+      {
+        "id": "b-f133b2c799bb",
+        "tag": "li",
+        "snapshot": "&quot;The vendor keeps all school photos safe in their cloud album.&quot;",
+        "contentHash": "02dde82e651787026e491b453a3371816f698556366b0119d2ec634aa977a56b"
+      },
+      {
+        "id": "b-2c34b2cf77ce",
+        "tag": "p",
+        "snapshot": "Align newsletter and admissions copy with those lines.",
+        "contentHash": "6cb58c52557dfa652b4f71580fe9bbcca760d940c4a0edec03f9aff4f8ec9c88"
+      }
+    ],
+    "atom:what-streaming-is": [
+      {
+        "id": "b-a36e1d2f683d",
+        "tag": "p",
+        "snapshot": "In myClick, streaming means photographers (or publish-capable flows) can send finished photos into a Click&#x27;s distribution path so members who opted to receive can see them in-app.",
+        "contentHash": "873a1a81baf7778a5d9d8ab0802915fce09bda95e86c2db02fccc823084370ca"
+      },
+      {
+        "id": "b-59f604efc45a",
+        "tag": "p",
+        "snapshot": "It is not:",
+        "contentHash": "f6545c60d2ebfe4c67f2411178fbc7ec693a81a9c756885ea5d30a412a5a154a"
+      },
+      {
+        "id": "b-e6b0e3244e7c",
+        "tag": "li",
+        "snapshot": "A live CCTV camera to the classroom.",
+        "contentHash": "edb0b60a7da7480aee8b02b5185498a2a7381c4d8f350aacccc890454136acc4"
+      },
+      {
+        "id": "b-2d942be104a8",
+        "tag": "li",
+        "snapshot": "Automatic upload of everything in Apple Photos.",
+        "contentHash": "0c3eb0c9d8d2c508a629f96699ca50a86e31fe4fedcdd505532d385efcb39e1d"
+      },
+      {
+        "id": "b-ddaddecadd83",
+        "tag": "li",
+        "snapshot": "Enrolment by another name.",
+        "contentHash": "83a978fabdaccf273e36ca42c6a8a9d0156f887a50671b394d2f06036ba928ed"
+      },
+      {
+        "id": "b-dbca69ed2557",
+        "tag": "p",
+        "snapshot": "Admin must enable streaming on the Click. Receivers choose scope. Photographers publish deliberately from the Light Table (Publish to Click streams, as shipped).",
+        "contentHash": "94b6ddf62bd559b201b6506ff9d5171ac75ddd175ef9af914ed5652f1fb7dcf6"
+      }
+    ],
+    "atom:what-we-never-do": [
+      {
+        "id": "b-2584dd492466",
+        "tag": "p",
+        "snapshot": "Short list of lines we do not cross:",
+        "contentHash": "cdd75c04c5e31f7514e23e6a030197a0bedb36a529cba71701a1efb0ad37bd64"
+      },
+      {
+        "id": "b-dd477fb4d6bc",
+        "tag": "li",
+        "snapshot": "No raw face photo gallery on our servers for recognition. Embeddings only, end-to-end encrypted with keys the company cannot casually use as a face search engine.",
+        "contentHash": "74f203b7d7b3864a9266bbba942bfbec4bceacf8149b6c3cdc8c6dd881f404d7"
+      },
+      {
+        "id": "b-ccb58a969d94",
+        "tag": "li",
+        "snapshot": "No persistent biometric for unconsented faces. Strangers are matched in memory and forgotten.",
+        "contentHash": "ead6d4a47f47d58526fdc21b263009745872a5d4915a9ddf0bdd064c6aa0252c"
+      },
+      {
+        "id": "b-d63b97fcc8fd",
+        "tag": "li",
+        "snapshot": "No silent capture grants. Photographer rights require accept, not just admin toggle-and-hope.",
+        "contentHash": "f1251c78984f9547adb108ee0755a56a81280290f8a04008507f35fcc5763982"
+      },
+      {
+        "id": "b-00e4c3936bf3",
+        "tag": "li",
+        "snapshot": "No third-party analytics / crash / tracking SDKs in the privacy posture we publish. Apple-native crash reports via App Store Connect only.",
+        "contentHash": "8cce72aa356ee59e744b289b8da50abc56c0339421a77e5e6c0201edc86403bf"
+      },
+      {
+        "id": "b-5c98d93360f8",
+        "tag": "li",
+        "snapshot": "No pretending revocation rewrites the past. Forward-only is the honest model.",
+        "contentHash": "a66e7327143cf8ae362ff784ca25e43f2b4d5844f9f1b3327a9406bd8f1581c4"
+      },
+      {
+        "id": "b-ea3b26d0be0f",
+        "tag": "li",
+        "snapshot": "No intercepting Apple Camera as a silent filter on everything you shoot. myClick is its own camera and import path.",
+        "contentHash": "01d9f91c6e8721dc1936f06c1f9410afeebab2478ee283ac3a1a3248a23b1e8b"
+      },
+      {
+        "id": "b-81c4fbce85bf",
+        "tag": "p",
+        "snapshot": "If a future feature would break one of these, it has to change the public promise in the same change — not quietly.",
+        "contentHash": "c39a487b5571e1dac0378d3a193358cb5f1af55c2b464c28015d71308a56d83d"
+      }
+    ],
+    "atom:what-you-see-when-receiving": [
+      {
+        "id": "b-d266deb291cc",
+        "tag": "p",
+        "snapshot": "When receiving works, you see finished published photos (and related items as shipped) in the app&#x27;s stream / home receiving surfaces, filtered by your receive scope.",
+        "contentHash": "2123818c4bec8bc87b57c28542a8b5ba7cefe03d64b64237870c6d0071c33ca5"
+      },
+      {
+        "id": "b-7a3c5907e0b5",
+        "tag": "p",
+        "snapshot": "You should not expect:",
+        "contentHash": "f855ab2c8233c19671a8f26a210aa380c808d0b881303d49255a56782fe81d35"
+      },
+      {
+        "id": "b-810111a7b9ed",
+        "tag": "li",
+        "snapshot": "Raw unobscured originals from the photographer&#x27;s scratch path.",
+        "contentHash": "9a96e165153a7765b20dc6b2b5521952c53cc7c596078849a6f73323c8c68bf8"
+      },
+      {
+        "id": "b-ada121b1f8b9",
+        "tag": "li",
+        "snapshot": "Photos that were never published.",
+        "contentHash": "d09fa9c70850f4e89323df7314096eae59553e7439c47eaea2e7b0447ffa392e"
+      },
+      {
+        "id": "b-12332a055038",
+        "tag": "li",
+        "snapshot": "Automatic inclusion of every Apple Photos shot on a teacher&#x27;s personal phone.",
+        "contentHash": "e15d420944c3db05aeefa4aa18f9c93aa209c1d1a2a3f60c9892ee7ba0b9eeaf"
+      },
+      {
+        "id": "b-49479007da64",
+        "tag": "p",
+        "snapshot": "If notifications are enabled in your build, they tip you toward new published items; they are not a second photo archive.",
+        "contentHash": "bbc27784eeb33f8f8fc29a22e1f9165cbd029042ff9d5e51ebd032495f5d3670"
+      }
+    ],
+    "atom:where-photos-go": [
+      {
+        "id": "b-44520a34a2d5",
+        "tag": "p",
+        "snapshot": "After Mode A capture or Mode B import finishes processing, the finished photo lands on the Light Table — myClick&#x27;s on-device encrypted review pocket. It does not auto-save to Apple Photos.",
+        "contentHash": "4e2b05473be8a72a1665ebfb46a393d104950a4d8383a27d0ba72301f79a30f1"
+      },
+      {
+        "id": "b-b9f5eedf87f6",
+        "tag": "p",
+        "snapshot": "From the Light Table you choose what happens next:",
+        "contentHash": "4da03b2ee8fd192ccc238a84603f8dee03f57b5543760420cc886b51cf366987"
+      },
+      {
+        "id": "b-37df6a76a1c6",
+        "tag": "li",
+        "snapshot": "Keep reviewing — leave it on the Light Table until you are ready.",
+        "contentHash": "27170d0f129235fbd1d82e592ce26a1546668fb40b1388c085ab6b4676e89c5c"
+      },
+      {
+        "id": "b-21263d3c81cf",
+        "tag": "li",
+        "snapshot": "My Photos — a deliberate develop action that writes the finished photo into your Apple Photos library (or the institutional destination pattern your build ships). Local keep, on purpose.",
+        "contentHash": "6e81148c6485148b5d4eac1e53685b9bb58b36f25a6f4f88593c7e15ad7add29"
+      },
+      {
+        "id": "b-9462d86f0f52",
+        "tag": "li",
+        "snapshot": "Publish — send it to one or more Click streams over the E2EE relay so members who chose to receive can see it in-app. That is in-product distribution, not a cleartext cloud album myClick runs for everyone.",
+        "contentHash": "a22a47d73af3a221444d67083f3c66b725c5571a338834744ac08291390e4484"
+      },
+      {
+        "id": "b-09bfeaed5174",
+        "tag": "p",
+        "snapshot": "myClick is not your forever cloud photo library. Streaming Publish is a Click distribution path; My Photos is how a finished shot leaves the pocket into Photos when you say so.",
+        "contentHash": "a2d084768d1656f7a375199ae8070d33f8b411e9f9f0dadb92e068d01e2cb838"
+      },
+      {
+        "id": "b-4ee616ccba8d",
+        "tag": "p",
+        "snapshot": "Mode A and Mode B both feed the Light Table after processing. Mode B still does not keep the imported original as a second library copy inside myClick — the sealed, obscured result is what you review and route.",
+        "contentHash": "4b57aceb54fd48a70ad0fa686f36a6bd608c3db8fe2cab6e9b2bd9f393ca0640"
+      }
+    ],
+    "atom:where-set-receive-scope": [
+      {
+        "id": "b-5afc0b52fb85",
+        "tag": "p",
+        "snapshot": "Set receive scope in the Click&#x27;s stream preferences (or settings entry that owns receiving). You will not find it on the shutter — camera controls are for photographers.",
+        "contentHash": "1b02c5c82b5fc8ed00852a1b9a8f7f5d358c9fab6ff8d805602cd7cf28159a52"
+      },
+      {
+        "id": "b-d5b60d035867",
+        "tag": "p",
+        "snapshot": "If you cannot see receive controls:",
+        "contentHash": "b4d06c48bb262f72922fa92d3f329fc58a9f1717b969887ed032191f9c4d8418"
+      },
+      {
+        "id": "b-bf1e1aff2253",
+        "tag": "li",
+        "snapshot": "Streaming may be off for the Click (ask an admin).",
+        "contentHash": "acb6deb1a5adc26b9c3da4d4f9dfbaacdbed54a898215f788659ffb5245fee13"
+      },
+      {
+        "id": "b-e40f7b86053e",
+        "tag": "li",
+        "snapshot": "You may not be a member yet.",
+        "contentHash": "b6fc5eafcaf5a2668faa49406bbc3509d9d354b5eb05f7e507c7b84669f2b3e2"
+      },
+      {
+        "id": "b-3f9015886ffe",
+        "tag": "li",
+        "snapshot": "You may be looking at a capture-only Click.",
+        "contentHash": "abb27ed3ca79903ac42b55b69050d59dc3e1be6a46868b339ac18dc6595c11fc"
+      },
+      {
+        "id": "b-26800904b3bb",
+        "tag": "p",
+        "snapshot": "After you set it, give publish + sync a moment before assuming nothing works.",
+        "contentHash": "3c3e0b99467b9a3b2499ba33317d013aca1e825999ba957255a680ac2c560d44"
+      }
+    ],
+    "atom:who-publishes": [
+      {
+        "id": "b-961a49f5068c",
+        "tag": "p",
+        "snapshot": "Publishing into a stream is a contributor action — tied to photographer / publish capability on a streaming-enabled Click.",
+        "contentHash": "099f0352ad27e3620de1ec602078e2fab7461f25c248c0bab61463c5d2484747"
+      },
+      {
+        "id": "b-42033a78f485",
+        "tag": "p",
+        "snapshot": "Receivers consume. Guardians should not need capture rights only to see their child&#x27;s sports day photos.",
+        "contentHash": "703c779217f0faff34e4c201e23b78bf166268af3ac6781c26c523744940bb6a"
+      },
+      {
+        "id": "b-48e57dc211b2",
+        "tag": "p",
+        "snapshot": "If you can capture but cannot publish, check whether streaming is enabled on the Click and whether your build separates capture from publish destinations.",
+        "contentHash": "8d28a80ade19d77d786f23cc592333e2522720de3fd51430014eb08b6fe75861"
+      }
+    ],
+    "atom:who-talks-to-whom": [
+      {
+        "id": "b-c64461e5fbfc",
+        "tag": "p",
+        "snapshot": "RACI in plain English:",
+        "contentHash": "3de54eea78da16a021f3a33a83435281cc5fe0f71cbe5c06575099f89e0b54a5"
+      },
+      {
+        "id": "b-b4841d8e8425",
+        "tag": "li",
+        "snapshot": "School admin / Click admin — premises, ACL, streaming toggle, invites, staff photographer grants.",
+        "contentHash": "759e7d60ef85eb27caca82a413bd00dfdc763d688939abc7a0693cf14a53431b"
+      },
+      {
+        "id": "b-25ba3ae4afa6",
+        "tag": "li",
+        "snapshot": "Guardians — join, enrol dependents, receive dial, questions about their child.",
+        "contentHash": "2f068c44dedd4204b3ad9c269f11203f3c16f0653e31145060b29d367a27b380"
+      },
+      {
+        "id": "b-a8554937eec1",
+        "tag": "li",
+        "snapshot": "Staff photographers — Mode A/B practice, review before publish.",
+        "contentHash": "3ceab39a7a72e76d3574d86d7581bc25e76e4f27fee51dca1eb048b1a37b6861"
+      },
+      {
+        "id": "b-1aac42f91df1",
+        "tag": "li",
+        "snapshot": "myClick Help — product how-to (this site).",
+        "contentHash": "6090f50bbc10ba3809b486732260cea1f6748fde936056cede541bcc594575a0"
+      },
+      {
+        "id": "b-c384cdf7f9ca",
+        "tag": "li",
+        "snapshot": "Legal / Information Officer — DPA, Privacy Policy, formal POPIA basis — not replaced by Help.",
+        "contentHash": "d8880167608257c8c5132011e341fcf36f7225985faa295b90f3b3b7bae8d843"
+      },
+      {
+        "id": "b-0e1ea7d9003d",
+        "tag": "p",
+        "snapshot": "When parents ask legal questions, do not invent answers from a Help atom. Escalate inside the school.",
+        "contentHash": "10e8edd49a4c3e1c8c772a58c625362527f594f6781f9429da5a9c93bee2563c"
+      }
+    ],
+    "atom:who-this-hub-is-for": [
+      {
+        "id": "b-db302c96e9fb",
+        "tag": "p",
+        "snapshot": "This hub is for anyone who looks after people records in a Click: enrolling a child, joining so a dependent can be recognised, understanding what leaves the device, and what happens when someone leaves.",
+        "contentHash": "03f573ecd797d79a48cf8eb70b9e716bb9465894083123b36b6ad679bc37863b"
+      },
+      {
+        "id": "b-9c1970924430",
+        "tag": "p",
+        "snapshot": "You might never press the shutter. You still matter. Recognition quality and consent live here.",
+        "contentHash": "0b740b993f60f7042dc4c10ffc08186da4cb5b2997ead0c9bbea1588d3a903ad"
+      },
+      {
+        "id": "b-1f5dfc135c53",
+        "tag": "p",
+        "snapshot": "Photographers should read this hub too — a perfect camera with a wrong roster still fails families.",
+        "contentHash": "bf1ea49b04880404ab7dbdfdda5daca20764d720670dce0d58c001624701ca67"
+      }
+    ],
+    "atom:why-schools-use-myclick": [
+      {
+        "id": "b-1d0e83db005d",
+        "tag": "p",
+        "snapshot": "Schools already photograph children. The pain is not &quot;we need more cameras.&quot; The pain is consent logistics and manual touch-up: spreadsheets, Photoshop, fear of the one unconsented face in the newsletter.",
+        "contentHash": "6b37f447c962047d3727cd82c0a5a41e6d045b809fd7c798eb9c9b33576e0704"
+      },
+      {
+        "id": "b-2eda6cd127ef",
+        "tag": "p",
+        "snapshot": "myClick turns that into:",
+        "contentHash": "cfcabe15e001ab00ebbc6f8be50d226877ea6a757dab54fa6733fef0cf20eed4"
+      },
+      {
+        "id": "b-4aeb4fe07924",
+        "tag": "li",
+        "snapshot": "Opt-in recognition rosters inside Clicks.",
+        "contentHash": "70a7f07801bd4e52d1341e7dd73660758d9301dbf02f9fb5777ff3b43ca33a5c"
+      },
+      {
+        "id": "b-7771970648be",
+        "tag": "li",
+        "snapshot": "Mode B batch processing for DSLR / existing shoots.",
+        "contentHash": "ae3032e7b297c568f784aee8accca596f5135073fe1ece9dcf9424863044d6fc"
+      },
+      {
+        "id": "b-7316f8c31eca",
+        "tag": "li",
+        "snapshot": "Mode A on premises for staff who shoot on phones.",
+        "contentHash": "a1bb1c03aa967b48a6f3fc86bc91f0034e0e084b56191ea2e0f95586955ac14e"
+      },
+      {
+        "id": "b-a8da63794718",
+        "tag": "li",
+        "snapshot": "Streaming to guardians who want the moments — without posting clear strangers to a public page.",
+        "contentHash": "39dca2fd4a0c61f76a121a728294005c4434ab0fc20031823ebab7b5bb47f51e"
+      },
+      {
+        "id": "b-a9dcdddb1721",
+        "tag": "p",
+        "snapshot": "Pitch it as a workflow tool that reduces leak risk, not as abstract privacy philosophy. Teachers feel the hours; parents feel the trust.",
+        "contentHash": "d64f88800131cd9ff7d96a09eb89e404c3272da5f28a73ee189d1171026c262f"
+      }
+    ],
+    "hub:getting-oriented": [
+      {
+        "id": "b-a79d5d03caca",
+        "tag": "p",
+        "snapshot": "Start here if myClick is new. What it is, what a Click is, where photos go, and what we never do.",
+        "contentHash": "74c1274e68f10cf0c582cfc6d91f0df35c0dcd5f2f12e80738c4ee8514124946"
+      }
+    ],
+    "hub:looking-after-people": [
+      {
+        "id": "b-b45372d05a56",
+        "tag": "p",
+        "snapshot": "Enrolment, guardians, dependents, leaving, and forward-only revocation — the human side of recognition.",
+        "contentHash": "4ecaf299a7daa4b44264f07a715c0f9bbf1cb95a554c20dbcad52c0d24a86bf8"
+      }
+    ],
+    "hub:photographing": [
+      {
+        "id": "b-f98c98b1bfee",
+        "tag": "p",
+        "snapshot": "Capture and import under a Click: recognition, Mode A and Mode B, review, fail-closed, premises.",
+        "contentHash": "2efa7c6a35c0f85f3f0452fca3a6eafee53f58a34972d7586770414a348b4d9b"
+      }
+    ],
+    "hub:receiving-streams": [
+      {
+        "id": "b-9e03e4a346f2",
+        "tag": "p",
+        "snapshot": "How published photos reach members: enablement, the receive dial, troubleshooting, vs AirDrop albums.",
+        "contentHash": "ad8a4aa71ee947a84a9a278b9318dd0110d7095dbd40be50aa233ac797d95f27"
+      }
+    ],
+    "hub:running-a-click": [
+      {
+        "id": "b-918f8e811ac5",
+        "tag": "p",
+        "snapshot": "Admin stewardship: create, invite, ACL, premises, streaming toggle, remove, point people at Help.",
+        "contentHash": "c22bb05436b19e5f044f6865ba40da2d08d01c3051c3f6afac0f6b05d60a19bf"
+      }
+    ],
+    "hub:school": [
+      {
+        "id": "b-a71c68bd6022",
+        "tag": "p",
+        "snapshot": "School overlay: why schools use myClick, the teacher→parents differentiator, ACL, Mode B, rollout, beta framing.",
+        "contentHash": "42ad8914d7b7091ecf8f5b3253190afc592587820ae5f802e85f049fde882956"
+      }
+    ],
+    "article:getting-started": [
+      {
+        "id": "b-0856f4c3b51f",
+        "tag": "h1",
+        "snapshot": "Getting started with myClick",
+        "contentHash": "1422563e03a228494cf8e027be7f6033497af376876392b935a28688daea8141"
+      },
+      {
+        "id": "b-ed33695da791",
+        "tag": "p",
+        "snapshot": "Read these atoms in order if you are new. Skim what you already know; do not skip consent or &quot;what we never do.&quot;",
+        "contentHash": "20ffcfea0fe7795389d6d434bda4e80114bb53f11176166589162fc12159af27"
+      },
+      {
+        "id": "b-2cf7c0f0e158",
+        "tag": "p",
+        "snapshot": "After this path:",
+        "contentHash": "adf352dcb14d5789aaccb05378f780578812c429d2ae2c54099d0d91934d6045"
+      },
+      {
+        "id": "b-9aea8df7c919",
+        "tag": "li",
+        "snapshot": "Photographers → Photographing hub.",
+        "contentHash": "d3aa740731852abd721cb9d4717c0265b185da5359f9b3a3e7d00670668ccd1c"
+      },
+      {
+        "id": "b-7aa86dbd2366",
+        "tag": "li",
+        "snapshot": "Guardians enrolling children → Looking after people.",
+        "contentHash": "c02c4ae3b3fb2d4f88f0d6e9c140a690b62b590e3e05a5a6e423abbaefeeb771"
+      },
+      {
+        "id": "b-9a763fe3a604",
+        "tag": "li",
+        "snapshot": "Admins → Running a Click.",
+        "contentHash": "f52efc39bdd65e9becdae6845d6688cfe4f68be091e6850e105eb1a7d3ffa615"
+      },
+      {
+        "id": "b-a5f8cec29bac",
+        "tag": "li",
+        "snapshot": "Parents mainly receiving → Receiving streams.",
+        "contentHash": "85b6822b0e8d610c1781dffc217bdafa59f291f672c53490d8f557c906fd1276"
+      },
+      {
+        "id": "b-2a3a90c36e10",
+        "tag": "li",
+        "snapshot": "School staff → School hub (and the school walkthrough article).",
+        "contentHash": "23f9b6e6913e083cc2b21c8d555020458e98f5b1417ee7a67c641ef00e644132"
+      }
+    ],
+    "article:school-walkthrough": [
+      {
+        "id": "b-7c01bcc0ec5b",
+        "tag": "h1",
+        "snapshot": "School walkthrough",
+        "contentHash": "0a2c3770b80d7b612517ab48dae94dac5a83f36f07e0f6bdfe0aa430e7ba6d0d"
+      },
+      {
+        "id": "b-a03af5ae6bc4",
+        "tag": "p",
+        "snapshot": "Use this path when talking to a school lead or onboarding a closed-beta campus. Lead with the differentiator atom; close with honest promises and soft beta framing.",
+        "contentHash": "ee0d860d77d7302cc6142c5275e61246e47fda5aa1a42989901fd54d8acfaa71"
+      },
+      {
+        "id": "b-ab0868e9972f",
+        "tag": "p",
+        "snapshot": "Pair with Running a Click for ACL/premises detail and Receiving streams for parent dial questions.",
+        "contentHash": "7bbdb852d69de8405c20805be7a3fd9b2b1f8662094a229b8e6648a677f9f26f"
+      }
+    ]
+  }
+}

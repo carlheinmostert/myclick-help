@@ -33,6 +33,7 @@ description: >-
 - **Diagrams.** Use `help-whiteboard-diagram` for SVGs; keep `*.hotspots.yaml` beside the SVG with `alt` + `atomId` refs.
 - **Concept icons.** New or changed defined product concepts use `concept-icons.yaml` and a myClick-owned asset under `assets/icons/`.
 - **Legal stays out.** Link to Privacy / ToS / DPA; do not paste policy prose into atoms.
+- **Review batches stay preview-first.** If the change handles `help-review` issues, use `help-handle-comments`: open a PR and preview, reply and mark ready. Do not merge or publish until Carl separately invokes `help-publish-approved` after the relevant threads are closed.
 
 ## Workflow
 
@@ -54,7 +55,7 @@ description: >-
 
 6. Commit on a branch (`docs/…` or `feat/help-…`). Ask Carl for the branch name if substantive and unset.
 7. Push and open a PR with a short summary of which hubs/atoms changed and why.
-8. After merge (or when Carl asks to ship Help live), sync the pack into the camera site and deploy:
+8. After an ordinary non-review merge (or when Carl asks to ship Help live), sync the pack into the camera site and deploy. For review batches, this step is prohibited until the separate explicit **Publish approved changes** action:
 
    ```bash
    python3 scripts/sync_to_myclick_web.py /path/to/myClick/web
@@ -95,3 +96,4 @@ diagram: optional-diagram-id
 - Ground the Assistant on myClick ADRs from this skill — pack only
 - Describe buttons/screens that are not shipped
 - Claim a Help fallback is the exact Apple glyph or an unshipped app icon
+- Treat a closed review issue as permission to merge or publish

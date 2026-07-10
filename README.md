@@ -12,6 +12,7 @@
 8. [Publish](#publish)
 9. [Assistant allowlist](#assistant-allowlist)
 10. [Relationship to myClick](#relationship-to-myclick)
+11. [Review Mode](#review-mode)
 
 ## What this is
 
@@ -59,6 +60,13 @@ cd web && python3 -m http.server 8765
 Open `http://127.0.0.1:8765/` in Cursor’s browser. The shell loads `../dist/pack/latest.json` then the versioned pack.
 
 Optional npm scripts (if you prefer): `npm run validate` / `npm run build` / `npm run preview`.
+
+Authenticated review preview:
+
+```bash
+gh auth status
+npm run review
+```
 
 ## Concept icons
 
@@ -112,3 +120,12 @@ It must **not** treat the private `myClick` engineering tree (ADRs, handovers, w
 | Legal (Privacy / ToS / DPA) | Dedicated legal pages — link from Help, do not fork into atoms |
 
 In-app Help UI and screen-local “?” consume the pack; they do not own prose.
+
+## Review Mode
+
+Approved private-repo collaborators can annotate exact text, blocks, diagrams, and concept media on localhost or live Help. GitHub issues preserve each conversation; atom review baselines live in a dedicated private system issue. Public visitors see no review controls or private state.
+
+- Contract and UX: [`REVIEW_MODE.md`](REVIEW_MODE.md)
+- OAuth, Vercel and fail-closed deployment: [`DEPLOYMENT.md`](DEPLOYMENT.md)
+- Handle comments: `.claude/skills/help-handle-comments/SKILL.md`
+- Publish an accepted batch: `.claude/skills/help-publish-approved/SKILL.md`

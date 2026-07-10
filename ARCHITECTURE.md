@@ -17,6 +17,7 @@
 13. [Consumers](#consumers)
 14. [Skills](#skills)
 15. [Local validate and build](#local-validate-and-build)
+16. [Review Mode](#review-mode)
 
 ## Purpose
 
@@ -146,6 +147,8 @@ Role UX later: screen-first soft ranking + primary role + “Also see…” — 
 | --- | --- | --- |
 | `help-author-publish` | this repo | Edit atoms, validate, open PR |
 | `help-whiteboard-diagram` | this repo | Create/redraw whiteboard SVGs |
+| `help-handle-comments` | this repo | Triage review issues, prepare fix PR + preview, reply |
+| `help-publish-approved` | this repo | Explicitly merge and publish an accepted review batch |
 
 ## Local validate and build
 
@@ -157,3 +160,14 @@ cd web && python3 -m http.server 8765
 ```
 
 Requires Python 3 stdlib only (no `requirements.txt` unless you optionally install PyYAML — not required).
+
+## Review Mode
+
+Review Mode is a private overlay on the same static Help used by the public. The complete contract is [`REVIEW_MODE.md`](REVIEW_MODE.md); deployment and OAuth setup are in [`DEPLOYMENT.md`](DEPLOYMENT.md).
+
+- Stable block ids and content hashes are emitted in schema v2 packs.
+- Private GitHub issues hold annotation conversations; one private system issue holds explicit atom baselines.
+- Live access uses GitHub OAuth plus a private-repository collaborator check.
+- Local access uses server-side `gh` authentication through `npm run review`.
+- Review data never enters the public pack.
+- A resolved issue and a published content batch are separate state transitions.

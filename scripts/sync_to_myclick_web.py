@@ -32,19 +32,32 @@ def main() -> int:
     subprocess.check_call([sys.executable, str(ROOT / "scripts" / "build_pack.py")])
 
     dest = web_root / "help"
-    if dest.exists():
-        shutil.rmtree(dest)
-    dest.mkdir(parents=True)
+    dest.mkdir(parents=True, exist_ok=True)
     pack_dest = dest / "pack"
-    pack_dest.mkdir()
+    pack_dest.mkdir(exist_ok=True)
 
     web_src = ROOT / "web"
-    for name in ("index.html", "hub.html", "atom.html", "article.html", "app.js", "help-theme.css"):
+    for name in (
+        "index.html",
+        "hub.html",
+        "atom.html",
+        "article.html",
+        "app.js",
+        "review-core.js",
+        "review.js",
+        "help-theme.css",
+    ):
         src = web_src / name
         if not src.exists():
             print(f"error: missing {src}", file=sys.stderr)
             return 1
         shutil.copy2(src, dest / name)
+
+    api_dest = web_root / "api"
+    api_dest.mkdir(exist_ok=True)
+    review_api = ROOT / "review-api"
+    shutil.copy2(review_api / "help-review.js", api_dest / "help-review.js")
+    shutil.copy2(review_api / "review_store.js", api_dest / "review_store.js")
 
     pack_src = ROOT / "dist" / "pack"
     for f in pack_src.iterdir():
