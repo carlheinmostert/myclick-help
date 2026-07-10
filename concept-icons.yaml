@@ -1,0 +1,237 @@
+# Canonical myClick Help concept-icon registry.
+# appSource records the exact shipped iOS identity. Apple SF Symbol artwork is
+# never copied: sfSymbol entries use a clearly labelled, myClick-owned fallback.
+# webAsset is embedded into the content pack, so every consumer stays self-contained.
+
+icons:
+  - id: acl
+    glossaryId: acl
+    appSourceType: sfSymbol
+    appSource: viewfinder
+    accessibleLabel: Capturer access
+    webAsset: assets/icons/concept-icons.svg#icon-viewfinder
+    webRelationship: fallback
+    provenance: "iOS Click row capture status; MyClick/Clicks/MyClicksHubView.swift"
+
+  - id: mode-a
+    glossaryId: mode-a
+    appSourceType: customDrawing
+    appSource: CameraFocusGlyph
+    accessibleLabel: myClick camera capture
+    webAsset: assets/icons/concept-icons.svg#icon-camera-focus
+    webRelationship: adaptation
+    provenance: "myClick-owned SwiftUI iris drawing; MyClick/RingNavShell.swift"
+
+  - id: mode-b
+    glossaryId: mode-b
+    appSourceType: sfSymbol
+    appSource: tray.and.arrow.down
+    accessibleLabel: Import photos
+    webAsset: assets/icons/concept-icons.svg#icon-import
+    webRelationship: fallback
+    provenance: "Light Table Import action; MyClick/Review/LightTable/LightTableView.swift"
+
+  - id: click
+    glossaryId: click
+    appSourceType: sfSymbol
+    appSource: person.line.dotted.person
+    accessibleLabel: Click
+    webAsset: assets/icons/concept-icons.svg#icon-click
+    webRelationship: fallback
+    provenance: "myClick toolbar control; MyClick/Review/LightTable/Pill/FloatingToolPill.swift"
+
+  - id: light-table
+    glossaryId: light-table
+    appSourceType: customDrawing
+    appSource: LightTableStackGlyph
+    accessibleLabel: Light Table
+    webAsset: assets/icons/concept-icons.svg#icon-light-table
+    webRelationship: adaptation
+    provenance: "myClick-owned SwiftUI photo carousel; MyClick/RingNavShell.swift"
+
+  - id: my-photos
+    glossaryId: my-photos
+    appSourceType: customDrawing
+    appSource: DevelopAllGlyph
+    accessibleLabel: Develop to My Photos
+    webAsset: assets/icons/concept-icons.svg#icon-develop
+    webRelationship: adaptation
+    provenance: "myClick-owned SwiftUI develop action; MyClick/Review/LightTable/Pill/ToolIcons.swift"
+
+  - id: publish
+    glossaryId: publish
+    appSourceType: sfSymbol
+    appSource: arrow.up
+    accessibleLabel: Publish
+    webAsset: assets/icons/concept-icons.svg#icon-publish
+    webRelationship: fallback
+    provenance: "Publish action; MyClick/StreamingUI/Publish/PublishView.swift"
+
+  - id: photographer
+    glossaryId: photographer
+    appSourceType: sfSymbol
+    appSource: viewfinder
+    accessibleLabel: Photographer
+    webAsset: assets/icons/concept-icons.svg#icon-viewfinder
+    webRelationship: fallback
+    provenance: "Click capture status; MyClick/Clicks/MyClicksHubView.swift"
+
+  - id: normal-mode
+    glossaryId: normal-mode
+    appSourceType: none
+    appSource: not-yet-built
+    accessibleLabel: Normal Mode
+    webAsset: assets/icons/concept-icons.svg#icon-normal-mode
+    webRelationship: helpFallback
+    provenance: "No app control yet; explicitly documented in MyClick/Viewfinder/ViewfinderView.swift"
+    notes: "Future product icon decision required; Help fallback is not an app icon."
+
+  - id: receive-scope
+    glossaryId: receive-scope
+    appSourceType: none
+    appSource: no-dedicated-glyph
+    accessibleLabel: Receive scope
+    webAsset: assets/icons/concept-icons.svg#icon-receive
+    webRelationship: helpFallback
+    provenance: "Stream scope is a labelled control without one stable concept glyph."
+    notes: "Future product icon decision required."
+
+  - id: premises
+    glossaryId: premises
+    appSourceType: sfSymbol
+    appSource: mappin.and.ellipse
+    accessibleLabel: Premises
+    webAsset: assets/icons/concept-icons.svg#icon-premises
+    webRelationship: fallback
+    provenance: "Places collection row; MyClick/Clicks/Premises/PremisesPlacesSection.swift"
+
+  - id: streaming
+    glossaryId: streaming
+    appSourceType: customDrawing
+    appSource: StreamMatrixGlyph
+    accessibleLabel: Stream
+    webAsset: assets/icons/concept-icons.svg#icon-stream
+    webRelationship: adaptation
+    provenance: "myClick-owned matrix waterfall; MyClick/RingNavShell.swift"
+
+  - id: flow-a
+    glossaryId: flow-a
+    appSourceType: none
+    appSource: no-dedicated-glyph
+    accessibleLabel: In-memory capture flow
+    webAsset: assets/icons/concept-icons.svg#icon-memory-flow
+    webRelationship: helpFallback
+    provenance: "Protocol teaching concept; no dedicated app control."
+
+  - id: flow-b
+    glossaryId: flow-b
+    appSourceType: none
+    appSource: no-dedicated-glyph
+    accessibleLabel: Encrypted scratch capture flow
+    webAsset: assets/icons/concept-icons.svg#icon-encrypted-scratch
+    webRelationship: helpFallback
+    provenance: "Protocol teaching concept; no dedicated app control."
+
+  - id: fail-closed
+    glossaryId: fail-closed
+    appSourceType: customDrawing
+    appSource: ManualObscureGlyph
+    accessibleLabel: Fail closed by obscuring
+    webAsset: assets/icons/concept-icons.svg#icon-obscure
+    webRelationship: adaptation
+    provenance: "myClick-owned face-obscure drawing; MyClick/Review/LightTable/Pill/ToolIcons.swift"
+
+  - id: recognition-set
+    glossaryId: recognition-set
+    appSourceType: sfSymbol
+    appSource: person.line.dotted.person
+    accessibleLabel: Recognition set
+    webAsset: assets/icons/concept-icons.svg#icon-recognition-set
+    webRelationship: fallback
+    provenance: "Contributing Clicks toolbar control; MyClick/Review/LightTable/Pill/FloatingToolPill.swift"
+
+  - id: enrolment
+    glossaryId: enrolment
+    appSourceType: sfSymbol
+    appSource: person.crop.circle.badge.plus
+    accessibleLabel: Enrol a person
+    webAsset: assets/icons/concept-icons.svg#icon-enrolment
+    webRelationship: fallback
+    provenance: "Roster enrol action; MyClick/Roster/RosterListView.swift"
+
+  - id: e2ee
+    glossaryId: e2ee
+    appSourceType: sfSymbol
+    appSource: lock.fill
+    accessibleLabel: End-to-end encrypted
+    webAsset: assets/icons/concept-icons.svg#icon-lock
+    webRelationship: fallback
+    provenance: "Encrypted Stream tile; MyClick/StreamingUI/DesignSystem/StreamingComponents.swift"
+
+  - id: can-capture
+    glossaryId: can-capture
+    appSourceType: sfSymbol
+    appSource: viewfinder
+    accessibleLabel: Can capture
+    webAsset: assets/icons/concept-icons.svg#icon-viewfinder
+    webRelationship: fallback
+    provenance: "Click capture status; MyClick/Clicks/MyClicksHubView.swift"
+
+  - id: my-clicks
+    appSourceType: sfSymbol
+    appSource: person.line.dotted.person
+    accessibleLabel: My Clicks
+    webAsset: assets/icons/concept-icons.svg#icon-click
+    webRelationship: fallback
+    provenance: "myClick toolbar control; MyClick/Review/LightTable/Pill/FloatingToolPill.swift"
+
+  - id: camera
+    appSourceType: customDrawing
+    appSource: CameraFocusGlyph
+    accessibleLabel: Camera
+    webAsset: assets/icons/concept-icons.svg#icon-camera-focus
+    webRelationship: adaptation
+    provenance: "myClick-owned SwiftUI iris drawing; MyClick/RingNavShell.swift"
+
+  - id: blur
+    appSourceType: customDrawing
+    appSource: ManualObscureGlyph
+    accessibleLabel: Face blur
+    webAsset: assets/icons/concept-icons.svg#icon-obscure
+    webRelationship: adaptation
+    provenance: "myClick-owned face-obscure drawing; MyClick/Review/LightTable/Pill/ToolIcons.swift"
+
+  - id: admin
+    appSourceType: none
+    appSource: no-dedicated-glyph
+    accessibleLabel: Click admin
+    webAsset: assets/icons/concept-icons.svg#icon-admin
+    webRelationship: helpFallback
+    provenance: "Admin is expressed in text and permissions; no stable app glyph."
+    notes: "Future product icon decision required."
+
+  - id: guardian
+    appSourceType: none
+    appSource: no-dedicated-glyph
+    accessibleLabel: Guardian
+    webAsset: assets/icons/concept-icons.svg#icon-guardian
+    webRelationship: helpFallback
+    provenance: "Guardian is expressed in text and permissions; no stable app glyph."
+    notes: "Future product icon decision required."
+
+  - id: school
+    appSourceType: none
+    appSource: no-dedicated-glyph
+    accessibleLabel: School Click
+    webAsset: assets/icons/concept-icons.svg#icon-school
+    webRelationship: helpFallback
+    provenance: "School category is expressed by copy; no stable app glyph."
+    notes: "Future product icon decision required."
+
+  - id: privacy
+    appSourceType: none
+    appSource: no-dedicated-glyph
+    accessibleLabel: Privacy
+    webAsset: assets/icons/concept-icons.svg#icon-lock
+    webRelationship: helpFallback
+    provenance: "Privacy is a product posture, not a dedicated app control."

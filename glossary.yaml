@@ -9,93 +9,131 @@ terms:
     forms: ["Capturer ACL", "capturer ACL", "ACL"]
     definition: "Access control for who may take or process photos under a Click — symmetric (peer adults can capture) or asymmetric (staff-only capture)."
     atomId: capturer-acl-symmetric-vs-asymmetric
+    iconId: acl
+    iconRequired: true
 
   - id: mode-a
     forms: ["Mode A"]
     definition: "Capture with the myClick camera. Recognition follows your accepted photographer Clicks and active premises — not a manual picker at shutter time."
     atomId: mode-a-capture
+    iconId: mode-a
+    iconRequired: true
 
   - id: mode-b
     forms: ["Mode B"]
     definition: "Import photos that already exist outside myClick. Recognition uses the signed-in photographer's premises-scoped Click union, fixed when the batch starts."
     atomId: mode-b-import
+    iconId: mode-b
+    iconRequired: true
 
   - id: click
     forms: ["Clicks", "Click"]
     definition: "A private circle of people who consent to recognise each other's children at specified places. Family, class, and school photo groups are all Clicks."
     atomId: what-is-a-click
+    iconId: click
+    iconRequired: true
 
   - id: light-table
     forms: ["Light Table"]
     definition: "The on-device encrypted review pocket where finished photos land after processing. From here you keep reviewing, develop to My Photos, or Publish to Click streams — nothing auto-dumps to Apple Photos."
     atomId: where-photos-go
+    iconId: light-table
+    iconRequired: true
 
   - id: my-photos
     forms: ["My Photos"]
     definition: "A deliberate Light Table action that develops (saves) a finished photo into your Apple Photos library — local keep, not automatic and not a cloud album myClick runs for you."
     atomId: where-photos-go
+    iconId: my-photos
+    iconRequired: true
 
   - id: publish
     forms: ["Publishing", "Publish"]
     definition: "Sending a finished photo from the Light Table into one or more Click streams over the E2EE relay so members who chose to receive can see it in-app."
     atomId: who-publishes
+    iconId: publish
+    iconRequired: true
 
   - id: photographer
     forms: ["photographers", "Photographer", "photographer"]
     definition: "Someone with accepted can_capture on a Click — allowed to take Mode A photos or run Mode B under that Click's recognition context."
     atomId: photographer-means-can-capture
+    iconId: photographer
+    iconRequired: true
 
   - id: normal-mode
     forms: ["Normal Mode"]
     definition: "Per-capture override when you do not need recognition obscuring. Default stays recognition on; Normal Mode is the exception."
     atomId: normal-mode
+    iconId: normal-mode
+    iconRequired: true
 
   - id: receive-scope
     forms: ["receive scope", "Receive scope"]
     definition: "Your dial on a streaming Click for how wide a published set you pull into your receiving experience. Not enrolment."
     atomId: receive-scope-dial
+    iconId: receive-scope
+    iconRequired: true
 
   - id: premises
     forms: ["premises", "Premises"]
     definition: "Optional map polygons that scope when a Click is active for capture. Unrestricted (anywhere) Clicks are allowed with a stark warning."
     atomId: premises-matter
+    iconId: premises
+    iconRequired: true
 
   - id: streaming
     forms: ["streaming", "Streaming"]
     definition: "In-product distribution of finished photos to Click members who opted to receive — not live CCTV and not automatic upload of Apple Photos."
     atomId: what-streaming-is
+    iconId: streaming
+    iconRequired: true
 
   - id: flow-a
     forms: ["Flow A"]
     definition: "Frame-accessible Mode A capture: the unobscured frame stays in memory, is processed, and is not kept as a cleartext original you can reopen later."
     atomId: mode-a-capture
+    iconId: flow-a
+    iconRequired: true
 
   - id: flow-b
     forms: ["Flow B"]
     definition: "OS-owned Mode A pipelines where iOS may hand the app a finished file. Held as encrypted scratch, then crypto-shredded after obscuring — not a second photo library."
     atomId: mode-a-capture
+    iconId: flow-b
+    iconRequired: true
 
   - id: fail-closed
     forms: ["fail-closed", "Fail-closed"]
     definition: "If the on-device pipeline cannot decide whether a face is recognised, it obscures. Ambiguity never leaves a stranger clear by accident."
     atomId: fail-closed
+    iconId: fail-closed
+    iconRequired: true
 
   - id: recognition-set
     forms: ["recognition set", "Recognition set"]
     definition: "Whose faces stay clear — computed from the signed-in photographer's accepted can_capture Clicks, filtered by active premises, with unrestricted Clicks included."
     atomId: recognition-set-from-identity
+    iconId: recognition-set
+    iconRequired: true
 
   - id: enrolment
     forms: ["Enrolment", "enrolment", "Enrolling", "enrolling"]
     definition: "Capturing face embeddings for someone on a Click's recognition roster. Enrolment frames are discarded after the embedding is extracted."
     atomId: what-enrolment-stores
+    iconId: enrolment
+    iconRequired: true
 
   - id: e2ee
     forms: ["E2EE"]
     definition: "End-to-end encryption — the company holding the servers cannot decrypt sensitive payloads such as stream blobs or biometric material."
     atomId: what-we-never-do
+    iconId: e2ee
+    iconRequired: true
 
   - id: can-capture
     forms: ["can_capture"]
     definition: "Membership attribute meaning you may photograph or import under that Click. Admin proposes; you must explicitly accept."
     atomId: photographer-means-can-capture
+    iconId: can-capture
+    iconRequired: true

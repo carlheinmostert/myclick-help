@@ -51,6 +51,10 @@ def load_glossary(path: Path | None = None) -> list[dict]:
             entry["atomId"] = str(t["atomId"])
         if t.get("articleId"):
             entry["articleId"] = str(t["articleId"])
+        if t.get("iconId"):
+            entry["iconId"] = str(t["iconId"])
+        if t.get("iconRequired") is not None:
+            entry["iconRequired"] = bool(t["iconRequired"])
         out.append(entry)
     return out
 
@@ -77,7 +81,9 @@ def _compile_forms(terms: list[dict]) -> tuple[re.Pattern[str], list[str]]:
     return re.compile("|".join(alts)), ids
 
 
-def _wrap_text(text: str, mega: re.Pattern[str], ids: list[str]) -> str:
+def _wrap_text(
+    text: str, mega: re.Pattern[str], ids: list[str], terms: list[dict]
+) -> str:
     if not text:
         return text
 
@@ -88,9 +94,13 @@ def _wrap_text(text: str, mega: re.Pattern[str], ids: list[str]) -> str:
                 tid = ids[int(name[1:])]
                 break
         matched = m.group(0)
+        term = next((t for t in terms if t["id"] == tid), None)
+        icon_attr = ""
+        if term and term.get("iconId"):
+            icon_attr = f' data-icon-id="{escape(term["iconId"], quote=True)}"'
         return (
             f'<span class="glossary-term" tabindex="0" role="button" '
-            f'data-glossary-id="{escape(tid, quote=True)}">{matched}</span>'
+            f'data-glossary-id="{escape(tid, quote=True)}"{icon_attr}>{matched}</span>'
         )
 
     return mega.sub(repl, text)
@@ -109,7 +119,7 @@ def apply_glossary(html: str, terms: list[dict] | None = None) -> str:
     for m in _TAG_RE.finditer(html):
         text = html[pos : m.start()]
         if text:
-            out.append(text if skip_stack else _wrap_text(text, mega, ids))
+            out.append(text if skip_stack else _wrap_text(text, mega, ids, terms))
         tag = m.group(0)
         name = m.group(1).lower()
         out.append(tag)
@@ -134,7 +144,7 @@ def apply_glossary(html: str, terms: list[dict] | None = None) -> str:
         pos = m.end()
     trailing = html[pos:]
     if trailing:
-        out.append(trailing if skip_stack else _wrap_text(trailing, mega, ids))
+        out.append(trailing if skip_stack else _wrap_text(trailing, mega, ids, terms))
     return "".join(out)
 
 

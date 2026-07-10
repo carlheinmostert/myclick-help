@@ -14,8 +14,9 @@ description: >-
 1. [When to use](#when-to-use)
 2. [Rules](#rules)
 3. [Workflow](#workflow)
-4. [Frontmatter checklist](#frontmatter-checklist)
-5. [Do not](#do-not)
+4. [Concept icon checklist](#concept-icon-checklist)
+5. [Frontmatter checklist](#frontmatter-checklist)
+6. [Do not](#do-not)
 
 ## When to use
 
@@ -30,6 +31,7 @@ description: >-
 - **Enums from `manifest.yaml`.** Unknown hub/screen/role fails validation.
 - **Topic map.** If hub topic order/ids change, update `TOPIC_MAP.md` in the same PR.
 - **Diagrams.** Use `help-whiteboard-diagram` for SVGs; keep `*.hotspots.yaml` beside the SVG with `alt` + `atomId` refs.
+- **Concept icons.** New or changed defined product concepts use `concept-icons.yaml` and a myClick-owned asset under `assets/icons/`.
 - **Legal stays out.** Link to Privacy / ToS / DPA; do not paste policy prose into atoms.
 
 ## Workflow
@@ -62,6 +64,15 @@ description: >-
    (`vercel --prod` from `web/`, or the usual git-linked deploy). Target URL:
    `https://myclick.camera/help/`. Never touch `/.well-known/` or `/join` in that sync.
 
+## Concept icon checklist
+
+1. Search the current iOS implementation for the real control/concept identity. Record its exact SF Symbol `systemName`, custom asset name/path, or custom drawing type; do not guess.
+2. Add or update one stable entry in `concept-icons.yaml` with an accessible label, provenance, web asset, and relationship.
+3. Never export or trace Apple SF Symbol glyph artwork into Help. Keep the exact `systemName` as metadata and draw a simple, clearly marked myClick-owned web fallback.
+4. For myClick-owned custom assets, copy the actual SVG/PDF when available and retain provenance. A static interpretation of SwiftUI drawing code is an `adaptation`, not `exact`.
+5. Add `iconId` to the relevant glossary term. Use `iconRequired: true` for coined product concepts and core app nouns; ordinary words stay unmarked.
+6. Run validation and build. Both must fail loud if an icon id, asset, accessible label, provenance, or required mapping is missing.
+
 ## Frontmatter checklist
 
 ```yaml
@@ -83,3 +94,4 @@ diagram: optional-diagram-id
 - Direct push deploy past CI
 - Ground the Assistant on myClick ADRs from this skill — pack only
 - Describe buttons/screens that are not shipped
+- Claim a Help fallback is the exact Apple glyph or an unshipped app icon

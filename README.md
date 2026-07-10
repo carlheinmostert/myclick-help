@@ -7,10 +7,11 @@
 3. [Contract](#contract)
 4. [Layout](#layout)
 5. [Local preview](#local-preview)
-6. [Authoring](#authoring)
-7. [Publish](#publish)
-8. [Assistant allowlist](#assistant-allowlist)
-9. [Relationship to myClick](#relationship-to-myclick)
+6. [Concept icons](#concept-icons)
+7. [Authoring](#authoring)
+8. [Publish](#publish)
+9. [Assistant allowlist](#assistant-allowlist)
+10. [Relationship to myClick](#relationship-to-myclick)
 
 ## What this is
 
@@ -22,7 +23,7 @@ Founder voice. Plain English. Honest about limits. School-facing from the first 
 
 Private until the corpus and Help UI are fit for school eyes. Then flip public.
 
-Pack version: see `manifest.yaml` (bootstrap **0.1.0**).
+Pack version: see `manifest.yaml`.
 
 ## Contract
 
@@ -38,7 +39,9 @@ atoms/          markdown atoms + YAML frontmatter
 hubs/           hub intros + ordered atom ids
 articles/       reading paths
 assets/diagrams whiteboard SVGs + .hotspots.yaml
+assets/icons    myClick-owned web icon sprite
 assets/screenshots  rare; see README there
+concept-icons.yaml canonical app-to-Help concept icon registry
 theme/          help-theme.css tokens
 web/            minimal static Help shell
 scripts/        validate_corpus.py, build_pack.py
@@ -56,6 +59,17 @@ cd web && python3 -m http.server 8765
 Open `http://127.0.0.1:8765/` in Cursor’s browser. The shell loads `../dist/pack/latest.json` then the versioned pack.
 
 Optional npm scripts (if you prefer): `npm run validate` / `npm run build` / `npm run preview`.
+
+## Concept icons
+
+Defined product concepts opt into the canonical registry through `glossary.yaml`:
+
+```yaml
+iconId: light-table
+iconRequired: true
+```
+
+Choose the app source from current iOS code, then register it in `concept-icons.yaml`. Record the exact SF Symbol `systemName` but never copy Apple glyph artwork into Help; use a clearly marked myClick-owned fallback. For custom myClick artwork, retain the source path and say whether the web drawing is exact or an adaptation. Validation rejects unknown ids, missing assets, missing accessibility/provenance, and required concepts without icons.
 
 ## Authoring
 

@@ -1,6 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="Whiteboard diagram kit: copy primitives into Help SVGs. Wobbly box, circle, arrow, stick figure, accent stroke.">
   <title>myClick Help whiteboard kit</title>
   <defs>
+    <!--
+      For a real in-app concept/control, import the registered web-safe symbol
+      from assets/icons/concept-icons.svg. Do not improvise a competing icon or
+      copy Apple SF Symbol artwork into a diagram.
+    -->
     <style>
       :root {
         --ink: #2a2a28;
