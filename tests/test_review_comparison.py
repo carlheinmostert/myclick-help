@@ -1,6 +1,6 @@
 import unittest
 
-from scripts.record_review_comparison import atom_snapshot, preview_allowed
+from scripts.record_review_comparison import atom_snapshot, not_present_snapshot, preview_allowed
 
 
 class ReviewComparisonTests(unittest.TestCase):
@@ -45,6 +45,18 @@ class ReviewComparisonTests(unittest.TestCase):
             preview_allowed("https://myclick.camera.evil.test/help/pack/pack.json", True)
         )
         self.assertFalse(preview_allowed("http://127.0.0.1/private"))
+
+    def test_not_present_snapshot_is_an_explicit_empty_baseline(self):
+        snapshot = not_present_snapshot(
+            {
+                "id": "new-atom",
+                "title": "New atom",
+                "hubs": ["start"],
+            }
+        )
+        self.assertEqual(snapshot["blocks"], [])
+        self.assertEqual(snapshot["summary"], "Not present in your reviewed version.")
+        self.assertIn("Not present in your reviewed version.", snapshot["bodyHtml"])
 
 
 if __name__ == "__main__":

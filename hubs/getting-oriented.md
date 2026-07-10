@@ -11,6 +11,7 @@ Start here if myClick is new. What it is, what a Click is, where photos go, and 
 - what-is-a-click
 - account-one-human
 - first-open
+- navigating-the-app
 - joining-a-click
 - consent-what-you-agree
 - roles-comparison-short

@@ -9,6 +9,7 @@ atoms:
   - what-is-a-click
   - account-one-human
   - first-open
+  - navigating-the-app
   - joining-a-click
   - consent-what-you-agree
   - where-photos-go

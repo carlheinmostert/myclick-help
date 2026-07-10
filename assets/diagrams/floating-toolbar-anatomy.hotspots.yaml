@@ -1,0 +1,38 @@
+alt: "The floating toolbar keeps five familiar zones: contextual tools, My Clicks, Settings, the chevron teaching card, and the drag grip."
+diagramId: floating-toolbar-anatomy
+hotspots:
+  - id: context-tools
+    atomId: navigating-the-app
+    label: Context tools change by room
+    x: 0.08
+    y: 0.35
+    w: 0.31
+    h: 0.30
+  - id: my-clicks
+    atomId: what-is-a-click
+    label: My Clicks hub
+    x: 0.39
+    y: 0.35
+    w: 0.14
+    h: 0.30
+  - id: settings
+    atomId: stuck-where-is-help
+    label: Settings and Help routes
+    x: 0.53
+    y: 0.35
+    w: 0.09
+    h: 0.30
+  - id: teacher-card
+    atomId: navigating-the-app
+    label: Contextual teacher card
+    x: 0.62
+    y: 0.35
+    w: 0.10
+    h: 0.30
+  - id: drag-grip
+    atomId: navigating-the-app
+    label: Move the floating toolbar
+    x: 0.72
+    y: 0.35
+    w: 0.10
+    h: 0.30

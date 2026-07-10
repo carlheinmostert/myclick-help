@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" role="img" aria-label="Stream, Camera, and Light Table form a ring. Camera is home. Bean handles show a destination icon above an attention count.">
+  <title>Three rooms on a ring, with Camera at home</title>
+  <defs>
+    <style>
+      :root { --board:#f7f4ec; --board-edge:#e4dfd2; --ink:#2a2a28; --ink-soft:#5a5850; --marker:#2f6f6a; --eraser:#fff; }
+      .board { fill:var(--board); stroke:var(--board-edge); stroke-width:2; }
+      .stroke { fill:none; stroke:var(--ink); stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
+      .accent { fill:none; stroke:var(--marker); stroke-width:2.7; stroke-linecap:round; stroke-linejoin:round; }
+      .room { fill:var(--eraser); fill-opacity:.62; stroke:var(--ink); stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
+      .home { fill:var(--marker); fill-opacity:.08; stroke:var(--marker); stroke-width:2.7; stroke-linecap:round; stroke-linejoin:round; }
+      .bean { fill:var(--ink); fill-opacity:.08; stroke:var(--ink-soft); stroke-width:1.8; }
+      text { fill:var(--ink); font-family:Caveat,"Segoe Print","Comic Sans MS",cursive; font-size:22px; font-weight:650; }
+      .small { fill:var(--ink-soft); font-size:17px; font-weight:550; }
+      .accent-text { fill:var(--marker); }
+      .icon { color:var(--ink); }
+    </style>
+  </defs>
+  <rect class="board" x="1" y="1" width="638" height="318" rx="18"/>
+
+  <path class="room" d="M38 103 C63 96 166 97 186 104 C192 141 191 195 183 213 C142 219 72 218 39 211 C33 173 33 132 38 103 Z"/>
+  <path class="home" d="M231 91 C270 84 372 86 404 93 C411 130 410 205 402 225 C352 232 273 230 232 224 C225 178 225 127 231 91 Z"/>
+  <path class="room" d="M449 103 C475 96 581 98 602 105 C608 143 607 196 599 213 C556 219 487 218 450 211 C444 173 444 131 449 103 Z"/>
+
+  <text x="80" y="157">Stream</text>
+  <text x="287" y="149">Camera</text>
+  <text class="small accent-text" x="299" y="177">home</text>
+  <text x="490" y="157">Light Table</text>
+
+  <path class="stroke" d="M188 154 C204 147 214 147 228 154 M215 144 L229 154 L215 165"/>
+  <path class="stroke" d="M406 154 C420 147 432 147 447 154 M433 144 L448 154 L433 165"/>
+  <path class="accent" d="M550 229 C510 291 127 291 88 229"/>
+  <path class="accent" d="M102 239 L87 228 L83 245"/>
+  <text class="small accent-text" x="296" y="289">wrap</text>
+
+  <g transform="translate(218 112)">
+    <path class="bean" d="M0 0 H22 Q36 0 36 14 V72 Q36 86 22 86 H0 Z"/>
+    <svg class="icon" x="11" y="10" width="20" height="20" viewBox="0 0 24 24"><use href="#icon-stream"/></svg>
+    <text class="small" x="15" y="61">4</text>
+  </g>
+  <path class="stroke" d="M198 73 C210 79 221 89 229 103"/>
+  <text class="small" x="64" y="68">Bean: destination</text>
+
+  <g transform="translate(404 112)">
+    <path class="bean" d="M36 0 H14 Q0 0 0 14 V72 Q0 86 14 86 H36 Z"/>
+    <svg class="icon" x="5" y="10" width="20" height="20" viewBox="0 0 24 24"><use href="#icon-light-table"/></svg>
+    <text class="small" x="12" y="61">7</text>
+  </g>
+  <path class="stroke" d="M430 202 C446 219 458 229 476 235"/>
+  <text class="small" x="481" y="241">count = attention</text>
+</svg>

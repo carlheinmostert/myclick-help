@@ -2726,6 +2726,122 @@
         "snapshot": "Pair with Running a Click for ACL/premises detail and Receiving streams for parent dial questions.",
         "contentHash": "7bbdb852d69de8405c20805be7a3fd9b2b1f8662094a229b8e6648a677f9f26f"
       }
+    ],
+    "atom:navigating-the-app": [
+      {
+        "id": "b-108f1ccdcc72",
+        "tag": "h2",
+        "snapshot": "One ring, three rooms",
+        "contentHash": "4ded31d4d9650be75653235a1450433e17580b456c3e3daa2da520fcf6ba8b6c"
+      },
+      {
+        "id": "b-7b7ac2110588",
+        "tag": "p",
+        "snapshot": "myClick has three main rooms: Stream, Camera, and Light Table. Think of them on a ring, not as pages buried inside one another. Camera is home and the place the app lands. Stream is to its left. Light Table is to its right. The two ends also meet, so you can go straight between Stream and Light Table without travelling back through Camera.",
+        "contentHash": "2191fe94a73fca19fefd475ee432e85c926b2b7f1ad10ca829fff135910c865d"
+      },
+      {
+        "id": "b-3d0840e97a9b",
+        "tag": "p",
+        "snapshot": "If those names are still new: Stream is where finished photos shared through your Clicks arrive. Light Table is where photos waiting for your review live. Camera is where you take a photo, with the viewfinder chip showing which Clicks are contributing to recognition.",
+        "contentHash": "161370b90d9f08bead67449c2a76cb64e39ad8a143e0a657c2e6374f1f3b540e"
+      },
+      {
+        "id": "b-71036b147db0",
+        "tag": "h2",
+        "snapshot": "Bean handles show the next room",
+        "contentHash": "84e35299b76833acac93fb2cd5a479918c7349478b90a17d761de064ea79be6e"
+      },
+      {
+        "id": "b-d094297a8b10",
+        "tag": "p",
+        "snapshot": "The half-rounded controls tucked into the screen edges are Bean handles. The icon at the top tells you which room that Bean handle opens. The number below tells you why that destination may need attention: unseen incoming photos for Stream, or photos awaiting review for Light Table. A muted zero means nothing is waiting.",
+        "contentHash": "d0d6fa260bde8468566cb4f8944accc20cdf0dcfcffdb168d52e2330a6d602f7"
+      },
+      {
+        "id": "b-48acf6b9b6ef",
+        "tag": "p",
+        "snapshot": "Tap a Bean handle to move to the room it names. They are tap-only; there is no edge-swipe navigation to learn. On Stream, Bean handles can temporarily hide while you are focused on a photo or while the timeline spine is expanded. They return when you leave that focused state.",
+        "contentHash": "33ddb43b1011bae9fa611a59ff011167205d1df2373da84321e39175fa0c6399"
+      },
+      {
+        "id": "b-fae3c7b3fe96",
+        "tag": "h2",
+        "snapshot": "One floating toolbar, familiar everywhere",
+        "contentHash": "43bd7406207649c771d7410da60d3d6f7de0c4266f746646649732b37ba470d7"
+      },
+      {
+        "id": "b-548fe2a7778a",
+        "tag": "p",
+        "snapshot": "Each room has a floating toolbar. The useful tools on its left change with the room, but the grammar stays steady:",
+        "contentHash": "b1047fac16cd75114cb3173dcc0562f47fab7f89deed70c8f5eb9353e58c9410"
+      },
+      {
+        "id": "b-4ce3ee9a7af2",
+        "tag": "li",
+        "snapshot": "Context tools are the shortcuts that matter here.",
+        "contentHash": "b3f66348e756e6f8d91664f085b551aba2a292fb7904e69b3dc34f3abe0f2792"
+      },
+      {
+        "id": "b-1a677815adaf",
+        "tag": "li",
+        "snapshot": "My Clicks opens the hub for your Clicks, people, and anything waiting on you.",
+        "contentHash": "28c731b68142fc2accc470befc1e6e8648e28d48d3eaf9f8753b02f691eeb7fd"
+      },
+      {
+        "id": "b-ca1f4f843114",
+        "tag": "li",
+        "snapshot": "Settings opens Settings.",
+        "contentHash": "7ee8f7a3f907321cb1159a791c50710b1a725353ad3fa599080d19316aedea35"
+      },
+      {
+        "id": "b-620da834fdfa",
+        "tag": "li",
+        "snapshot": "The chevron opens the contextual teacher card: the same area explained in fuller words.",
+        "contentHash": "d0b0faa71c9558b6cbe942cb672220edc69a255dd88cd7395fd2778a3d97e664"
+      },
+      {
+        "id": "b-bf3332477a4c",
+        "tag": "li",
+        "snapshot": "The drag grip moves the toolbar. The chevron can also be dragged. myClick remembers where you leave the toolbar for each room and orientation.",
+        "contentHash": "0aaf68aaf982442b06c74b00fa08262c76ee39ba6f63817343b0776b895d40d3"
+      },
+      {
+        "id": "b-243a1d868999",
+        "tag": "p",
+        "snapshot": "That means you do not need to relearn the whole app when the tools change. Read the room, then read the left side of the toolbar. My Clicks, Settings, the teaching chevron, and the grip keep their jobs.",
+        "contentHash": "3dcf03e085b236a7ef5ba96d23647247749a7b5ce2299793063d5d0320b2059d"
+      },
+      {
+        "id": "b-a21e7a7d0e57",
+        "tag": "h2",
+        "snapshot": "My Clicks is your people hub",
+        "contentHash": "be304a9d92a576d1866e8e4ee9c2b13fce1474c9952f471dfe6d5e517ad850bf"
+      },
+      {
+        "id": "b-4fe13daef99a",
+        "tag": "p",
+        "snapshot": "The ring moves between photo rooms. My Clicks takes you to the hub where you manage the circles behind those photos: open a Click, see who belongs, and handle invitations or approvals. If “Click” still sounds like product language, start with What is a Click?.",
+        "contentHash": "d2582a2398f82571824d10c4b34551970ecc0c89b615c769c6c1ad57e022768f"
+      },
+      {
+        "id": "b-c954bbe88777",
+        "tag": "h2",
+        "snapshot": "If you lose your place",
+        "contentHash": "5748ec3d57a0f26896a53c9e774f4bc9ca70708b09ef31e6d53a61d9206f62ea"
+      },
+      {
+        "id": "b-08704fe67e23",
+        "tag": "p",
+        "snapshot": "Return to Camera to get back home, or open Help and choose the hub that matches what you are trying to do. Getting oriented is the calm reset. If this is still your first session, First open starts one step earlier; Where is Help? explains the other routes back.",
+        "contentHash": "857b37b2262063788abcd44a7d9d34a5c93783ddcd66768f3ada284167de81fc"
+      },
+      {
+        "id": "b-f631b2da6337",
+        "tag": "p",
+        "snapshot": "Stream and Light Table stay in portrait. Camera may rotate, and the toolbar remembers a separate position for each orientation. This topic only teaches the shared map. Each room’s own Help explains its deeper controls when you need them.",
+        "contentHash": "04b1c9734bcaf1784c90bde203e04f911cc5dc8e7c29820569bd421b1a544943"
+      }
     ]
   }
 }

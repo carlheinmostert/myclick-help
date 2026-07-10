@@ -33,6 +33,13 @@ terms:
     iconId: click
     iconRequired: true
 
+  - id: bean-handles
+    forms: ["Bean handles", "Bean handle"]
+    definition: "The half-rounded controls at the screen edges. Their icon names the room they open; their count shows what may need attention there. Tap to move."
+    atomId: navigating-the-app
+    iconId: bean-handles
+    iconRequired: true
+
   - id: light-table
     forms: ["Light Table"]
     definition: "The on-device encrypted review pocket where finished photos land after processing. From here you keep reviewing, develop to My Photos, or Publish to Click streams — nothing auto-dumps to Apple Photos."
