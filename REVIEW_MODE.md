@@ -28,10 +28,11 @@ Help Review Mode lets an approved reviewer annotate the rendered Help without tu
 
 ## Storage model
 
-Private GitHub issues are the durable store. This keeps each annotation and its agent replies in one inspectable conversation.
+Private GitHub issues are the durable store. The Review drawer renders the original annotation and every reply inline, so the normal review conversation does not require leaving Help.
 
 - One normal issue per annotation, labelled `help-review` and either `help-review:fix-this` or `help-review:discuss-this`.
 - Agent replies are ordinary issue comments.
+- Authenticated reviewers can post ordinary issue comments from the drawer. The same guarded endpoint is used by local `gh` mode and live OAuth mode.
 - `help-review:ready` means the agent reply/change is ready for the reviewer.
 - The reviewer closes the issue to resolve that thread.
 - One private system issue named `[Help review] Reviewer baselines`, labelled `help-review:system`, stores a JSON map of atom review baselines.
@@ -60,7 +61,9 @@ Every review issue begins with a machine-readable HTML comment:
 }
 ```
 
-The human note and quoted original snapshot follow as Markdown. API validation constrains ids, hashes, sizes, annotation types, target repository, and close transitions.
+The human note and quoted original snapshot follow as Markdown. API validation constrains ids, hashes, sizes, annotation types, target repository, replies, and close transitions. Before either a reply or close mutation, the API fetches the target issue and verifies the private repository's schema metadata plus `help-review` and annotation-type labels. System and ordinary issues are rejected.
+
+GitHub issue and comment content is treated as untrusted. The drawer builds text nodes and permits only plain text plus explicit `http` and `https` links; it never injects issue Markdown or HTML.
 
 ## Anchoring
 
@@ -91,8 +94,8 @@ Changes are cumulative from the last explicit baseline. Only changed blocks rece
 1. Reviewer creates a `Fix this` or `Discuss this` thread.
 2. Invoke `help-handle-comments`.
 3. Fixes go to one Help branch/PR and preview; discussions receive an issue reply.
-4. Agent comments include what changed, before/after, PR and preview links, then adds `help-review:ready`.
-5. Reviewer accepts by closing threads in Review Mode.
+4. Agent comments include what changed, before/after, PR and preview links, then adds `help-review:ready`. These comments appear directly in the Review drawer.
+5. Reviewer reads and replies in the drawer, refreshes the conversation there when needed, and accepts by closing the thread in Review Mode. **View on GitHub** remains a secondary escape hatch.
 6. Invoke `help-publish-approved` as a separate explicit action. Closing the final thread never merges or publishes automatically.
 
 ## Local use
@@ -104,7 +107,7 @@ gh auth status
 npm run review
 ```
 
-Open the printed `127.0.0.1` URL inside Cursor. Local and live clients use the same `/api/help-review?action=...` contract and the same issue/baseline schemas.
+Open the printed `127.0.0.1` URL inside Cursor. Open a numbered marker or **Open comments** to read the complete conversation, reply, or refresh without leaving the atom. Local and live clients use the same `/api/help-review?action=...` contract and the same issue/baseline schemas.
 
 ## Public-pack boundary
 
