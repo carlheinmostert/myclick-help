@@ -21,6 +21,13 @@
       ],
       "reviewed_hash": "e2fad53ea694c1ef9c0f21fc3a81b6033d7d508447c6b48a0d6fa17aeef19dc4"
     },
+    "app-shell.tap-only-ring-handles": {
+      "atoms": [
+        "first-open",
+        "stuck-where-is-help"
+      ],
+      "reviewed_hash": "e74a3219cca05f8f519379cfbab3251f411c81baf81d506f6b130422f3aca4ae"
+    },
     "clicks-membership-premises.click-creation": {
       "atoms": [
         "capturer-acl-symmetric-vs-asymmetric",

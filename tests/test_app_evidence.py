@@ -20,7 +20,7 @@ class AppEvidenceTests(unittest.TestCase):
     def test_current_projection_and_acknowledgements_validate(self):
         counts = app_evidence.validate()
         self.assertEqual(counts["contracts"], 19)
-        self.assertEqual(counts["facts"], 42)
+        self.assertEqual(counts["facts"], 43)
 
     def test_changed_hash_creates_drift(self):
         projection, facts = app_evidence.validate_projection()
