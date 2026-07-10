@@ -12,7 +12,6 @@ Capture and import under a Click: recognition, Mode A and Mode B, review, fail-c
 - recognition-set-from-identity
 - viewfinder-chip
 - post-shutter-review
-- normal-mode
 - mode-a-capture
 - mode-b-import
 - fail-closed

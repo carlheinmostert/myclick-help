@@ -41,11 +41,6 @@
     <title>Publish</title>
     <path d="M12 19V5M7.5 9.5L12 5l4.5 4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
   </symbol>
-  <symbol id="icon-normal-mode" viewBox="0 0 24 24">
-    <title>Normal Mode</title>
-    <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.7"/>
-    <path d="M8 12h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
-  </symbol>
   <symbol id="icon-receive" viewBox="0 0 24 24">
     <title>Receive scope</title>
     <path d="M12 4v11M8 11l4 4 4-4M5 19h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>

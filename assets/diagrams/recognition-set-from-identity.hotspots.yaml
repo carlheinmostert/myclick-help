@@ -1,4 +1,4 @@
-alt: "Mode A builds the recognition set from your can-capture Clicks and premises; Mode B makes you pick the Click at import."
+alt: "Mode A and Mode B build the recognition set from your accepted can-capture Clicks and premises; Mode B freezes the union when the batch starts."
 diagramId: recognition-set-from-identity
 hotspots:
   - id: photographer
@@ -24,7 +24,7 @@ hotspots:
     h: 0.50
   - id: mode-b
     atomId: mode-b-import
-    label: Mode B exception
+    label: Mode B batch snapshot
     x: 0.28
     y: 0.72
     w: 0.45

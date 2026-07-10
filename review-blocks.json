@@ -467,10 +467,10 @@
         "contentHash": "7df1f9aa93baae89b996cc0cec9e06cde6963c16fa62738eb6891746506c7dea"
       },
       {
-        "id": "b-f50f9c622d59",
+        "id": "b-004eaf263c2e",
         "tag": "li",
-        "snapshot": "Check premises / active Clicks / Normal Mode.",
-        "contentHash": "79f44fa5b66d9a870ff08f983f86b0ee6236d65f409f707d1d16d53efc660f9c"
+        "snapshot": "Check accepted photographer access, premises, and which Clicks contributed.",
+        "contentHash": "d29ac614ed9539a8dcecc769885c9f248127681e85eb06ec208b9003ba12a982"
       },
       {
         "id": "b-2c46eacf24e2",
@@ -487,10 +487,10 @@
     ],
     "atom:finished-photo-and-originals": [
       {
-        "id": "b-a823a950a0e5",
+        "id": "b-14b89c22876f",
         "tag": "p",
-        "snapshot": "What you should plan to keep: the finished photo after obscuring (or a Normal Mode shot you intentionally took without recognition). That finished result lands on the Light Table first. From there you develop to My Photos, Publish to Click streams, or keep reviewing — Apple Photos is not the automatic landing pad.",
-        "contentHash": "723b0f089437d02d2e8844bf53a27cd08e57b5fbe7640486394576e6644c721b"
+        "snapshot": "What you should plan to keep: the finished photo after myClick applies recognition and obscuring. That finished result lands on the Light Table first. From there you develop to My Photos, Publish to Click streams, or keep reviewing — Apple Photos is not the automatic landing pad.",
+        "contentHash": "a6d3c303e5226a16dbeb36acea1d9a9068d3526c134a8bb8cb6340d19a7f0179"
       },
       {
         "id": "b-fb62d63a8177",
@@ -743,12 +743,6 @@
         "tag": "li",
         "snapshot": "Streaming publish is a separate deliberate step if parents should receive the moment.",
         "contentHash": "9092072d13beeb31c8cbdb836a62d0fa93703395d29f49f1955f54d65a4825b7"
-      },
-      {
-        "id": "b-850bf14a9e91",
-        "tag": "p",
-        "snapshot": "Normal Mode is fine for a photo of a trophy with no faces. It is the wrong default on the pitch.",
-        "contentHash": "361a877f270828654a8843e775276765577a2e5cbeccf77427aca8287f4ec4e1"
       }
     ],
     "atom:mode-b-import": [
@@ -759,10 +753,10 @@
         "contentHash": "87dbfebc2d94ecac6cf25d2737a80a9d73b84473e24e8230fcd16cb679edd963"
       },
       {
-        "id": "b-6b74dcdd5089",
+        "id": "b-6b210296ba2b",
         "tag": "p",
-        "snapshot": "Because those files were not shot under your myClick photographer identity, you choose the Click at import time. That is intentional.",
-        "contentHash": "cf6034037a26fb34981c78c10712518e3bb7965fc7c783d9c7556dc9676c65f5"
+        "snapshot": "myClick uses your signed-in photographer identity here too. When the batch starts, it takes the union of Clicks where you have accepted photographer access, keeps those active at your current premises, includes unrestricted Clicks, and freezes that context for the whole batch. There is no Click picker.",
+        "contentHash": "559061c81af52643de039cbcf7fb5efe8c9ffe7b164619af8a21e419ba62a677"
       },
       {
         "id": "b-e247a66dca7f",
@@ -771,28 +765,34 @@
         "contentHash": "d9c00be5a8882d0c1ffcdc8299688a59a0c1add18b50796bdad48a52fdc2bdd6"
       },
       {
-        "id": "b-c340c9733f9a",
+        "id": "b-273400b454b1",
         "tag": "li",
-        "snapshot": "Pick the Click context (class, marketing, etc.).",
-        "contentHash": "e54b4faa2d2357515f08cc26b6072d08a42ceb5b93100a5f288a2b1f595b12f6"
+        "snapshot": "Choose the photos to import.",
+        "contentHash": "ea9144a4c02e3e9daae5d55924f38f56a6bdd1bb6007626dab8a3449366ab78f"
       },
       {
-        "id": "b-6abde80932df",
+        "id": "b-27d18c724982",
         "tag": "li",
-        "snapshot": "Import a batch.",
-        "contentHash": "def5fab6c643d1cc835bd94ed20b594b435afae578f29cba427e82bdb3238f09"
+        "snapshot": "Check that you are signed in with accepted photographer access and at the intended active premises.",
+        "contentHash": "9060488906ea68857b38f36a8287bb5d94780da81876a0a55f2529a022ece782"
+      },
+      {
+        "id": "b-1b790d603dd8",
+        "tag": "li",
+        "snapshot": "Start the batch; myClick freezes the automatic recognition context.",
+        "contentHash": "c77b417244dcdebb69cf9e06bc127c1c58748f3ab26dd5a807c66f9f1e85e091"
       },
       {
         "id": "b-9f79b2e44ebc",
         "tag": "li",
-        "snapshot": "Process with recognition; the Light Table grid fills as each sealed, obscured result lands.",
-        "contentHash": "1584c9300eb2a9f6571c77ad55f05c351a3d940792bf9258411a1b41d7d69c86"
+        "snapshot": "Watch the Light Table grid fill as each sealed, obscured result lands.",
+        "contentHash": "4a55285658f0a851e0a301e5c201204b84fe673f8927820d5b349ffd8a02e193"
       },
       {
         "id": "b-e32fc7050349",
         "tag": "li",
-        "snapshot": "Review on the Light Table, then develop to My Photos and/or Publish to Click streams as you choose.",
-        "contentHash": "841f6f3f8def4b47e28ed4d021a431b5272c5857590943cd485c8df18dd92262"
+        "snapshot": "Review, then develop to My Photos and/or Publish to Click streams as you choose.",
+        "contentHash": "8e96bb5675dfcb18bc413fd5e75f2a6cda75ee5a9b152bf82c9ae85f4287f6d1"
       },
       {
         "id": "b-b91debd35252",
@@ -817,8 +817,8 @@
       {
         "id": "b-66b7f08b36fc",
         "tag": "p",
-        "snapshot": "Mode B is how those batches become consent-aware outputs: choose the Click, import, watch the Light Table fill, review, then develop to My Photos or Publish to the right streams. Originals stay in your existing storage policy; myClick does not become the DAM, and finished results do not auto-dump to Apple Photos.",
-        "contentHash": "04b919e81feb0f9bbc2196a08f9deebbe1d86ec2575a0834335b403449b92c10"
+        "snapshot": "Mode B is how those batches become consent-aware outputs: choose the photos, start the import under your automatically resolved active Click union, watch the Light Table fill, review, then develop to My Photos or Publish to the right streams. That union comes from your accepted photographer access and current premises, includes unrestricted Clicks, and stays fixed for the batch. Originals stay in your existing storage policy; myClick does not become the DAM, and finished results do not auto-dump to Apple Photos.",
+        "contentHash": "d58d4e540b7a554c5a7ad89cad8dcb9f0442d3d482dffc25563b3d6ceb89513e"
       },
       {
         "id": "b-e80d5620d778",
@@ -1109,10 +1109,10 @@
         "contentHash": "5e640325f30c9e7538e67b3dc51608d9a8a2083f521e99cd51895ec2c7924a5b"
       },
       {
-        "id": "b-3b1bc0c6b202",
+        "id": "b-43c4199023d7",
         "tag": "li",
-        "snapshot": "Confirm you were not in Normal Mode by accident when you needed recognition.",
-        "contentHash": "8db9e2ca5b95a63ff07aa4ad459de0aed4f000a130003457773875734e73ae04"
+        "snapshot": "Confirm which automatic Click context contributed before you keep or share the result.",
+        "contentHash": "de06e5050c08ce0fceba8835d89a2ef8c69dbbde5859a1a567d6124d72a54a2c"
       },
       {
         "id": "b-2c03ab8ae2a0",
@@ -1707,10 +1707,10 @@
         "contentHash": "c7efc82dc1c29cd1c769a94d731b7ebb77c3b6818091cee0f6da805cde98f466"
       },
       {
-        "id": "b-36c52649e7fc",
+        "id": "b-fc074be10bca",
         "tag": "li",
-        "snapshot": "Mode B: did you pick the correct Click at import?",
-        "contentHash": "fc34693234327ba0557dfbd6360dbdb6272a3aed1bb5f2082bd54cba221e1420"
+        "snapshot": "Mode B: when the batch started, were you signed in with accepted photographer access and at the intended premises? The context is automatic and fixed for that batch.",
+        "contentHash": "f17940e96e4343a33838178b0057b844b57511907779fe42143fef81c274d38d"
       },
       {
         "id": "b-194cca0a6bfd",
@@ -1737,22 +1737,16 @@
         "contentHash": "223a956c4e9adef6ad2c981206cc9641b95cdff45e3c46aee9fc765c8f87d632"
       },
       {
-        "id": "b-683b3fb99384",
+        "id": "b-7ea5bf94898a",
         "tag": "li",
-        "snapshot": "Normal Mode on?",
-        "contentHash": "cb66f9d6e1f601040effc2d063467569f1305ced8581adacb156c72cfead5250"
-      },
-      {
-        "id": "b-833f4cc1742b",
-        "tag": "li",
-        "snapshot": "Wrong Click selected on Mode B?",
-        "contentHash": "0a4f29e00dc86e766ec2170c6a17efd0fffa49c3e1c7777f4fe5aebef56c0a26"
+        "snapshot": "Mode B: did an unrestricted Click or another Click active at batch start contribute the person?",
+        "contentHash": "76a3c2c54025a0a025aa164c5218a4ba7889ea62ad0cb963c99c15ec9fa26b49"
       },
       {
         "id": "b-d97228ae8c1c",
         "tag": "li",
-        "snapshot": "Report as a product defect if roster and mode look correct — do not &quot;fix&quot; it by deleting the stranger from reality.",
-        "contentHash": "ebb3dee163f20950cbbbfb17a654c7ca5e89926d070a198d35bc93e5e3436066"
+        "snapshot": "Report as a product defect if the automatic roster context looks correct — do not &quot;fix&quot; it by deleting the stranger from reality.",
+        "contentHash": "bfe7a7626afdc4c28a993fa62a88bd617a32853625613da731c4d99eef071437"
       },
       {
         "id": "b-10889bd70e50",
@@ -1899,8 +1893,8 @@
       {
         "id": "b-21c0cb48db14",
         "tag": "li",
-        "snapshot": "Unexpectedly empty? You may be outside premises, missing can_capture, or in Normal Mode.",
-        "contentHash": "8061114ffa825e9aa2641346541e601ff75a6f372892f2ed4d69e476ca00e707"
+        "snapshot": "Unexpectedly empty? You may be outside premises or missing accepted can_capture.",
+        "contentHash": "d151826815978c3d6ef238ee37523250aacf622cd9e1dc1f0c214b38f61a2e00"
       },
       {
         "id": "b-78cb65c28766",
@@ -2187,10 +2181,10 @@
         "contentHash": "f0c56cc382008dd5669c707f93fa9075d8303f13b7777c01ed7e7645cf6b29be"
       },
       {
-        "id": "b-ab6a865b4dea",
+        "id": "b-e99df759bb78",
         "tag": "li",
-        "snapshot": "Mode B — you import photos taken elsewhere (a DSLR shoot, an old camera roll, a WeTransfer drop) and process them under a Click you choose.",
-        "contentHash": "2967397c09af0989d91d7bc62b39e46befe2a64bbd746b32e9127d3f2af3f9a9"
+        "snapshot": "Mode B — you import photos taken elsewhere (a DSLR shoot, an old camera roll, a WeTransfer drop). myClick automatically uses your accepted photographer Clicks that are active at the current premises, plus unrestricted Clicks, and freezes that union when the batch starts.",
+        "contentHash": "4ad2ae564c542ba043b94cf0cd6fd33d7b789584fd262b0f8dcc152efb889747"
       },
       {
         "id": "b-42a98663a018",

@@ -61,13 +61,6 @@ terms:
     iconId: photographer
     iconRequired: true
 
-  - id: normal-mode
-    forms: ["Normal Mode"]
-    definition: "Per-capture override when you do not need recognition obscuring. Default stays recognition on; Normal Mode is the exception."
-    atomId: normal-mode
-    iconId: normal-mode
-    iconRequired: true
-
   - id: receive-scope
     forms: ["receive scope", "Receive scope"]
     definition: "Your dial on a streaming Click for how wide a published set you pull into your receiving experience. Not enrolment."
