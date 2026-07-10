@@ -39,6 +39,6 @@ The ring moves between photo rooms. **My Clicks** takes you to the hub where you
 
 ## If you lose your place
 
-Return to **Camera** to get back home, or open **Help** and choose the hub that matches what you are trying to do. [Getting oriented](hub.html?id=getting-oriented) is the calm reset; [Where is Help?](atom.html?id=stuck-where-is-help) explains the other routes back.
+Return to **Camera** to get back home, or open **Help** and choose the hub that matches what you are trying to do. [Getting oriented](hub.html?id=getting-oriented) is the calm reset. If this is still your first session, [First open](atom.html?id=first-open) starts one step earlier; [Where is Help?](atom.html?id=stuck-where-is-help) explains the other routes back.
 
 Stream and Light Table stay in portrait. Camera may rotate, and the toolbar remembers a separate position for each orientation. This topic only teaches the shared map. Each room’s own Help explains its deeper controls when you need them.
