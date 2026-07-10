@@ -11,11 +11,12 @@
 7. [Media and interactivity](#media-and-interactivity)
 8. [Formatting and theme](#formatting-and-theme)
 9. [Glossary](#glossary)
-10. [Content pack](#content-pack)
-11. [Publish path](#publish-path)
-12. [Consumers](#consumers)
-13. [Skills](#skills)
-14. [Local validate and build](#local-validate-and-build)
+10. [Concept icons](#concept-icons)
+11. [Content pack](#content-pack)
+12. [Publish path](#publish-path)
+13. [Consumers](#consumers)
+14. [Skills](#skills)
+15. [Local validate and build](#local-validate-and-build)
 
 ## Purpose
 
@@ -97,13 +98,28 @@ Full topic lists: [`TOPIC_MAP.md`](TOPIC_MAP.md).
 
 [`glossary.yaml`](glossary.yaml) defines acronyms and coined product terms (Mode A, Light Table, ACL, and so on). Pack build wraps matching phrases in atom/hub/article `bodyHtml` / `introHtml` with `<span class="glossary-term">`; the web shell shows a short definition popup (optional link to an atom). The pack also ships a top-level `glossary` array for the Assistant and offline shells.
 
+## Concept icons
+
+[`concept-icons.yaml`](concept-icons.yaml) is the single registry connecting a stable Help concept id to the icon identity used by the iOS app. A glossary term opts in with `iconId`; `iconRequired: true` makes validation fail if that defined product concept loses its icon. Ordinary words do not need icons.
+
+Each registry entry records:
+
+- the exact app source: an SF Symbol `systemName`, a myClick-owned custom drawing/asset, or an explicit `none`;
+- an accessible label and source provenance;
+- a Help SVG under [`assets/icons/`](assets/icons/);
+- whether the web artwork is exact, an adaptation, or a fallback.
+
+Apple SF Symbol glyph artwork is not redistributed. For an `sfSymbol` source, Help records the exact `systemName` as identity metadata and renders a simple myClick-owned SVG fallback. The validator requires that distinction. Custom SwiftUI drawings may use a recognisable static web adaptation; only a copied myClick asset may be marked `exact`.
+
+Build output embeds both top-level `conceptIcons` metadata and `iconAssets`, so web, app, and Assistant consumers do not need a second asset host. The web shell shows the cue beside each wrapped term and again in its definition popup; the text remains present and linked.
+
 ## Content pack
 
 `scripts/build_pack.py` produces:
 
 | Artifact | Role |
 | --- | --- |
-| `dist/pack/pack-v{version}.json` | Full pack (atoms with markdown+html, hubs, articles, diagrams, glossary, manifest slice) |
+| `dist/pack/pack-v{version}.json` | Full pack (atoms with markdown+html, hubs, articles, diagrams, glossary, concept icons/assets, manifest slice) |
 | `dist/pack/latest.json` | `{ version, url, sha256, atomCount, hubCount }` |
 | `dist/pack/pack.json` | Convenience copy for local web |
 

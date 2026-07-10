@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from concept_icons import load_concept_icons  # noqa: E402
 from help_yaml import safe_load  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -148,6 +149,61 @@ def main() -> None:
                 err(f"article {path.stem}: unknown role {r!r}")
 
     # Glossary
+    icon_ids: set[str] = set()
+    icon_glossary_ids: set[str] = set()
+    icon_glossary_by_id: dict[str, str] = {}
+    try:
+        concept_icons = load_concept_icons()
+    except Exception as e:  # noqa: BLE001 — surface as validation error
+        err(f"concept-icons.yaml: {e}")
+        concept_icons = []
+    for icon in concept_icons:
+        icon_id = str(icon.get("id", "")).strip()
+        if not icon_id:
+            err("concept-icons: entry missing id")
+            continue
+        if icon_id in icon_ids:
+            err(f"concept-icons: duplicate id {icon_id!r}")
+        icon_ids.add(icon_id)
+        glossary_id = str(icon.get("glossaryId", "")).strip()
+        if glossary_id:
+            if glossary_id in icon_glossary_ids:
+                err(f"concept-icons: duplicate glossaryId {glossary_id!r}")
+            icon_glossary_ids.add(glossary_id)
+            icon_glossary_by_id[icon_id] = glossary_id
+        source_type = icon.get("appSourceType")
+        if source_type not in {"sfSymbol", "customDrawing", "customAsset", "none"}:
+            err(f"concept-icon {icon_id}: unknown appSourceType {source_type!r}")
+        if not str(icon.get("appSource", "")).strip():
+            err(f"concept-icon {icon_id}: missing appSource")
+        if not str(icon.get("accessibleLabel", "")).strip():
+            err(f"concept-icon {icon_id}: missing accessibleLabel")
+        if not str(icon.get("provenance", "")).strip():
+            err(f"concept-icon {icon_id}: missing provenance")
+        relationship = icon.get("webRelationship")
+        if relationship not in {"exact", "adaptation", "fallback", "helpFallback"}:
+            err(f"concept-icon {icon_id}: unknown webRelationship {relationship!r}")
+        if source_type == "sfSymbol" and relationship != "fallback":
+            err(f"concept-icon {icon_id}: SF Symbols must use a labelled web fallback")
+        asset_ref = str(icon.get("webAsset", "")).strip()
+        asset_text, marker, symbol_id = asset_ref.partition("#")
+        if not asset_text:
+            err(f"concept-icon {icon_id}: missing webAsset")
+            continue
+        asset_path = ROOT / asset_text
+        if not asset_path.is_file():
+            err(f"concept-icon {icon_id}: missing asset {asset_text!r}")
+            continue
+        if asset_path.suffix.lower() != ".svg":
+            err(f"concept-icon {icon_id}: webAsset must be SVG")
+            continue
+        svg_text = asset_path.read_text(encoding="utf-8")
+        if marker:
+            if not symbol_id or f'id="{symbol_id}"' not in svg_text:
+                err(f"concept-icon {icon_id}: missing SVG symbol #{symbol_id}")
+        elif "<title" not in svg_text:
+            err(f"concept-icon {icon_id}: standalone SVG missing <title>")
+
     glossary_path = ROOT / "glossary.yaml"
     if glossary_path.exists():
         try:
@@ -171,6 +227,15 @@ def main() -> None:
                 art_path = ARTICLES / f"{art}.md"
                 if not art_path.exists():
                     err(f"glossary {gid}: unknown articleId {art!r}")
+            icon_id = t.get("iconId")
+            if icon_id and icon_id not in icon_ids:
+                err(f"glossary {gid}: unknown iconId {icon_id!r}")
+            if t.get("iconRequired") and not icon_id:
+                err(f"glossary {gid}: iconRequired but iconId is missing")
+            if icon_id and icon_glossary_by_id.get(icon_id) != gid:
+                err(f"glossary {gid}: icon {icon_id!r} does not map back to this term")
+        for glossary_id in sorted(icon_glossary_ids - seen_gids):
+            err(f"concept-icons: unknown glossaryId {glossary_id!r}")
     else:
         err("glossary.yaml missing")
 

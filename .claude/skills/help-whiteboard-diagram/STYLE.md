@@ -8,10 +8,11 @@
 4. [Typography](#typography)
 5. [Stroke vocabulary](#stroke-vocabulary)
 6. [Composition rules](#composition-rules)
-7. [Media split](#media-split)
-8. [Accessibility](#accessibility)
-9. [Iteration protocol](#iteration-protocol)
-10. [Canonical mockup](#canonical-mockup)
+7. [Registered concept icons](#registered-concept-icons)
+8. [Media split](#media-split)
+9. [Accessibility](#accessibility)
+10. [Iteration protocol](#iteration-protocol)
+11. [Canonical mockup](#canonical-mockup)
 
 ## Status
 
@@ -66,6 +67,12 @@ See [kit.svg](kit.svg) for copy-paste primitives.
 4. No fake iPhone / iPad bezels, no fake shutter, no fake tab bars
 5. Prefer landscape viewBox ~640×280–320 for article width
 6. Leave margin — labels must not clip
+
+## Registered concept icons
+
+If a board represents a real in-app control or defined myClick noun, reuse the symbol registered in the repository root `concept-icons.yaml`. The web-safe symbols live in `assets/icons/concept-icons.svg`. They are recognition cues inside the board, not a new illustration style and not fake UI.
+
+Keep registered icons monochrome, small, and on the same marker palette as the surrounding diagram. Do not trace SF Symbols: registry entries backed by Apple system names deliberately point to myClick-owned fallbacks. Do not invent a second icon for a concept that is already registered.
 
 ## Media split
 

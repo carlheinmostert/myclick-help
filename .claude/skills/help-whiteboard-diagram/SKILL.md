@@ -14,9 +14,10 @@ description: >-
 1. [When to use](#when-to-use)
 2. [Locked style](#locked-style)
 3. [Create a new diagram](#create-a-new-diagram)
-4. [Iterate / redraw later](#iterate--redraw-later)
-5. [Restyle after brand finalizes](#restyle-after-brand-finalizes)
-6. [Do not](#do-not)
+4. [Registered concept icons](#registered-concept-icons)
+5. [Iterate / redraw later](#iterate--redraw-later)
+6. [Restyle after brand finalizes](#restyle-after-brand-finalizes)
+7. [Do not](#do-not)
 
 ## When to use
 
@@ -47,6 +48,12 @@ Canonical lock mockup may still live in the myClick AB worktree (`docs/mockups/h
 5. Preview via local static server from the mockups or help assets folder; open in Cursor browser.
 6. Wire into the atom as a media id (when the help corpus exists); keep source SVG in the help repo `assets/diagrams/`.
 
+## Registered concept icons
+
+When a diagram names a real in-app control or defined product concept, look it up in `concept-icons.yaml` and reuse the registered Help symbol from `assets/icons/`. Keep it small and subordinate to the teaching flow.
+
+The registry does not turn a diagram into fake UI. Preserve the hand-drawn board, arrows, and relationships; do not add phone chrome or imply that a Help fallback is the exact app glyph. SF Symbol-backed concepts use the registered legal web fallback, while myClick-owned custom drawings use their registered adaptation or exact asset.
+
 ## Iterate / redraw later
 
 When Carl says “redraw X” or style drifts:
@@ -71,3 +78,4 @@ When Carl says “redraw X” or style drifts:
 - Put legal/Privacy Policy prose into a diagram
 - Author diagrams only as raster PNG when SVG will do
 - Change the locked style casually mid-corpus — update STYLE.md + mockup first
+- Redraw a registered product concept with a competing ad hoc icon

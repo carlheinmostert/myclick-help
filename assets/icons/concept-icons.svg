@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <!--
+    myClick-owned web icon vocabulary. These are neutral adaptations/fallbacks,
+    not copies of Apple SF Symbol glyph artwork. Registry metadata in
+    concept-icons.yaml records each exact app source and relationship.
+  -->
+  <symbol id="icon-viewfinder" viewBox="0 0 24 24">
+    <title>Capturer access</title>
+    <path d="M8 4H5a1 1 0 0 0-1 1v3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    <circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+  </symbol>
+  <symbol id="icon-camera-focus" viewBox="0 0 24 24">
+    <title>myClick camera capture</title>
+    <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <path d="M12 4l3.8 6.6L12 12 8.2 5.4M18.9 8l-3.8 6.6-3.1-2.6M18.9 16H11.3l-.7-4M12 20l-3.8-6.6 2.4-1.4M5.1 16l3.8-6.6 3.1 2.6M5.1 8h7.6l.7 4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="icon-import" viewBox="0 0 24 24">
+    <title>Import photos</title>
+    <path d="M5 15v4h14v-4M12 4v10M8.5 10.5L12 14l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M7 7h2M15 7h2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="icon-click" viewBox="0 0 24 24">
+    <title>Click</title>
+    <circle cx="8" cy="9" r="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <circle cx="17" cy="9" r="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <path d="M3.5 18c.4-3 2-4.5 4.5-4.5s4.1 1.5 4.5 4.5M13 18c.3-2.7 1.6-4.1 4-4.1 2.2 0 3.6 1.4 4 4.1M11.5 9h2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="1.5 2"/>
+  </symbol>
+  <symbol id="icon-light-table" viewBox="0 0 24 24">
+    <title>Light Table</title>
+    <rect x="7" y="3.5" width="10" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".45"/>
+    <rect x="6" y="8" width="12" height="9.5" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".72"/>
+    <rect x="5" y="12.5" width="14" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    <path d="M8 17h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="icon-develop" viewBox="0 0 24 24">
+    <title>Develop to My Photos</title>
+    <path d="M4 5h16M12 6v8M9.5 11.5L12 14l2.5-2.5M5 17l1 3h12l1-3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="9" y="5" width="6" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/>
+  </symbol>
+  <symbol id="icon-publish" viewBox="0 0 24 24">
+    <title>Publish</title>
+    <path d="M12 19V5M7.5 9.5L12 5l4.5 4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="icon-normal-mode" viewBox="0 0 24 24">
+    <title>Normal Mode</title>
+    <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.7"/>
+    <path d="M8 12h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="icon-receive" viewBox="0 0 24 24">
+    <title>Receive scope</title>
+    <path d="M12 4v11M8 11l4 4 4-4M5 19h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M6 7c1.7-1.7 3.7-2.5 6-2.5S16.3 5.3 18 7" fill="none" stroke="currentColor" stroke-width="1.3" opacity=".65"/>
+  </symbol>
+  <symbol id="icon-premises" viewBox="0 0 24 24">
+    <title>Premises</title>
+    <path d="M12 20s6-5.4 6-11a6 6 0 1 0-12 0c0 5.6 6 11 6 11Z" fill="none" stroke="currentColor" stroke-width="1.7"/>
+    <circle cx="12" cy="9" r="2.2" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <path d="M5 20h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="2 2"/>
+  </symbol>
+  <symbol id="icon-stream" viewBox="0 0 24 24">
+    <title>Stream</title>
+    <g fill="currentColor">
+      <circle cx="7" cy="5" r="1.2" opacity=".3"/><circle cx="7" cy="9" r="1.2" opacity=".65"/><circle cx="7" cy="13" r="1.2"/>
+      <circle cx="12" cy="8" r="1.2" opacity=".3"/><circle cx="12" cy="12" r="1.2" opacity=".65"/><circle cx="12" cy="16" r="1.2"/>
+      <circle cx="17" cy="4" r="1.2" opacity=".3"/><circle cx="17" cy="8" r="1.2" opacity=".65"/><circle cx="17" cy="12" r="1.2"/>
+    </g>
+    <path d="M5 20h14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".55"/>
+  </symbol>
+  <symbol id="icon-memory-flow" viewBox="0 0 24 24">
+    <title>In-memory capture flow</title>
+    <rect x="5" y="7" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/>
+    <path d="M8 4v3M12 4v3M16 4v3M8 17v3M12 17v3M16 17v3M8 12h8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="icon-encrypted-scratch" viewBox="0 0 24 24">
+    <title>Encrypted scratch capture flow</title>
+    <rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/>
+    <path d="M8 10V8a4 4 0 0 1 8 0v2M12 14v2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="icon-obscure" viewBox="0 0 24 24">
+    <title>Fail closed by obscuring</title>
+    <circle cx="12" cy="11" r="4" fill="none" stroke="currentColor" stroke-width="1.4"/>
+    <circle cx="12" cy="11" r="8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-dasharray="2 2"/>
+    <path d="M7 18l10-14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="icon-recognition-set" viewBox="0 0 24 24">
+    <title>Recognition set</title>
+    <circle cx="9" cy="10" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <path d="M4 19c.5-3.2 2.2-4.8 5-4.8s4.5 1.6 5 4.8M17 6v6M14 9h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="icon-enrolment" viewBox="0 0 24 24">
+    <title>Enrol a person</title>
+    <circle cx="10" cy="9" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <path d="M4.5 19c.5-3.5 2.3-5.2 5.5-5.2s5 1.7 5.5 5.2M18 7v6M15 10h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="icon-lock" viewBox="0 0 24 24">
+    <title>End-to-end encrypted</title>
+    <rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/>
+    <path d="M8 10V8a4 4 0 0 1 8 0v2M12 14v2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="icon-admin" viewBox="0 0 24 24">
+    <title>Click admin</title>
+    <circle cx="9" cy="9" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <path d="M4 19c.5-3.4 2.2-5.1 5-5.1s4.5 1.7 5 5.1M17 12l1 2 2.2.3-1.6 1.6.4 2.1-2-1-2 1 .4-2.1-1.6-1.6L16 14l1-2Z" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="icon-guardian" viewBox="0 0 24 24">
+    <title>Guardian</title>
+    <path d="M12 3l7 3v5c0 4.5-2.7 7.7-7 10-4.3-2.3-7-5.5-7-10V6l7-3Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+    <circle cx="12" cy="10" r="2.2" fill="none" stroke="currentColor" stroke-width="1.35"/>
+    <path d="M8.8 16c.5-2 1.6-3 3.2-3s2.7 1 3.2 3" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="icon-school" viewBox="0 0 24 24">
+    <title>School Click</title>
+    <path d="M4 20h16M6 20V9l6-4 6 4v11M9 20v-4h6v4M9 11h1M14 11h1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+</svg>

@@ -11,6 +11,7 @@ from html import escape
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from concept_icons import icon_assets_for_pack, load_concept_icons  # noqa: E402
 from glossary import apply_glossary, glossary_for_pack, load_glossary  # noqa: E402
 from help_yaml import safe_load  # noqa: E402
 
@@ -172,6 +173,8 @@ def main() -> None:
 
     try:
         glossary_terms = load_glossary()
+        concept_icons = load_concept_icons()
+        icon_assets = icon_assets_for_pack(concept_icons)
     except ValueError as e:
         die(str(e))
 
@@ -265,6 +268,8 @@ def main() -> None:
             "isolation": manifest.get("isolation"),
         },
         "glossary": glossary_for_pack(glossary_terms),
+        "conceptIcons": concept_icons,
+        "iconAssets": icon_assets,
         "atoms": atoms_out,
         "hubs": hubs_out,
         "articles": articles_out,
