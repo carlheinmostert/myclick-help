@@ -1881,14 +1881,14 @@
       {
         "id": "b-92abfd04406c",
         "tag": "p",
-        "snapshot": "While you are in the myClick camera, the My Clicks button shows how many Clicks are currently contributing to recognition. Tap it to open the My Clicks Hub.",
-        "contentHash": "0c22d6343ddd129cd403543d8a12241806d6c9cc6f53685e7fa54686dd139195"
+        "snapshot": "The myClicks Hub is available throughout myClick from the Floating Toolbar. In the camera, My Clicks also shows how many Clicks are currently contributing to recognition. Tap it to open the same hub.",
+        "contentHash": "38e95ac0fa9db9f80af98215a0320b493c0a0dcec347f3b4a0b0f32a9e513489"
       },
       {
         "id": "b-2aa67bfada29",
         "tag": "p",
-        "snapshot": "The hub is where you check and control your Clicks:",
-        "contentHash": "68c280142220a943aa2fe8ce7b82f389aac84c7499cf1cf1965fe243daadf4e6"
+        "snapshot": "The myClicks Hub is where you check and control your Clicks:",
+        "contentHash": "f8bf923110387705af153fab57686d2d5997591812f351cb69879325e295a586"
       },
       {
         "id": "b-1ac42af9f28f",

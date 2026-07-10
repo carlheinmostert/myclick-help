@@ -1,16 +1,16 @@
 ---
 id: viewfinder-chip
-title: My Clicks in the camera
-hubs: [photographing]
-screens: [camera, help]
-roles: [photographer, school-staff]
+title: myClicks Hub
+hubs: [getting-oriented, running-a-click, photographing]
+screens: [home, camera, clicks-list, help]
+roles: [member, photographer, school-staff]
 intents: [my-clicks-hub]
-summary: The My Clicks button shows how many Clicks are contributing to recognition and opens the hub for details and controls.
+summary: Open the myClicks Hub from the Floating Toolbar anywhere in myClick to see and manage your Clicks.
 ---
 
-While you are in the myClick camera, the **My Clicks** button shows how many Clicks are currently contributing to recognition. Tap it to open the My Clicks Hub.
+The **myClicks Hub** is available throughout myClick from the **Floating Toolbar**. In the camera, **My Clicks** also shows how many Clicks are currently contributing to recognition. Tap it to open the same hub.
 
-The hub is where you check and control your Clicks:
+The myClicks Hub is where you check and control your Clicks:
 
 - **My Family**, **Everywhere**, and place-named sections show the Clicks available here.
 - **Unavailable** explains which Clicks are not contributing and why.
