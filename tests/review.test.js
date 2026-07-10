@@ -422,6 +422,42 @@ test("thread ownership is explicit, with ready retained as a legacy Carl-owned s
   });
 });
 
+test("created issue response includes a sanitized thread before list consistency", () => {
+  const annotation = Store.validateAnnotation({
+    compositionId: "atom:what-myclick-is",
+    atomId: "what-myclick-is",
+    blockId: "b-123456789abc",
+    quote: "myClick",
+    prefix: "",
+    suffix: "",
+    packVersion: "0.4.0",
+    contentHash: "c".repeat(64),
+    originalSnapshot: "myClick helps.",
+    type: "fix-this",
+    comment: "Clarify this now.",
+    pageUrl: "",
+  });
+  const thread = Store.threadForCreatedIssue({
+    number: 42,
+    state: "open",
+    html_url: "https://github.com/carlheinmostert/myclick-help/issues/42",
+    created_at: "2026-07-10T07:00:00Z",
+    updated_at: "2026-07-10T07:00:00Z",
+    author_association: "OWNER",
+    user: { login: "carlheinmostert", avatar_url: "" },
+    body: Store.issueBody(annotation),
+    labels: [
+      { name: Store.LABELS.review },
+      { name: Store.LABELS.fix },
+      { name: Store.LABELS.awaitingAgent },
+    ],
+  });
+  assert.equal(thread.number, 42);
+  assert.equal(thread.annotation.comment, "Clarify this now.");
+  assert.equal(thread.awaitingAgent, true);
+  assert.deepEqual(thread.comments, []);
+});
+
 test("thread listing fetches chronological comments after issue validation", async () => {
   const annotation = Store.validateAnnotation({
     compositionId: "atom:what-myclick-is",

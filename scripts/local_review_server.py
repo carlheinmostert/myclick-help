@@ -472,6 +472,31 @@ def thread_ownership(issue: dict) -> dict:
     }
 
 
+def thread_for_created_issue(issue: dict) -> dict:
+    annotation = parse_annotation(issue.get("body") or "")
+    if not annotation:
+        raise ValueError("created review issue is missing annotation metadata")
+    annotation["comment"] = parse_reviewer_note(issue.get("body") or "")
+    ownership = thread_ownership(issue)
+    return {
+        "number": issue["number"],
+        "state": issue["state"],
+        "stateLabel": "Awaiting agent",
+        "url": issue["html_url"],
+        "author": {
+            "login": issue["user"]["login"],
+            "displayName": issue["user"].get("name") or issue["user"]["login"],
+            "avatarUrl": issue["user"].get("avatar_url") or "",
+            "association": (issue.get("author_association") or "").lower(),
+        },
+        "createdAt": issue["created_at"],
+        "updatedAt": issue["updated_at"],
+        **ownership,
+        "annotation": annotation,
+        "comments": [],
+    }
+
+
 def issue_list(composition: str) -> list[dict]:
     issues = gh_pages(
         f"/repos/{REPO}/issues?state=all&labels={quote(REVIEW_LABEL)}",
@@ -848,7 +873,11 @@ class Handler(SimpleHTTPRequestHandler):
                 )
                 return self.json_response(
                     HTTPStatus.CREATED,
-                    {"number": issue["number"], "url": issue["html_url"]},
+                    {
+                        "number": issue["number"],
+                        "url": issue["html_url"],
+                        "thread": thread_for_created_issue(issue),
+                    },
                 )
             if action == "close-thread":
                 number = int(value.get("issueNumber", 0))
