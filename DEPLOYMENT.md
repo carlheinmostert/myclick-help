@@ -17,12 +17,12 @@ Build and vendor the complete Help surface into the `myclick-web` deploy root:
 python3 scripts/sync_to_myclick_web.py /Users/chm/dev/myclick-mobile-web-friendly-product-guide/web
 ```
 
-The sync replaces only `web/help/`, copies the two Review API function files into `web/api/`, and leaves `/.well-known/` and `/join` untouched.
+The sync updates `web/help/`, copies the Review API function plus its non-routable server helper, and leaves `/.well-known/` and `/join` untouched.
 
 ## Review API files
 
 - `api/help-review.js` — Vercel function and OAuth/API router.
-- `api/review_store.js` — validation, encrypted sessions, collaborator authorization, GitHub issue/baseline storage.
+- `.help-review-server/review_store.js` — non-routable helper bundled into the function: validation, encrypted sessions, collaborator authorization, GitHub issue/baseline storage.
 
 The endpoint is `/api/help-review?action=<action>`. Static Help is independently usable when the endpoint is disabled.
 

@@ -55,9 +55,17 @@ def main() -> int:
 
     api_dest = web_root / "api"
     api_dest.mkdir(exist_ok=True)
+    server_dest = web_root / ".help-review-server"
+    server_dest.mkdir(exist_ok=True)
     review_api = ROOT / "review-api"
     shutil.copy2(review_api / "help-review.js", api_dest / "help-review.js")
-    shutil.copy2(review_api / "review_store.js", api_dest / "review_store.js")
+    shutil.copy2(
+        ROOT / ".help-review-server" / "review_store.js",
+        server_dest / "review_store.js",
+    )
+    stale_api_helper = api_dest / "review_store.js"
+    if stale_api_helper.exists():
+        stale_api_helper.unlink()
 
     pack_src = ROOT / "dist" / "pack"
     for f in pack_src.iterdir():
