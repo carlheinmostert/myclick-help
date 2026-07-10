@@ -70,6 +70,11 @@ gh label create help-review:awaiting-agent --repo carlheinmostert/myclick-help -
 5. Confirm `dist/pack/pack.json` contains no `myclick-help-review:v1`, `help-review:`, reviewer identity, issue number, or issue URL.
 6. Push and open a Help PR. The body lists the handled issue numbers but does not use auto-close keywords.
 7. Create a Vercel preview by running `scripts/sync_to_myclick_web.py` into an isolated `myClick` web worktree, committing only `web/help/` and the unchanged Review API vendored files, then `vercel` preview from `web/`. Do not production-deploy.
+8. For every handled issue, run `scripts/record_review_comparison.py` with the issue, PR, exact pre-change pack, exact preview pack, preview base URL, and one batch id. First run without `--post` and inspect the metadata; then run with `--post`. The script records:
+   - Before from the last-reviewed full atom snapshot when available, otherwise the comment-created full atom snapshot;
+   - After from the exact pack deployed to the PR preview;
+   - PR URL/number, preview base/pack URL and SHA-256, base/head commits, atom, issue, and batch identity.
+9. For a legacy issue without a full original snapshot, supply the pack built from its recorded baseline/base commit as `--before-pack`. Never use current main merely because it is convenient.
 
 ## Reply and hand back
 
@@ -81,6 +86,8 @@ For each fix issue, add one comment containing:
 - preview URL;
 - updated atom link on the preview.
 
-Then remove `help-review:awaiting-agent` and add `help-review:ready` plus `help-review:awaiting-carl`. Do not close the issue. Carl reviews the preview and closes accepted threads in Review Mode. Report unresolved discussions and any anchor that moved to **Changed or removed**.
+The structured comparison comment must already exist before the ownership labels move. Then remove `help-review:awaiting-agent` and add `help-review:ready` plus `help-review:awaiting-carl`. Do not close the issue. Carl opens the full-atom comparison inside Review Mode and closes accepted threads there. Report unresolved discussions and any anchor that moved to **Changed or removed**.
+
+If the preview URL later expires, do not replace After with main. The private snapshots and commit identities are durable; rebuild from the recorded head commit and verify the pack SHA-256. A missing or invalid snapshot is a fail-loud recovery task.
 
 Carl can continue the conversation with the drawer's inline reply composer. Treat each new comment as part of the same issue conversation; do not create a replacement issue.

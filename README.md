@@ -65,7 +65,13 @@ Authenticated review preview:
 
 ```bash
 gh auth status
-npm run review
+python3 scripts/local_review_server.py --port 8767
+```
+
+Ready threads open a durable full-atom Before/After comparison from the drawer or notification badge. Direct link shape:
+
+```text
+http://127.0.0.1:8767/atom.html?id=<atom-id>&review=1&compare=1&issue=<issue-number>
 ```
 
 ## Concept icons
@@ -123,7 +129,7 @@ In-app Help UI and screen-local “?” consume the pack; they do not own prose.
 
 ## Review Mode
 
-Approved private-repo collaborators can annotate exact text, blocks, diagrams, and concept media on localhost or live Help. GitHub issues preserve each conversation; atom review baselines live in a dedicated private system issue. Public visitors see no review controls or private state.
+Approved private-repo collaborators can annotate exact text, blocks, diagrams, and concept media on localhost or live Help. GitHub issues preserve each conversation, durable comparison snapshots, and atom review baselines. Ready batches compare the last-reviewed/comment-created atom with the exact PR preview atom without relying on a preview URL remaining alive. Public visitors see no review controls or private state.
 
 - Contract and UX: [`REVIEW_MODE.md`](REVIEW_MODE.md)
 - OAuth, Vercel and fail-closed deployment: [`DEPLOYMENT.md`](DEPLOYMENT.md)

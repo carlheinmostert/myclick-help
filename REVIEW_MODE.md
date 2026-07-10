@@ -11,7 +11,9 @@
 7. [Workflow](#workflow)
 8. [Local use](#local-use)
 9. [Actionable notification hierarchy](#actionable-notification-hierarchy)
-10. [Public-pack boundary](#public-pack-boundary)
+10. [Full-atom comparison](#full-atom-comparison)
+11. [Retention and recovery](#retention-and-recovery)
+12. [Public-pack boundary](#public-pack-boundary)
 
 ## Purpose
 
@@ -38,6 +40,7 @@ Private GitHub issues are the durable store. The Review drawer renders the origi
 - `help-review:awaiting-carl` and `help-review:awaiting-agent` explicitly identify who owns the next move. New threads and Carl's Review Mode replies move to `awaiting-agent`; an agent answer/change removes that label and adds `awaiting-carl` plus compatibility label `help-review:ready`.
 - The reviewer closes the issue to resolve that thread.
 - One private system issue named `[Help review] Reviewer baselines`, labelled `help-review:system`, stores a JSON map of atom review baselines.
+- Every Ready-for-review fix batch adds a hidden `myclick-help-review-comparison:v1` issue comment. It records PR and deployment identity plus immutable full-atom Before and After snapshots. This is private review metadata and never enters the public pack.
 
 The baseline issue is deliberately separate from content PRs and the public pack. GitHub is already the private, access-controlled durable system; a second database would add operational and privacy surface without improving the workflow.
 
@@ -58,12 +61,53 @@ Every review issue begins with a machine-readable HTML comment:
   "packVersion": "0.4.0",
   "contentHash": "sha256",
   "originalSnapshot": "complete original block",
+  "atomSnapshot": {
+    "id": "what-myclick-is",
+    "title": "What myClick is",
+    "bodyHtml": "complete rendered atom",
+    "contentHash": "sha256",
+    "blocks": []
+  },
   "type": "fix-this",
   "pageUrl": "https://myclick.camera/help/atom.html?id=what-myclick-is"
 }
 ```
 
-The human note and quoted original snapshot follow as Markdown. API validation constrains ids, hashes, sizes, annotation types, target repository, replies, and close transitions. Before either a reply or close mutation, the API fetches the target issue and verifies the private repository's schema metadata plus `help-review` and annotation-type labels. System and ordinary issues are rejected.
+The human note and quoted original snapshot follow as Markdown. New atom comments include the complete atom snapshot; older v1 issues remain readable and receive a full snapshot when their next Ready batch is recorded. API validation constrains ids, hashes, sizes, annotation types, target repository, replies, and close transitions. Before either a reply or close mutation, the API fetches the target issue and verifies the private repository's schema metadata plus `help-review` and annotation-type labels. System and ordinary issues are rejected.
+
+Ready batches add a second machine-readable comment:
+
+```json
+{
+  "schemaVersion": 1,
+  "batchId": "review-2026-07-10",
+  "atomId": "what-myclick-is",
+  "issueNumber": 8,
+  "pullRequest": {
+    "number": 12,
+    "url": "https://github.com/carlheinmostert/myclick-help/pull/12"
+  },
+  "preview": {
+    "baseUrl": "https://myclick-…-carlheinmosterts-projects.vercel.app",
+    "packUrl": "https://myclick-…-carlheinmosterts-projects.vercel.app/help/pack/pack.json",
+    "packSha256": "sha256"
+  },
+  "commits": {
+    "base": "40-character Git commit",
+    "head": "40-character Git commit"
+  },
+  "before": {
+    "source": "last-reviewed",
+    "atom": {}
+  },
+  "after": {
+    "atom": {}
+  },
+  "createdAt": "ISO-8601"
+}
+```
+
+The Review API accepts only the private Help repository's validated review issues. Preview URLs must be HTTPS on `myclick.camera` or this project's exact Vercel preview-host shape; pack paths must be under `/help/pack/`. Credentials, deceptive suffixes, localhost, private IPs, and arbitrary hosts are rejected. The server never follows the preview URL while serving comparison data, so it has no SSRF path.
 
 GitHub issue and comment content is treated as untrusted. The drawer builds text nodes and permits only plain text plus explicit `http` and `https` links; it never injects issue Markdown or HTML.
 
@@ -79,7 +123,7 @@ Rendered semantic blocks carry `data-help-block-id` and a content hash. Threads 
 
 ## Review baselines
 
-The unit is an atom. **Mark reviewed** writes the exact atom hash, pack version, reviewer, and block snapshots. Merely opening or scrolling does nothing.
+The unit is an atom. **Mark reviewed** writes the exact atom hash, pack version, reviewer, block snapshots, and full atom snapshot. Merely opening or scrolling does nothing.
 
 The dashboard calculates:
 
@@ -96,8 +140,8 @@ Changes are cumulative from the last explicit baseline. Only changed blocks rece
 1. Reviewer creates a `Fix this` or `Discuss this` thread.
 2. Invoke `help-handle-comments`.
 3. Fixes go to one Help branch/PR and preview; discussions receive an issue reply.
-4. Agent comments include what changed, before/after, PR and preview links, then adds `help-review:ready`. These comments appear directly in the Review drawer.
-5. Reviewer reads and replies in the drawer, refreshes the conversation there when needed, and accepts by closing the thread in Review Mode. **View on GitHub** remains a secondary escape hatch.
+4. Agent records structured comparison metadata from the exact preview pack, comments with the human summary, then adds `help-review:ready`.
+5. Reviewer opens the full-atom comparison from the drawer or notification spine, reads and replies in-panel, and accepts by closing the thread in Review Mode. **View on GitHub** remains a secondary escape hatch.
 6. Invoke `help-publish-approved` as a separate explicit action. Closing the final thread never merges or publishes automatically.
 
 ## Local use
@@ -109,7 +153,7 @@ gh auth status
 npm run review
 ```
 
-Open the printed `127.0.0.1` URL inside Cursor. Open a numbered marker or **Open comments** to read the complete conversation, reply, or refresh without leaving the atom. Local and live clients use the same `/api/help-review?action=...` contract and the same issue/baseline schemas.
+Open the printed `127.0.0.1` URL inside Cursor. Open a numbered marker or **Open comments** to read the complete conversation, reply, compare, or refresh without leaving Help. A direct comparison URL has `review=1&compare=1&issue=<number>`. Local and live clients use the same `/api/help-review?action=...` contract and the same issue/baseline schemas.
 
 ## Actionable notification hierarchy
 
@@ -134,6 +178,32 @@ Each unique leaf rolls upward through current pack membership: block → atom �
 Navigation follows the same tree. Global count opens Help home with Review Mode preserved; home hub badges open the affected hub; atom badges open the first actionable block/thread; atom-level Previous/Next attention controls traverse actionable destinations. Removed anchors land at the focusable **Changed or removed** destination and remain in the drawer.
 
 The browser fetches the private dashboard only after collaborator authentication and Review Mode activation. Turning Review Mode off removes counts, private-state markers, deep-link rewrites, and accessibility announcements from the DOM. Badge text caps visually at `99+`, while its accessible label retains the exact count.
+
+## Full-atom comparison
+
+Ready-for-review entries open the atom at `atom.html?id=<atom>&review=1&compare=1&issue=<issue>`. The authenticated comparison endpoint returns the private thread and its durable manifest.
+
+- **Before** is the full atom captured from the latest explicit reviewer baseline available when the batch is prepared. If no full baseline exists, it is the full atom captured with the original comment. Legacy threads can be backfilled once from the pack matching their comment baseline.
+- **After** is the full atom extracted from the exact pack deployed for the PR preview. It is never local main and never a silent fallback to current production.
+- Stable block ids align unchanged and changed blocks. A unique content hash is the fallback when an unchanged block's id moved. Added and deleted blocks stay on their respective side.
+- Desktop defaults to two independently rendered panes with synchronized proportional scrolling, an opt-out toggle, alignment spacers, change highlighting, pins, and Previous/Next controls.
+- Narrow layouts show an explicit Before/After switch. Inline diff and Updated only remain available at every width.
+- The issue conversation, reply composer, and resolve action stay in the comparison panel. Resolving does not merge or publish. **Mark reviewed** remains on the published atom, because advancing a baseline against an unmerged preview would be incorrect.
+- Pack HTML is rebuilt through an allowlisted DOM policy before insertion. GitHub prose remains plain text plus explicit HTTP(S) links.
+
+If comparison metadata or its durable atom snapshots are missing or invalid, the endpoint returns a clear recovery error. The client must never substitute main or production and label it After.
+
+## Retention and recovery
+
+Vercel previews are useful provenance, not the durable data store. The private issue comment retains:
+
+- complete Before and After atom payloads, including stable blocks and the relevant diagram snapshot;
+- PR number and URL;
+- base and head commits;
+- preview origin, pack URL, and pack SHA-256;
+- batch and issue identity.
+
+The snapshots survive a deleted or protected preview. The Git commits reconstruct the complete source tree, and the pack hash verifies a recovered build. `help-handle-comments` uses `scripts/record_review_comparison.py` after building and deploying the preview pack. Existing issue #8 / PR #12 is supported through the same metadata comment, without merging or closing either item.
 
 ## Public-pack boundary
 
