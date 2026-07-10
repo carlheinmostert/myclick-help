@@ -17,7 +17,7 @@ terms:
 
   - id: mode-b
     forms: ["Mode B"]
-    definition: "Import photos that already exist outside myClick, choose the Click context, process and review, then decide destinations from the Light Table."
+    definition: "Import photos that already exist outside myClick. Recognition uses the signed-in photographer's premises-scoped Click union, fixed when the batch starts."
     atomId: mode-b-import
 
   - id: click
@@ -82,7 +82,7 @@ terms:
 
   - id: recognition-set
     forms: ["recognition set", "Recognition set"]
-    definition: "Whose faces stay clear for a capture — computed from the photographer's accepted can_capture Clicks filtered by active premises (Mode B picks the Click at import instead)."
+    definition: "Whose faces stay clear — computed from the signed-in photographer's accepted can_capture Clicks, filtered by active premises, with unrestricted Clicks included."
     atomId: recognition-set-from-identity
 
   - id: enrolment
