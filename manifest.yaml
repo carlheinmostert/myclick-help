@@ -1,7 +1,7 @@
 # myClick Help content pack manifest
 # Contract enums locked by ADR-0036 workshop (2026-07-09).
 
-version: "0.4.0"
+version: "0.5.0"
 name: myclick-help
 title: myClick Help
 min_app_pack_consumer: "0.1.0"
@@ -38,6 +38,8 @@ roles:
 screens:
   - home
   - camera
+  - light-table
+  - stream
   - capture-review
   - import
   - import-review

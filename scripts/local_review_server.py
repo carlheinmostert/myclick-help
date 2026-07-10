@@ -198,6 +198,8 @@ def validate_atom_snapshot(value: dict, expected_id: str | None = None) -> dict:
     }
     if value.get("diagramSnapshot"):
         clean["diagramSnapshot"] = value["diagramSnapshot"]
+    if isinstance(value.get("diagramSnapshots"), list):
+        clean["diagramSnapshots"] = value["diagramSnapshots"][:12]
     return clean
 
 
@@ -262,7 +264,7 @@ def validate_comparison_metadata(value: dict) -> dict:
         raise ValueError("invalid preview source identity")
     before = value.get("before") or {}
     source = str(before.get("source") or "")
-    if source not in {"last-reviewed", "comment-created"}:
+    if source not in {"last-reviewed", "comment-created", "not-present"}:
         raise ValueError("invalid before source")
     return {
         "schemaVersion": 1,

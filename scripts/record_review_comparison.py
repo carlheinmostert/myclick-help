@@ -82,15 +82,34 @@ def atom_snapshot(pack: dict, atom_id: str) -> dict:
             "".join(parser.text.get(block_id, [])).split()
         )
         snapshot["blocks"].append(item)
-    diagram_id = atom.get("diagram")
-    if diagram_id:
-        diagram = next(
-            (item for item in pack.get("diagrams", []) if item.get("id") == diagram_id),
-            None,
+    diagram_ids = atom.get("diagrams") or ([atom["diagram"]] if atom.get("diagram") else [])
+    diagrams = [
+        diagram
+        for diagram_id in diagram_ids
+        if (
+            diagram := next(
+                (item for item in pack.get("diagrams", []) if item.get("id") == diagram_id),
+                None,
+            )
         )
-        if diagram:
-            snapshot["diagramSnapshot"] = diagram
+    ]
+    if diagrams:
+        snapshot["diagramSnapshot"] = diagrams[0]
+        snapshot["diagramSnapshots"] = diagrams
     return snapshot
+
+
+def not_present_snapshot(after: dict) -> dict:
+    message = "Not present in your reviewed version."
+    return {
+        "id": after["id"],
+        "title": after["title"],
+        "summary": message,
+        "hubs": after.get("hubs", []),
+        "bodyHtml": f"<p>{message}</p>",
+        "contentHash": hashlib.sha256(message.encode("utf-8")).hexdigest(),
+        "blocks": [],
+    }
 
 
 def baseline_snapshot(atom_id: str) -> dict | None:
@@ -182,9 +201,12 @@ def main() -> int:
     atom_id = annotation["atomId"]
     before_pack, _ = load_pack(args.before_pack)
     after_pack, after_hash = load_pack(args.after_pack)
+    after = atom_snapshot(after_pack, atom_id)
     baseline = baseline_snapshot(atom_id)
     if baseline and baseline.get("atomSnapshot"):
         before = {"source": "last-reviewed", "atom": baseline["atomSnapshot"]}
+    elif not any(item.get("id") == atom_id for item in before_pack.get("atoms", [])):
+        before = {"source": "not-present", "atom": not_present_snapshot(after)}
     elif annotation.get("atomSnapshot"):
         before = {"source": "comment-created", "atom": annotation["atomSnapshot"]}
     else:
@@ -192,7 +214,6 @@ def main() -> int:
             "source": "comment-created",
             "atom": atom_snapshot(before_pack, atom_id),
         }
-    after = atom_snapshot(after_pack, atom_id)
 
     pr = gh_json(
         "pr",

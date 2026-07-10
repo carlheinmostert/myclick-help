@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" role="img" aria-label="The floating toolbar keeps five familiar zones: contextual tools, My Clicks, Settings, the chevron teaching card, and the drag grip.">
+  <title>Floating toolbar teaching grammar</title>
+  <defs>
+    <style>
+      :root { --board:#f7f4ec; --board-edge:#e4dfd2; --ink:#2a2a28; --ink-soft:#5a5850; --marker:#2f6f6a; --eraser:#fff; }
+      .board { fill:var(--board); stroke:var(--board-edge); stroke-width:2; }
+      .stroke { fill:none; stroke:var(--ink); stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
+      .soft { fill:var(--marker); fill-opacity:.08; stroke:var(--marker); stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
+      .chip { fill:var(--eraser); fill-opacity:.68; stroke:var(--ink); stroke-width:1.9; }
+      .icon { color:var(--ink); }
+      text { fill:var(--ink); font-family:Caveat,"Segoe Print","Comic Sans MS",cursive; font-size:20px; font-weight:650; }
+      .small { fill:var(--ink-soft); font-size:16px; font-weight:550; }
+      .accent-text { fill:var(--marker); }
+    </style>
+  </defs>
+  <rect class="board" x="1" y="1" width="638" height="298" rx="18"/>
+
+  <path class="soft" d="M47 113 C82 105 539 106 572 113 C583 133 583 169 572 188 C520 196 92 195 48 187 C38 163 38 136 47 113 Z"/>
+
+  <path class="chip" d="M63 125 C86 121 220 121 241 126 C247 139 247 165 240 177 C197 181 101 181 64 176 C57 160 57 140 63 125 Z"/>
+  <circle class="stroke" cx="89" cy="151" r="9"/>
+  <path class="stroke" d="M116 151 h20 M154 143 l12 8 -12 8 M187 142 v18 M178 151 h18"/>
+
+  <path class="chip" d="M257 126 C273 121 318 122 330 127 C335 141 334 165 329 176 C307 181 275 180 258 176 C252 159 252 140 257 126 Z"/>
+  <svg class="icon" x="274" y="137" width="25" height="25" viewBox="0 0 24 24"><use href="#icon-click"/></svg>
+  <text class="small" x="302" y="158">3</text>
+
+  <circle class="chip" cx="366" cy="151" r="25"/>
+  <svg class="icon" x="354" y="139" width="24" height="24" viewBox="0 0 24 24"><use href="#icon-settings"/></svg>
+
+  <circle class="chip" cx="428" cy="151" r="25"/>
+  <svg class="icon" x="416" y="139" width="24" height="24" viewBox="0 0 24 24"><use href="#icon-teacher-card"/></svg>
+
+  <svg class="icon" x="472" y="128" width="35" height="46" viewBox="0 0 24 24"><use href="#icon-drag-grip"/></svg>
+
+  <path class="stroke" d="M151 105 C151 89 151 80 151 65"/>
+  <text x="91" y="52">Context tools</text>
+
+  <path class="stroke" d="M292 194 C292 211 292 219 292 231"/>
+  <text x="252" y="254">My Clicks</text>
+
+  <path class="stroke" d="M366 105 C366 89 366 80 366 65"/>
+  <text x="334" y="52">Settings</text>
+
+  <path class="stroke" d="M428 194 C428 211 428 219 428 231"/>
+  <text class="accent-text" x="380" y="254">teacher card</text>
+
+  <path class="stroke" d="M493 105 C493 89 493 80 493 65"/>
+  <text x="464" y="52">drag grip</text>
+</svg>

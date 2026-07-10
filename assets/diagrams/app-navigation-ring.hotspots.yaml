@@ -1,0 +1,31 @@
+alt: "Stream, Camera, and Light Table form a ring. Camera is home. Bean handles show a destination icon above an attention count."
+diagramId: app-navigation-ring
+hotspots:
+  - id: stream-room
+    atomId: what-streaming-is
+    label: What the Stream is
+    x: 0.05
+    y: 0.30
+    w: 0.25
+    h: 0.39
+  - id: camera-room
+    atomId: viewfinder-chip
+    label: Camera recognition context
+    x: 0.35
+    y: 0.25
+    w: 0.30
+    h: 0.48
+  - id: light-table-room
+    atomId: where-photos-go
+    label: What the Light Table holds
+    x: 0.70
+    y: 0.30
+    w: 0.25
+    h: 0.39
+  - id: bean-handles
+    atomId: navigating-the-app
+    label: How Bean handles work
+    x: 0.30
+    y: 0.18
+    w: 0.42
+    h: 0.52

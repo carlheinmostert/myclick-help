@@ -183,6 +183,7 @@ def main() -> None:
     atoms_out = []
     for path in sorted(ATOMS.glob("*.md")):
         meta, body = parse_md(path)
+        diagram_ids = as_list(meta.get("diagrams") or meta.get("diagram"))
         body_html, blocks = assign_blocks(
             f"atom:{meta['id']}",
             apply_glossary(md_to_html(body), glossary_terms),
@@ -197,7 +198,9 @@ def main() -> None:
                 "roles": as_list(meta.get("roles")),
                 "intents": as_list(meta.get("intents")),
                 "summary": meta.get("summary", ""),
-                "diagram": meta.get("diagram"),
+                # `diagram` remains as the first item for older pack consumers.
+                "diagram": diagram_ids[0] if diagram_ids else None,
+                "diagrams": diagram_ids,
                 "bodyMarkdown": body,
                 "bodyHtml": body_html,
                 "contentHash": content_hash(body),

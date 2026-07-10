@@ -104,8 +104,10 @@ def main() -> None:
                 err(f"{aid}: unknown role {r!r}")
         if not as_list(meta.get("intents")):
             err(f"{aid}: intents required")
-        diagram = meta.get("diagram")
-        if diagram:
+        diagram_ids = as_list(meta.get("diagrams") or meta.get("diagram"))
+        if len(diagram_ids) != len(set(diagram_ids)):
+            err(f"{aid}: duplicate diagram id")
+        for diagram in diagram_ids:
             svg = DIAGRAMS / f"{diagram}.svg"
             hot = DIAGRAMS / f"{diagram}.hotspots.yaml"
             if not svg.exists():

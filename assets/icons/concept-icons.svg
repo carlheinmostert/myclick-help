@@ -25,6 +25,12 @@
     <circle cx="17" cy="9" r="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
     <path d="M3.5 18c.4-3 2-4.5 4.5-4.5s4.1 1.5 4.5 4.5M13 18c.3-2.7 1.6-4.1 4-4.1 2.2 0 3.6 1.4 4 4.1M11.5 9h2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="1.5 2"/>
   </symbol>
+  <symbol id="icon-bean-handle" viewBox="0 0 24 24">
+    <title>Bean handle</title>
+    <path d="M4 3h7.5A5.5 5.5 0 0 1 17 8.5v7a5.5 5.5 0 0 1-5.5 5.5H4Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+    <circle cx="10" cy="8.5" r="1.8" fill="none" stroke="currentColor" stroke-width="1.4"/>
+    <path d="M8.5 15.5h3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+  </symbol>
   <symbol id="icon-light-table" viewBox="0 0 24 24">
     <title>Light Table</title>
     <rect x="7" y="3.5" width="10" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".45"/>
@@ -111,5 +117,19 @@
   <symbol id="icon-school" viewBox="0 0 24 24">
     <title>School Click</title>
     <path d="M4 20h16M6 20V9l6-4 6 4v11M9 20v-4h6v4M9 11h1M14 11h1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="icon-settings" viewBox="0 0 24 24">
+    <title>Settings</title>
+    <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.4 1.4M16.6 16.6 18 18M18 6l-1.4 1.4M7.4 16.6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="icon-teacher-card" viewBox="0 0 24 24">
+    <title>Open contextual tool card</title>
+    <path d="m7 9 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M5 4h14v16H5Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" opacity=".45"/>
+  </symbol>
+  <symbol id="icon-drag-grip" viewBox="0 0 24 24">
+    <title>Drag toolbar</title>
+    <path d="M8 4c5 2.5 5 13.5 0 16M13 4c5 2.5 5 13.5 0 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
   </symbol>
 </svg>

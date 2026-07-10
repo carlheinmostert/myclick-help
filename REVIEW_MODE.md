@@ -183,7 +183,7 @@ The browser fetches the private dashboard only after collaborator authentication
 
 Ready-for-review entries open the atom at `atom.html?id=<atom>&review=1&compare=1&issue=<issue>`. The authenticated comparison endpoint returns the private thread and its durable manifest.
 
-- **Before** is the full atom captured from the latest explicit reviewer baseline available when the batch is prepared. If no full baseline exists, it is the full atom captured with the original comment. Legacy threads can be backfilled once from the pack matching their comment baseline.
+- **Before** is the full atom captured from the latest explicit reviewer baseline available when the batch is prepared. If no full baseline exists, it is the full atom captured with the original comment. For a genuinely new atom, Before is an explicit empty snapshot reading **Not present in your reviewed version** — never invented old copy. Legacy threads can be backfilled once from the pack matching their comment baseline.
 - **After** is the full atom extracted from the exact pack deployed for the PR preview. It is never local main and never a silent fallback to current production.
 - Stable block ids align unchanged and changed blocks. A unique content hash is the fallback when an unchanged block's id moved. Added and deleted blocks stay on their respective side.
 - Desktop defaults to two independently rendered panes with synchronized proportional scrolling, an opt-out toggle, alignment spacers, change highlighting, pins, and Previous/Next controls.

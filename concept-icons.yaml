@@ -40,6 +40,16 @@ icons:
     webRelationship: fallback
     provenance: "myClick toolbar control; MyClick/Review/LightTable/Pill/FloatingToolPill.swift"
 
+  - id: bean-handles
+    glossaryId: bean-handles
+    appSourceType: customDrawing
+    appSource: PeanutHandle
+    accessibleLabel: Bean handle
+    webAsset: assets/icons/concept-icons.svg#icon-bean-handle
+    webRelationship: adaptation
+    provenance: "myClick-owned half-rounded destination control; MyClick/RingNavShell.swift"
+    notes: "User-facing name is Bean handle; PeanutHandle is the engineering type."
+
   - id: light-table
     glossaryId: light-table
     appSourceType: customDrawing
@@ -192,6 +202,30 @@ icons:
     webAsset: assets/icons/concept-icons.svg#icon-camera-focus
     webRelationship: adaptation
     provenance: "myClick-owned SwiftUI iris drawing; MyClick/RingNavShell.swift"
+
+  - id: settings
+    appSourceType: sfSymbol
+    appSource: gearshape
+    accessibleLabel: Settings
+    webAsset: assets/icons/concept-icons.svg#icon-settings
+    webRelationship: fallback
+    provenance: "Settings toolbar control; MyClick/Review/LightTable/Pill/FloatingToolPill.swift"
+
+  - id: teacher-card
+    appSourceType: sfSymbol
+    appSource: chevron.down
+    accessibleLabel: Open contextual tool card
+    webAsset: assets/icons/concept-icons.svg#icon-teacher-card
+    webRelationship: fallback
+    provenance: "Contextual card toolbar control; MyClick/Review/LightTable/Pill/FloatingToolPill.swift"
+
+  - id: drag-grip
+    appSourceType: customDrawing
+    appSource: GripBars
+    accessibleLabel: Drag toolbar
+    webAsset: assets/icons/concept-icons.svg#icon-drag-grip
+    webRelationship: adaptation
+    provenance: "myClick-owned bowed toolbar grip; MyClick/Review/LightTable/Pill/FloatingToolPill.swift"
 
   - id: blur
     appSourceType: customDrawing

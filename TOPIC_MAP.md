@@ -30,13 +30,14 @@ Locked in the ADR-0036 workshop (2026-07-09). Atom ids in `atoms/` match these l
 2. `what-is-a-click`
 3. `account-one-human`
 4. `first-open`
-5. `joining-a-click`
-6. `consent-what-you-agree`
-7. `roles-comparison-short`
-8. `where-photos-go`
-9. `what-we-never-do`
-10. `stuck-where-is-help`
-11. `what-is-not-in-v1`
+5. `navigating-the-app`
+6. `joining-a-click`
+7. `consent-what-you-agree`
+8. `roles-comparison-short`
+9. `where-photos-go`
+10. `what-we-never-do`
+11. `stuck-where-is-help`
+12. `what-is-not-in-v1`
 
 ## Photographing
 
