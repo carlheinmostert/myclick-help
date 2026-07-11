@@ -838,6 +838,7 @@
     closeDrawer();
     const previousMode = state.comparison && state.comparison.mode;
     const previousSync = state.comparison && state.comparison.syncEnabled;
+    const previousHighlight = state.comparison && state.comparison.highlightChanges;
     closeComparison();
     const result = await api("comparison", { query: { issue: issueNumber } });
     const manifest = result.comparison;
@@ -865,6 +866,7 @@
     overlay.setAttribute("aria-modal", "true");
     overlay.setAttribute("aria-labelledby", "review-comparison-title");
     overlay.dataset.mode = "updated-only";
+    overlay.dataset.highlightChanges = "false";
     const toolbar = el("header", "review-comparison-toolbar");
     const title = el("div");
     title.appendChild(el("p", "review-comparison-kicker", "Ready for review · issue #" + issueNumber));
@@ -949,6 +951,23 @@
     const rememberedSync = previousSync == null
       ? sessionStorage.getItem("helpReviewComparisonSync") !== "false"
       : previousSync;
+    const rememberedHighlight = previousHighlight == null
+      ? sessionStorage.getItem("helpReviewComparisonHighlight") === "true"
+      : previousHighlight;
+    function updateChangeNavigation() {
+      const highlightOn = overlay.dataset.highlightChanges === "true";
+      const readingClean = overlay.dataset.mode === "updated-only" && !highlightOn;
+      controls.querySelectorAll("[data-change-navigation]").forEach(function (button) {
+        button.hidden = isNewAtom || !changes.length || readingClean;
+      });
+    }
+    function applyHighlight(enabled) {
+      overlay.dataset.highlightChanges = enabled ? "true" : "false";
+      if (state.comparison) state.comparison.highlightChanges = enabled;
+      sessionStorage.setItem("helpReviewComparisonHighlight", String(enabled));
+      highlight.checked = enabled;
+      updateChangeNavigation();
+    }
     function applyMode(mode, mobileSide) {
       const layout = Core.comparisonLayout(innerWidth, mode, mobileSide || "before");
       if (layout.mode === "inline") ensureInline();
@@ -967,6 +986,7 @@
       inline.hidden = layout.mode !== "inline";
       syncLabel.hidden = layout.mode !== "side-by-side";
       sync.disabled = layout.mode !== "side-by-side";
+      highlightLabel.hidden = layout.mode !== "updated-only";
       overlay.classList.toggle("is-narrow", layout.narrow);
       controls.querySelectorAll("[data-compare-mode]").forEach(function (button) {
         button.setAttribute("aria-pressed", String(button.dataset.compareMode === layout.mode));
@@ -977,6 +997,7 @@
       });
       sessionStorage.setItem("helpReviewComparisonMode", layout.mode);
       setSync();
+      updateChangeNavigation();
       const url = new URL(location.href);
       url.searchParams.set("review", "1");
       url.searchParams.set("compare", "1");
@@ -1011,6 +1032,13 @@
     sync.checked = rememberedSync;
     syncLabel.append(sync, document.createTextNode(" Sync scrolling"));
     controls.appendChild(syncLabel);
+    const highlightLabel = el("label", "review-highlight-toggle");
+    const highlight = document.createElement("input");
+    highlight.type = "checkbox";
+    highlight.checked = rememberedHighlight;
+    highlight.setAttribute("aria-label", "Highlight changes");
+    highlightLabel.append(highlight, document.createTextNode(" Highlight changes"));
+    controls.appendChild(highlightLabel);
     let changeIndex = -1;
     const changes = rows.map(function (row, index) {
       return row.status === "aligned" ? null : index;
@@ -1074,6 +1102,7 @@
       resizeHandler: null,
       mode: rememberedMode,
       syncEnabled: rememberedSync,
+      highlightChanges: rememberedHighlight,
     };
     function setSync() {
       if (state.comparison.scrollSync) state.comparison.scrollSync.destroy();
@@ -1092,6 +1121,10 @@
       sessionStorage.setItem("helpReviewComparisonSync", String(sync.checked));
       setSync();
     });
+    highlight.addEventListener("change", function () {
+      applyHighlight(highlight.checked);
+    });
+    applyHighlight(rememberedHighlight);
     applyMode(rememberedMode, "before");
     state.comparison.resizeHandler = function () {
       applyMode(overlay.dataset.mode, overlay.dataset.mobileSide);

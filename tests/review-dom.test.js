@@ -313,14 +313,26 @@ test("existing atom buttons change rendered panes and keep conversation availabl
   const after = overlay.querySelector(".review-comparison-after");
   const inline = overlay.querySelector(".review-comparison-inline-host");
   const sync = overlay.querySelector(".review-sync-toggle input");
+  const highlight = overlay.querySelector(".review-highlight-toggle input");
 
   assert.equal(overlay.dataset.mode, "updated-only");
+  assert.equal(overlay.dataset.highlightChanges, "false");
+  assert.equal(highlight.checked, false);
   assert.equal(modeButton(overlay, "updated-only").getAttribute("aria-pressed"), "true");
   assert.equal(overlay.querySelector(".review-comparison-before"), null);
   assert.ok(after);
   assert.equal(window.getComputedStyle(after).display, "grid");
   assert.equal(sync.disabled, true);
   assert.equal(overlay.querySelector(".review-sync-toggle").hidden, true);
+  assert.equal(overlay.querySelector(".review-highlight-toggle").hidden, false);
+  assert.equal(
+    window.getComputedStyle(after.querySelector(".review-comparison-block.is-changed")).borderLeftWidth,
+    "0px"
+  );
+  assert.equal(
+    window.getComputedStyle(after.querySelector(".review-comparison-change-marker")).display,
+    "none"
+  );
 
   modeButton(overlay, "side-by-side").click();
   const before = overlay.querySelector(".review-comparison-before");
@@ -329,6 +341,7 @@ test("existing atom buttons change rendered panes and keep conversation availabl
   assert.equal(window.getComputedStyle(after).display, "grid");
   assert.equal(modeButton(overlay, "side-by-side").getAttribute("aria-pressed"), "true");
   assert.equal(sync.disabled, false);
+  assert.equal(overlay.querySelector(".review-highlight-toggle").hidden, true);
 
   modeButton(overlay, "inline").click();
   assert.equal(overlay.dataset.mode, "inline");
@@ -338,6 +351,7 @@ test("existing atom buttons change rendered panes and keep conversation availabl
   assert.equal(modeButton(overlay, "side-by-side").getAttribute("aria-pressed"), "false");
   assert.equal(sync.disabled, true);
   assert.equal(overlay.querySelector(".review-sync-toggle").hidden, true);
+  assert.equal(overlay.querySelector(".review-highlight-toggle").hidden, true);
   assert.ok(overlay.querySelector(".review-comparison-conversation textarea"));
 
   const statuses = Array.from(overlay.querySelectorAll(".review-inline-block"))
@@ -395,7 +409,7 @@ test("comparison mode and sync preference survive conversation refresh", async (
 
 test("new atom fixture renders one review item without per-row pins or change navigation", async () => {
   const mounted = await mountComparison(fixtures.newAtom, { compareMode: "inline" });
-  const { overlay } = mounted;
+  const { overlay, window } = mounted;
   assert.equal(overlay.dataset.mode, "inline");
   const labels = Array.from(overlay.querySelectorAll(".review-inline-block[data-compare-index]"))
     .map((node) => node.getAttribute("aria-label"));
@@ -409,6 +423,69 @@ test("new atom fixture renders one review item without per-row pins or change na
   const after = overlay.querySelector(".review-comparison-after");
   assert.match(after.textContent, /Move around myClick/);
   assert.doesNotMatch(after.textContent, /Before summary/);
+  assert.equal(overlay.dataset.highlightChanges, "false");
+  const added = after.querySelector(".review-comparison-block.is-added");
+  assert.ok(added);
+  assert.equal(window.getComputedStyle(added).borderLeftWidth, "0px");
+  mounted.dom.window.close();
+});
+
+test("highlight changes toggle reveals Updated-only chrome and survives refresh", async () => {
+  const mounted = await mountComparison(fixtures.existingAtom);
+  let { window, overlay } = mounted;
+  const highlight = overlay.querySelector(".review-highlight-toggle input");
+  const after = overlay.querySelector(".review-comparison-after");
+  const navigation = () => overlay.querySelectorAll("[data-change-navigation]");
+
+  assert.equal(overlay.dataset.highlightChanges, "false");
+  assert.equal(highlight.checked, false);
+  assert.ok(Array.from(navigation()).every((button) => button.hidden));
+
+  highlight.checked = true;
+  highlight.dispatchEvent(new window.Event("change", { bubbles: true }));
+  assert.equal(overlay.dataset.highlightChanges, "true");
+  assert.equal(window.sessionStorage.getItem("helpReviewComparisonHighlight"), "true");
+  assert.notEqual(
+    window.getComputedStyle(after.querySelector(".review-comparison-block.is-changed")).borderLeftWidth,
+    "0px"
+  );
+  assert.notEqual(
+    window.getComputedStyle(after.querySelector(".review-comparison-change-marker")).display,
+    "none"
+  );
+  assert.ok(Array.from(navigation()).every((button) => !button.hidden));
+
+  const form = overlay.querySelector(".review-reply-composer");
+  form.querySelector("textarea").value = "Keep highlight while refreshing.";
+  form.dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
+  await waitFor(() => mounted.comparisonCalls() === 2, "Comparison did not refresh");
+  overlay = await waitFor(
+    () => mounted.window.document.querySelector('.review-comparison[data-mode="updated-only"]'),
+    "Updated-only mode was not restored"
+  );
+  assert.equal(overlay.dataset.highlightChanges, "true");
+  assert.equal(overlay.querySelector(".review-highlight-toggle input").checked, true);
+  mounted.dom.window.close();
+});
+
+test("new atom Updated only stays clean until highlight is turned on", async () => {
+  const mounted = await mountComparison(fixtures.newAtom);
+  const { window, overlay } = mounted;
+  const after = overlay.querySelector(".review-comparison-after");
+  const highlight = overlay.querySelector(".review-highlight-toggle input");
+  const addedBlocks = after.querySelectorAll(".review-comparison-block.is-added");
+  assert.ok(addedBlocks.length >= 2);
+  addedBlocks.forEach((block) => {
+    assert.equal(window.getComputedStyle(block).borderLeftWidth, "0px");
+  });
+
+  highlight.checked = true;
+  highlight.dispatchEvent(new window.Event("change", { bubbles: true }));
+  assert.equal(overlay.dataset.highlightChanges, "true");
+  assert.notEqual(
+    window.getComputedStyle(after.querySelector(".review-comparison-block.is-added")).borderLeftWidth,
+    "0px"
+  );
   mounted.dom.window.close();
 });
 
@@ -562,7 +639,10 @@ test("inline and mobile After text stays selection-commentable while Before is i
 
 test("existing atom change markers and navigation stay neutral and useful", async () => {
   const mounted = await mountComparison(fixtures.existingAtom);
-  const { overlay } = mounted;
+  const { window, overlay } = mounted;
+  const highlight = overlay.querySelector(".review-highlight-toggle input");
+  highlight.checked = true;
+  highlight.dispatchEvent(new window.Event("change", { bubbles: true }));
   const markers = overlay.querySelectorAll(".review-comparison-change-marker");
   assert.ok(markers.length > 0);
   assert.equal(overlay.querySelectorAll(".review-comparison-pin").length, 0);
@@ -571,7 +651,14 @@ test("existing atom change markers and navigation stay neutral and useful", asyn
   assert.equal(navigation.length, 2);
   assert.equal(navigation[0].disabled, false);
   assert.equal(navigation[1].disabled, false);
+  assert.ok(Array.from(navigation).every((button) => !button.hidden));
   mounted.dom.window.close();
+});
+
+test("highlight-off CSS suppresses Updated-only change chrome", () => {
+  assert.match(reviewCss, /data-highlight-changes="true"/);
+  assert.match(reviewCss, /data-mode="updated-only"/);
+  assert.match(reviewCss, /\.review-highlight-toggle/);
 });
 
 test("contextual comment CSS supports keyboard, hover, and coarse pointers", () => {

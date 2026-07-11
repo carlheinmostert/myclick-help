@@ -901,7 +901,8 @@ button.review-alert-badge {
   background: var(--help-accent);
 }
 
-.review-sync-toggle {
+.review-sync-toggle,
+.review-highlight-toggle {
   display: inline-flex;
   align-items: center;
   min-height: 2.25rem;
@@ -1002,6 +1003,20 @@ button.review-alert-badge {
   padding-left: var(--help-space-3);
   border-left: 4px solid var(--help-accent);
   background: var(--help-accent-soft);
+}
+
+/* Updated only reads as the published atom unless Highlight changes is on. */
+.review-comparison[data-mode="updated-only"]:not([data-highlight-changes="true"]) .review-comparison-block.is-changed,
+.review-comparison[data-mode="updated-only"]:not([data-highlight-changes="true"]) .review-comparison-block.is-added,
+.review-comparison[data-mode="updated-only"]:not([data-highlight-changes="true"]) .review-comparison-block.is-deleted {
+  padding-left: 0;
+  border-left: 0;
+  background: transparent;
+}
+
+.review-comparison[data-mode="updated-only"]:not([data-highlight-changes="true"]) .review-comparison-change-marker,
+.review-comparison[data-mode="updated-only"]:not([data-highlight-changes="true"]) .review-comparison-pin {
+  display: none;
 }
 
 .review-comparison-block.has-review-thread {
