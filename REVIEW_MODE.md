@@ -17,7 +17,7 @@
 
 ## Purpose
 
-Help Review Mode lets an approved reviewer annotate the rendered Help without turning private review conversation into public content. The static Help remains unchanged for ordinary visitors. Review code only becomes visible after an authenticated session and an explicit Review Mode toggle.
+Help Review Mode lets an approved reviewer annotate the rendered Help without turning private review conversation into public content. The static Help remains unchanged for ordinary visitors. Review code only becomes visible after an authenticated session and an explicit Review Mode toggle. The toggle defaults to **off** when no preference is stored; an explicit on/off choice is remembered for the browser tab session. An issue deep link (`?issue=<number>` with `review=1`) is treated as intent to enter Review Mode and turns the preference on. `?review=1` alone only surfaces the sign-in prompt or the toggle — it does not claim Review Mode is on. Ready-for-review links land on the **normal atom reading view** with review chrome; the comparison overlay opens only when the reviewer chooses **Show changes** / **Compare full atom**. Comparison defaults to **Updated only** (the After atom) and builds Side by side / Inline panes lazily.
 
 ## Trust boundary
 
@@ -174,7 +174,7 @@ gh auth status
 npm run review
 ```
 
-Open the printed `127.0.0.1` URL inside Cursor. Open a numbered marker or **Open comments** to read the complete conversation, reply, compare, or refresh without leaving Help. A direct comparison URL has `review=1&compare=1&issue=<number>`. For issue #16 locally, use `http://127.0.0.1:8767/index.html?review=1` and `http://127.0.0.1:8767/atom.html?id=navigating-the-app&review=1&compare=1&issue=16`. The After pane, Updated only, current side of Inline diff, and mobile After toggle all support text selection comments plus contextual diagram/media comments. Before is intentionally read-only. Local and live clients use the same `/api/help-review?action=...` contract and the same issue/baseline schemas.
+Open the printed `127.0.0.1` URL inside Cursor. Open a numbered marker or **Open comments** to read the complete conversation, reply, compare, or refresh without leaving Help. A ready-for-review atom URL has `review=1&issue=<number>` and opens the normal atom with review chrome; **Show changes** opens the comparison overlay. Legacy `compare=1` in the URL is ignored for auto-open. For issue #16 locally, use `http://127.0.0.1:8767/index.html?review=1` and `http://127.0.0.1:8767/atom.html?id=navigating-the-app&review=1&issue=16`. The After pane, Updated only, current side of Inline diff, and mobile After toggle all support text selection comments plus contextual diagram/media comments. Before is intentionally read-only. Local and live clients use the same `/api/help-review?action=...` contract and the same issue/baseline schemas.
 
 ## Actionable notification hierarchy
 
@@ -202,12 +202,12 @@ The browser fetches the private dashboard only after collaborator authentication
 
 ## Full-atom comparison
 
-Ready-for-review entries open the atom at `atom.html?id=<atom>&review=1&compare=1&issue=<issue>`. The authenticated comparison endpoint returns the private thread and its durable manifest.
+Ready-for-review entries open the atom at `atom.html?id=<atom>&review=1&issue=<issue>`. The authenticated comparison endpoint returns the private thread and its durable manifest when the reviewer opens **Show changes**.
 
 - **Before** is the full atom captured from the latest explicit reviewer baseline available when the batch is prepared. If no full baseline exists, it is the full atom captured with the original comment. Legacy threads can be backfilled once from the pack matching their comment baseline. For a genuinely new atom absent from the reviewed pack, its source is `not-present`, the pane explicitly says **Not present in your reviewed version**, and the comparison shows one low-clutter **New content · 1 review item** cue instead of red per-row pins. Previous/Next change navigation is hidden for wholly new atoms because every block would otherwise become a false “change”.
 - **After** is the full atom extracted from the exact pack deployed for the PR preview. It is never local main and never a silent fallback to current production.
 - Stable block ids align unchanged and changed blocks. A unique content hash is the fallback when an unchanged block's id moved. Added and deleted blocks stay on their respective side.
-- Desktop defaults to two independently rendered panes with synchronized proportional scrolling, an opt-out toggle, alignment spacers, neutral change markers for existing-atom edits, and Previous/Next controls when those markers are useful. Markers do not visually imply unresolved comments; real thread anchors remain separate.
+- Desktop defaults to **Updated only** (the After atom alone). Side by side and Inline diff are opt-in mode buttons; their DOM is built lazily on first use. Side by side uses synchronized proportional scrolling, an opt-out toggle, alignment spacers, neutral change markers for existing-atom edits, and Previous/Next controls when those markers are useful. Markers do not visually imply unresolved comments; real thread anchors remain separate.
 - Narrow layouts show an explicit Before/After switch. Inline diff and Updated only remain available at every width.
 - Annotation is selection-first for text: paragraphs, headings, and lists in After / Updated only / Inline do not show a persistent Comment button. Selecting text opens the existing Fix this / Discuss this toolbar. Diagrams, concept icons, and other media keep a contextual Comment affordance (hover, `:focus-within`, keyboard focus, and a 44px target on coarse pointers) because text selection is impossible.
 - Annotation controls bind only to trusted review roots. After and the current side of Inline diff carry durable After block identities; Before never receives create controls. The selection toolbar is viewport-positioned so it stays usable inside independently scrolling panes.
@@ -218,7 +218,7 @@ Ready-for-review entries open the atom at `atom.html?id=<atom>&review=1&compare=
 
 If comparison metadata or its durable atom snapshots are missing or invalid, the endpoint returns a clear recovery error. The client must never substitute main or production and label it After.
 
-A direct preview-only link receives a provisional loading shell before authenticated Review Mode initializes. It never renders the ordinary **Topic not found** dead-end. Review Mode off and unauthenticated public pages neither fetch the private dashboard/comparison nor render `targetAtom` metadata.
+A direct preview-only link receives a provisional loading shell before authenticated Review Mode initializes. It never renders the ordinary **Topic not found** dead-end. Review Mode off and unauthenticated public pages neither fetch the private dashboard/comparison nor render `targetAtom` metadata. Comparison is never forced open from the URL; the reviewer opens it from **Show changes**.
 
 ## Retention and recovery
 

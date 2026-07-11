@@ -164,7 +164,6 @@ async function mountComparison(fixture, options = {}) {
   const url = new URL("http://127.0.0.1:8767/atom.html");
   url.searchParams.set("id", fixture.atomId);
   url.searchParams.set("review", "1");
-  url.searchParams.set("compare", "1");
   url.searchParams.set("issue", String(fixture.issueNumber));
   if (options.compareMode) url.searchParams.set("compareMode", options.compareMode);
   const dom = new JSDOM(
@@ -186,6 +185,7 @@ async function mountComparison(fixture, options = {}) {
     this.open = false;
     this.dispatchEvent(new window.Event("close"));
   };
+  window.sessionStorage.setItem("helpReviewEnabled", "true");
   let comparisonCalls = 0;
   const requests = [];
   let createdThread = null;
@@ -266,6 +266,14 @@ async function mountComparison(fixture, options = {}) {
   window.document.dispatchEvent(
     new window.CustomEvent("help:mounted", { detail: { pack } })
   );
+  const showChanges = await waitFor(
+    () => window.document.querySelector("[data-review-show-changes]"),
+    "Show changes control did not render"
+  );
+  if (options.compareMode) {
+    window.sessionStorage.setItem("helpReviewComparisonMode", options.compareMode);
+  }
+  showChanges.click();
   await waitFor(
     () => window.document.querySelector(".review-comparison") ||
       window.document.querySelector('[role="alert"]'),
@@ -302,11 +310,21 @@ test("existing atom buttons change rendered panes and keep conversation availabl
   const mounted = await mountComparison(fixtures.existingAtom);
   const { window, overlay } = mounted;
   const panes = overlay.querySelector(".review-comparison-panes");
-  const before = overlay.querySelector(".review-comparison-before");
   const after = overlay.querySelector(".review-comparison-after");
   const inline = overlay.querySelector(".review-comparison-inline-host");
   const sync = overlay.querySelector(".review-sync-toggle input");
 
+  assert.equal(overlay.dataset.mode, "updated-only");
+  assert.equal(modeButton(overlay, "updated-only").getAttribute("aria-pressed"), "true");
+  assert.equal(overlay.querySelector(".review-comparison-before"), null);
+  assert.ok(after);
+  assert.equal(window.getComputedStyle(after).display, "grid");
+  assert.equal(sync.disabled, true);
+  assert.equal(overlay.querySelector(".review-sync-toggle").hidden, true);
+
+  modeButton(overlay, "side-by-side").click();
+  const before = overlay.querySelector(".review-comparison-before");
+  assert.ok(before);
   assert.equal(window.getComputedStyle(before).display, "grid");
   assert.equal(window.getComputedStyle(after).display, "grid");
   assert.equal(modeButton(overlay, "side-by-side").getAttribute("aria-pressed"), "true");
@@ -416,9 +434,8 @@ test("plain text is selection-first while durable diagrams keep contextual comme
   ];
   const mounted = await mountComparison(fixture);
   const { window, overlay } = mounted;
-  const before = overlay.querySelector(".review-comparison-before");
+  assert.equal(overlay.querySelector(".review-comparison-before"), null);
   const after = overlay.querySelector(".review-comparison-after");
-  assert.equal(before.querySelector(".review-block-comment"), null);
   assert.equal(
     after.querySelector('[data-help-block-id="b-newatom000001"] .review-block-comment'),
     null
@@ -576,7 +593,7 @@ test("landing and hub expose preview-only content through the exact comparison l
   assert.match(section.textContent, /Ready for your review · 1 action/);
   assert.equal(
     section.querySelector("a").getAttribute("href"),
-    "atom.html?id=navigating-the-app&review=1&compare=1&issue=16"
+    "atom.html?id=navigating-the-app&review=1&issue=16"
   );
   assert.equal(
     landing.window.document.querySelector(".hub-tile .review-alert-badge").textContent,
@@ -591,14 +608,14 @@ test("landing and hub expose preview-only content through the exact comparison l
   assert.match(hub.window.document.querySelector(".review-new-content").textContent, /Navigating the app/);
   assert.equal(
     hub.window.document.querySelector(".review-new-content a").getAttribute("href"),
-    "atom.html?id=navigating-the-app&review=1&compare=1&issue=16"
+    "atom.html?id=navigating-the-app&review=1&issue=16"
   );
   hub.dom.window.close();
 });
 
 test("direct preview-only comparison replaces the provisional missing-topic shell", async () => {
   const fixture = fixtures.newAtom;
-  const url = "http://127.0.0.1:8767/atom.html?id=navigating-the-app&review=1&compare=1&issue=16";
+  const url = "http://127.0.0.1:8767/atom.html?id=navigating-the-app&review=1&issue=16";
   const dom = new JSDOM(
     "<!doctype html><html><body><main id=\"main\"></main></body></html>",
     { url, pretendToBeVisual: true, runScripts: "outside-only" }
@@ -638,18 +655,30 @@ test("direct preview-only comparison replaces the provisional missing-topic shel
   window.eval(appScript);
   window.eval(reviewScript);
   await window.HelpApp.mountAtom();
-  const overlay = await waitFor(
-    () => window.document.querySelector(".review-comparison"),
-    "Preview-only comparison did not replace the shell"
+  assert.match(
+    window.document.body.textContent,
+    /Loading review topic/
   );
   assert.doesNotMatch(window.document.body.textContent, /Topic not found/);
-  assert.match(
-    overlay.querySelector(".review-comparison-before").textContent,
-    /Not present in your reviewed version/
+  const showChanges = await waitFor(
+    () => window.document.querySelector("[data-review-show-changes]"),
+    "Show changes control did not render on provisional shell"
   );
+  assert.equal(window.document.querySelector(".review-comparison"), null);
+  showChanges.click();
+  const overlay = await waitFor(
+    () => window.document.querySelector(".review-comparison"),
+    "Preview-only comparison did not open from Show changes"
+  );
+  assert.equal(overlay.dataset.mode, "updated-only");
   assert.match(
     overlay.querySelector(".review-comparison-after").textContent,
     /Use the tab bar to move around the app/
+  );
+  modeButton(overlay, "side-by-side").click();
+  assert.match(
+    overlay.querySelector(".review-comparison-before").textContent,
+    /Not present in your reviewed version/
   );
   dom.window.close();
 });
@@ -663,7 +692,158 @@ test("Review Mode off does not fetch or render private new-content metadata", as
   assert.equal(mounted.calls.includes("dashboard"), false);
   assert.equal(mounted.calls.includes("comparison"), false);
   assert.equal(mounted.window.document.querySelector(".review-new-content"), null);
+  assert.equal(
+    mounted.window.document.querySelector(".review-toggle button").textContent,
+    "Review Mode off"
+  );
+  assert.equal(
+    mounted.window.document.querySelector(".review-toggle button").getAttribute("aria-pressed"),
+    "false"
+  );
   mounted.dom.window.close();
+});
+
+test("Review Mode defaults to off when preference is unset", async () => {
+  const dom = new JSDOM(
+    '<!doctype html><html><body><main id="main"><div id="hubs"></div></main></body></html>',
+    {
+      url: "http://127.0.0.1:8767/index.html?review=1",
+      pretendToBeVisual: true,
+      runScripts: "outside-only",
+    }
+  );
+  const { window } = dom;
+  window.HelpReviewCore = Core;
+  window.CSS ||= {};
+  window.CSS.escape ||= (value) => String(value).replace(/"/g, "\\\"");
+  const calls = [];
+  window.fetch = async (requestUrl) => {
+    const action = new URL(requestUrl, window.location.href).searchParams.get("action");
+    calls.push(action);
+    if (action === "session") {
+      return response({
+        authenticated: true,
+        csrf: "test",
+        user: { login: "reviewer", association: "owner" },
+      });
+    }
+    return response({ error: "Unexpected action " + action }, false);
+  };
+  assert.equal(window.sessionStorage.getItem("helpReviewEnabled"), null);
+  window.eval(reviewScript);
+  window.document.dispatchEvent(
+    new window.CustomEvent("help:mounted", {
+      detail: {
+        pack: { version: "test", hubs: [], diagrams: [], atoms: [] },
+      },
+    })
+  );
+  const button = await waitFor(
+    () => window.document.querySelector(".review-toggle button"),
+    "Review Mode toggle did not render"
+  );
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  assert.equal(button.textContent, "Review Mode off");
+  assert.equal(button.getAttribute("aria-pressed"), "false");
+  assert.equal(window.document.documentElement.classList.contains("review-mode"), false);
+  assert.equal(calls.includes("dashboard"), false);
+  assert.equal(window.sessionStorage.getItem("helpReviewEnabled"), null);
+  window.close();
+});
+
+test("Review Mode preserves an explicit on preference", async () => {
+  const mounted = await mountReviewHierarchy(
+    "http://127.0.0.1:8767/index.html?review=1",
+    '<main id="main"><div id="hubs"></div></main>',
+    true
+  );
+  const button = mounted.window.document.querySelector(".review-toggle button");
+  assert.equal(button.textContent, "Review Mode on");
+  assert.equal(button.getAttribute("aria-pressed"), "true");
+  assert.equal(mounted.window.document.documentElement.classList.contains("review-mode"), true);
+  assert.equal(mounted.calls.includes("dashboard"), true);
+  assert.equal(mounted.window.sessionStorage.getItem("helpReviewEnabled"), "true");
+  mounted.dom.window.close();
+});
+
+test("compare deep link enables Review Mode when preference is unset", async () => {
+  const mounted = await mountComparison(fixtures.existingAtom);
+  assert.equal(mounted.window.sessionStorage.getItem("helpReviewEnabled"), "true");
+  assert.equal(
+    mounted.window.document.querySelector(".review-toggle button").textContent,
+    "Review Mode on"
+  );
+  assert.ok(mounted.overlay);
+  assert.equal(mounted.overlay.dataset.mode, "updated-only");
+  mounted.dom.window.close();
+});
+
+test("review item links land on the atom without opening comparison", async () => {
+  const fixture = fixtures.newAtom;
+  const url = "http://127.0.0.1:8767/atom.html?id=navigating-the-app&review=1&compare=1&issue=16";
+  const dom = new JSDOM(
+    '<!doctype html><html><body><main id="main"><p data-help-block-id="b-1">Atom body</p></main></body></html>',
+    { url, pretendToBeVisual: true, runScripts: "outside-only" }
+  );
+  const { window } = dom;
+  window.HelpReviewCore = Core;
+  window.CSS ||= {};
+  window.CSS.escape ||= (value) => String(value).replace(/"/g, "\\\"");
+  window.HTMLElement.prototype.scrollIntoView = function () {};
+  const calls = [];
+  window.fetch = async (requestUrl) => {
+    const action = new URL(requestUrl, window.location.href).searchParams.get("action");
+    calls.push(action);
+    if (action === "session") {
+      return response({
+        authenticated: true,
+        csrf: "test",
+        user: { login: "reviewer", association: "owner" },
+      });
+    }
+    if (action === "item") return response({ threads: [], baseline: null });
+    if (action === "dashboard") return response(newAtomDashboard());
+    if (action === "comparison") return response(comparisonResponse(fixture));
+    return response({ error: "Unexpected action " + action }, false);
+  };
+  window.eval(reviewScript);
+  window.document.dispatchEvent(
+    new window.CustomEvent("help:mounted", {
+      detail: {
+        pack: {
+          version: "test",
+          hubs: [],
+          diagrams: [],
+          atoms: [{
+            id: "navigating-the-app",
+            title: "Navigating the app",
+            contentHash: "a".repeat(64),
+            blocks: [],
+          }],
+        },
+      },
+    })
+  );
+  const showChanges = await waitFor(
+    () => window.document.querySelector("[data-review-show-changes]"),
+    "Show changes did not render"
+  );
+  await waitFor(() => calls.includes("dashboard"), "Dashboard did not load");
+  assert.equal(window.document.querySelector(".review-comparison"), null);
+  assert.equal(calls.includes("comparison"), false);
+  assert.equal(new URL(window.location.href).searchParams.get("compare"), null);
+  assert.equal(
+    window.document.querySelector(".review-toggle button").textContent,
+    "Review Mode on"
+  );
+  showChanges.click();
+  const overlay = await waitFor(
+    () => window.document.querySelector(".review-comparison"),
+    "Show changes did not open comparison"
+  );
+  assert.equal(overlay.dataset.mode, "updated-only");
+  assert.equal(calls.includes("comparison"), true);
+  window.close();
 });
 
 test("comparison fails loud when the After atom is unavailable", async () => {

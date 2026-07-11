@@ -72,7 +72,7 @@ python3 scripts/local_review_server.py --port 8767
 Ready threads open a durable full-atom Before/After comparison from the drawer or notification badge. Direct link shape:
 
 ```text
-http://127.0.0.1:8767/atom.html?id=<atom-id>&review=1&compare=1&issue=<issue-number>
+http://127.0.0.1:8767/atom.html?id=<atom-id>&review=1&issue=<issue-number>
 ```
 
 ## Concept icons

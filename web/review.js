@@ -129,25 +129,37 @@
   }
 
   function sanitizeComparisonSvg(svgText) {
-    if (window.HelpApp && window.HelpApp._test && window.HelpApp._test.sanitizeSvgMarkup) {
-      return window.HelpApp._test.sanitizeSvgMarkup(svgText);
+    const key = String(svgText || "");
+    if (!key) return null;
+    if (!sanitizeComparisonSvg.cache) sanitizeComparisonSvg.cache = new Map();
+    if (sanitizeComparisonSvg.cache.has(key)) {
+      return sanitizeComparisonSvg.cache.get(key).cloneNode(true);
     }
-    const template = document.createElement("template");
-    template.innerHTML = String(svgText || "").trim();
-    const svg = template.content.querySelector("svg");
-    if (!svg) return null;
-    Array.from(svg.querySelectorAll("script, foreignObject, iframe, object, embed")).forEach(
-      function (node) { node.remove(); }
-    );
-    Array.from(svg.querySelectorAll("*")).forEach(function (node) {
-      Array.from(node.attributes).forEach(function (attribute) {
-        const name = attribute.name.toLowerCase();
-        const value = String(attribute.value || "");
-        if (name.startsWith("on") || /javascript:/i.test(value)) {
-          node.removeAttribute(attribute.name);
-        }
-      });
-    });
+    let svg = null;
+    if (window.HelpApp && window.HelpApp._test && window.HelpApp._test.sanitizeSvgMarkup) {
+      svg = window.HelpApp._test.sanitizeSvgMarkup(svgText);
+    } else {
+      const template = document.createElement("template");
+      template.innerHTML = key.trim();
+      svg = template.content.querySelector("svg");
+      if (svg) {
+        Array.from(svg.querySelectorAll("script, foreignObject, iframe, object, embed")).forEach(
+          function (node) { node.remove(); }
+        );
+        Array.from(svg.querySelectorAll("*")).forEach(function (node) {
+          Array.from(node.attributes).forEach(function (attribute) {
+            const name = attribute.name.toLowerCase();
+            const value = String(attribute.value || "");
+            if (name.startsWith("on") || /javascript:/i.test(value)) {
+              node.removeAttribute(attribute.name);
+            }
+          });
+        });
+      }
+    }
+    if (svg && typeof svg.cloneNode === "function") {
+      sanitizeComparisonSvg.cache.set(key, svg.cloneNode(true));
+    }
     return svg;
   }
 
@@ -533,7 +545,7 @@
         const threadAction = bucket.actions.find(function (action) {
           return action.issueNumber;
         });
-        if (threadAction) openComparison(threadAction.issueNumber).catch(showError);
+        if (threadAction) openDrawer(threadAction.issueNumber);
         else {
           target.scrollIntoView({ behavior: "smooth", block: "center" });
           target.focus({ preventScroll: true });
@@ -852,7 +864,7 @@
     overlay.setAttribute("role", "dialog");
     overlay.setAttribute("aria-modal", "true");
     overlay.setAttribute("aria-labelledby", "review-comparison-title");
-    overlay.dataset.mode = "side-by-side";
+    overlay.dataset.mode = "updated-only";
     const toolbar = el("header", "review-comparison-toolbar");
     const title = el("div");
     title.appendChild(el("p", "review-comparison-kicker", "Ready for review · issue #" + issueNumber));
@@ -870,47 +882,87 @@
     toolbar.appendChild(title);
     const controls = el("div", "review-comparison-controls");
     const modes = [
+      ["updated-only", "Updated only"],
       ["side-by-side", "Side by side"],
       ["inline", "Inline diff"],
-      ["updated-only", "Updated only"],
     ];
     const content = el("div", "review-comparison-content");
     const panes = el("div", "review-comparison-panes");
-    const beforePane = comparisonPane(
-      "Before",
-      before,
-      rows,
-      issueNumber,
-      manifest.before.source
-    );
-    const afterPane = comparisonPane(
-      "After",
-      after,
-      rows,
-      issueNumber,
-      manifest.before.source
-    );
-    panes.append(beforePane, afterPane);
     const inline = el("div", "review-comparison-inline-host");
-    renderInlineComparison(inline, before, after, rows);
-    bindReviewRoot(afterPane);
-    bindReviewRoot(inline);
     content.append(panes, inline);
+    let beforePane = null;
+    let afterPane = null;
+    let inlineBuilt = false;
+
+    function markThreadTargets(root) {
+      if (!root) return;
+      comparisonThreads.forEach(function (thread) {
+        root.querySelectorAll(
+          '[data-review-comparison-side="after"][data-help-block-id="' +
+            CSS.escape(thread.annotation.blockId || "") + '"]'
+        ).forEach(function (node) { node.classList.add("has-review-thread"); });
+      });
+    }
+
+    function ensureAfterPane() {
+      if (afterPane) return afterPane;
+      afterPane = comparisonPane(
+        "After",
+        after,
+        rows,
+        issueNumber,
+        manifest.before.source
+      );
+      panes.appendChild(afterPane);
+      bindReviewRoot(afterPane);
+      markThreadTargets(afterPane);
+      return afterPane;
+    }
+
+    function ensureBeforePane() {
+      if (beforePane) return beforePane;
+      beforePane = comparisonPane(
+        "Before",
+        before,
+        rows,
+        issueNumber,
+        manifest.before.source
+      );
+      if (afterPane) panes.insertBefore(beforePane, afterPane);
+      else panes.appendChild(beforePane);
+      return beforePane;
+    }
+
+    function ensureInline() {
+      if (inlineBuilt) return;
+      renderInlineComparison(inline, before, after, rows);
+      bindReviewRoot(inline);
+      markThreadTargets(inline);
+      inlineBuilt = true;
+    }
+
     const params = new URLSearchParams(location.search);
     const rememberedMode = previousMode ||
       params.get("compareMode") ||
       sessionStorage.getItem("helpReviewComparisonMode") ||
-      "side-by-side";
+      "updated-only";
     const rememberedSync = previousSync == null
       ? sessionStorage.getItem("helpReviewComparisonSync") !== "false"
       : previousSync;
     function applyMode(mode, mobileSide) {
       const layout = Core.comparisonLayout(innerWidth, mode, mobileSide || "before");
+      if (layout.mode === "inline") ensureInline();
+      else if (layout.mode === "side-by-side") {
+        ensureBeforePane();
+        ensureAfterPane();
+      } else {
+        ensureAfterPane();
+      }
       overlay.dataset.mode = layout.mode;
       overlay.dataset.mobileSide = mobileSide || "before";
       state.comparison.mode = layout.mode;
-      beforePane.hidden = !layout.showBefore;
-      afterPane.hidden = !layout.showAfter;
+      if (beforePane) beforePane.hidden = !layout.showBefore;
+      if (afterPane) afterPane.hidden = !layout.showAfter;
       panes.hidden = layout.mode === "inline";
       inline.hidden = layout.mode !== "inline";
       syncLabel.hidden = layout.mode !== "side-by-side";
@@ -931,7 +983,9 @@
       url.searchParams.set("issue", String(issueNumber));
       url.searchParams.set("compareMode", layout.mode);
       history.replaceState(null, "", url.pathname + url.search + url.hash);
-      requestAnimationFrame(function () { alignComparisonPanes(overlay, rows); });
+      if (layout.mode === "side-by-side") {
+        requestAnimationFrame(function () { alignComparisonPanes(overlay, rows); });
+      }
     }
     modes.forEach(function (entry) {
       const button = el("button", "review-button", entry[1]);
@@ -1021,15 +1075,12 @@
       mode: rememberedMode,
       syncEnabled: rememberedSync,
     };
-    state.comparison.threads.forEach(function (thread) {
-      overlay.querySelectorAll(
-        '[data-review-comparison-side="after"][data-help-block-id="' +
-          CSS.escape(thread.annotation.blockId || "") + '"]'
-      ).forEach(function (node) { node.classList.add("has-review-thread"); });
-    });
     function setSync() {
       if (state.comparison.scrollSync) state.comparison.scrollSync.destroy();
-      state.comparison.scrollSync = sync.checked && overlay.dataset.mode === "side-by-side"
+      state.comparison.scrollSync = sync.checked &&
+        overlay.dataset.mode === "side-by-side" &&
+        beforePane &&
+        afterPane
         ? Core.synchronizeScroll(
             beforePane.querySelector(".review-comparison-scroll"),
             afterPane.querySelector(".review-comparison-scroll")
@@ -1164,7 +1215,6 @@
         link.href = reviewUrl(link.href, {
           focus: first.target,
           issue: first.issueNumber || "",
-          compare: first.issueNumber ? 1 : "",
         });
         link.appendChild(alertBadge(
           bucket.count,
@@ -1207,9 +1257,13 @@
     const params = new URLSearchParams(location.search);
     const issue = Number(params.get("issue"));
     const focus = params.get("focus");
-    if (issue && params.get("compare") === "1") {
-      openComparison(issue).catch(showError);
-      return;
+    // Never auto-open the comparison overlay. Land on the normal atom with
+    // review chrome; comparison is opt-in via Show changes.
+    if (params.get("compare") === "1") {
+      const url = new URL(location.href);
+      url.searchParams.delete("compare");
+      url.searchParams.delete("compareMode");
+      history.replaceState(null, "", url.pathname + url.search + url.hash);
     }
     if (issue) {
       openDrawer(issue);
@@ -1399,6 +1453,7 @@
   function addReviewActions() {
     const main = document.getElementById("main");
     if (!main || state.composition.indexOf("atom:") !== 0) return;
+    if (document.querySelector(".review-atom-actions")) return;
     const bar = el("div", "review-atom-actions");
     const reviewed = el("button", "review-button review-primary", "Mark reviewed");
     reviewed.type = "button";
@@ -1419,8 +1474,42 @@
     const comments = el("button", "review-button", "Open comments");
     comments.type = "button";
     comments.addEventListener("click", function () { openDrawer(); });
-    bar.append(reviewed, comments);
+    const showChanges = el("button", "review-button review-open-comparison", "Show changes");
+    showChanges.type = "button";
+    showChanges.dataset.reviewShowChanges = "1";
+    showChanges.addEventListener("click", function () {
+      const issueNumber = comparisonIssueForCurrentAtom();
+      if (!issueNumber) {
+        showError(new Error("No comparison is available for this topic yet."));
+        return;
+      }
+      openComparison(issueNumber).catch(showError);
+    });
+    bar.append(reviewed, comments, showChanges);
     main.appendChild(bar);
+  }
+
+  function comparisonIssueForCurrentAtom() {
+    const params = new URLSearchParams(location.search);
+    const fromUrl = Number(params.get("issue"));
+    if (fromUrl) return fromUrl;
+    const atomId = state.composition.slice(5);
+    const fromThread = (state.threads || []).find(function (thread) {
+      return thread.state === "open" &&
+        thread.annotation &&
+        thread.annotation.atomId === atomId;
+    });
+    if (fromThread) return fromThread.number;
+    const bucket = state.rollup && state.rollup.atoms && state.rollup.atoms[atomId];
+    const action = bucket && (bucket.actions || []).find(function (item) {
+      return item.issueNumber;
+    });
+    if (action) return action.issueNumber;
+    const newBucket = state.rollup && state.rollup.newContent && state.rollup.newContent[atomId];
+    const newAction = newBucket && (newBucket.actions || []).find(function (item) {
+      return item.issueNumber;
+    });
+    return newAction ? newAction.issueNumber : null;
   }
 
   function newContentList(hubId) {
@@ -1657,9 +1746,23 @@
       loginPrompt();
       return;
     }
-    state.enabled = sessionStorage.getItem("helpReviewEnabled") !== "false";
+    state.enabled = readEnabledPreference();
     createToggle();
     if (state.enabled) activate();
+  }
+
+  // Unset preference defaults to off. Explicit "true"/"false" is preserved.
+  // An issue deep link is intent to enter Review Mode (comparison stays opt-in).
+  function readEnabledPreference() {
+    const stored = sessionStorage.getItem("helpReviewEnabled");
+    if (stored === "true") return true;
+    if (stored === "false") return false;
+    const params = new URLSearchParams(location.search);
+    if (params.get("issue")) {
+      sessionStorage.setItem("helpReviewEnabled", "true");
+      return true;
+    }
+    return false;
   }
 
   document.addEventListener("help:mounted", boot, { once: true });
