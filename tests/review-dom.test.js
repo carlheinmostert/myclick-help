@@ -1391,7 +1391,9 @@ test("open awaiting-agent comments get in-context marks with scoped Open thread"
   assert.match(preview.textContent, /Make this clearer/);
   assert.match(preview.textContent, /Fix this/);
   assert.match(preview.textContent, /#41/);
-  preview.querySelector("button.review-primary").click();
+
+  // Click the mark itself — primary path opens the scoped drawer (no hover → Open thread).
+  mark41.click();
   const drawer = await waitFor(
     () => {
       const panel = window.document.querySelector(".review-drawer.is-open");
@@ -1399,7 +1401,7 @@ test("open awaiting-agent comments get in-context marks with scoped Open thread"
       const card = panel.querySelector('[data-issue="41"]');
       return card ? panel : null;
     },
-    "Open thread did not open the matching scoped drawer"
+    "Clicking the marked quote did not open the matching scoped drawer"
   );
   assert.match(drawer.textContent, /Make this clearer/);
   assert.match(drawer.textContent, /every active Click/);
@@ -1413,6 +1415,22 @@ test("open awaiting-agent comments get in-context marks with scoped Open thread"
     "Scoped drawer must show only the opened issue, not every thread"
   );
   assert.doesNotMatch(drawer.textContent, /Do we still need this/);
+
+  // Discuss marks use the same click → scoped drawer path.
+  const mark42 = window.document.querySelector('mark.review-quote-highlight[data-issue="42"]');
+  mark42.click();
+  const discussDrawer = await waitFor(
+    () => {
+      const panel = window.document.querySelector(".review-drawer.is-open");
+      if (!panel) return null;
+      const card = panel.querySelector('[data-issue="42"]');
+      return card ? panel : null;
+    },
+    "Clicking a Discuss mark did not open its scoped drawer"
+  );
+  assert.match(discussDrawer.textContent, /Do we still need this/);
+  assert.equal(discussDrawer.querySelectorAll(".review-thread").length, 1);
+  assert.doesNotMatch(discussDrawer.textContent, /Make this clearer/);
   mounted.dom.window.close();
 });
 

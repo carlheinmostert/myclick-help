@@ -1072,7 +1072,7 @@
     );
     setControlHint(
       anchor,
-      type + " · " + quoteLabel + ". Hover for summary, then Open thread."
+      type + " · " + quoteLabel + ". Click to open this thread."
     );
     anchor.addEventListener("mouseenter", function () {
       showPreviewForThread(thread, anchor);
@@ -1082,8 +1082,14 @@
       showPreviewForThread(thread, anchor);
     }, { signal: signal });
     anchor.addEventListener("click", function (event) {
+      // Real links inside a mark keep navigation; otherwise click opens the thread.
+      if (event.target && event.target.closest && event.target.closest("a[href]")) {
+        return;
+      }
       event.preventDefault();
-      showPreviewForThread(thread, anchor);
+      event.stopPropagation();
+      closePreview();
+      openDrawer(thread.number);
     }, { signal: signal });
     anchor.addEventListener("keydown", function (event) {
       if (event.key !== "Enter" && event.key !== " ") return;
@@ -1093,7 +1099,8 @@
   }
 
   // Sticky in-context marks for every open comment on this atom.
-  // Primary path: hover/focus the mark → preview → Open thread (scoped drawer).
+  // Primary path: click the mark (or Enter/Space) → scoped drawer for that issue.
+  // Hover/focus still shows a summary preview with Open thread as a secondary path.
   // No #N pins — issue number lives in the preview meta only.
   // Text comments highlight the quote span only — never box the whole paragraph.
   function markAnchors() {
