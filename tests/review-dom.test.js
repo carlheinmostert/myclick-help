@@ -1014,6 +1014,80 @@ test("review item links land on the atom without opening comparison", async () =
   window.close();
 });
 
+test("review action controls expose title and aria-description hints", async () => {
+  const mounted = await mountComparison(fixtures.existingAtom);
+  const { window, overlay } = mounted;
+  const doc = window.document;
+
+  function assertHint(node, expected) {
+    assert.ok(node, "missing control for hint: " + expected);
+    assert.equal(node.getAttribute("title"), expected);
+    assert.equal(node.getAttribute("aria-description"), expected);
+  }
+
+  assertHint(
+    doc.querySelector(".review-toggle button"),
+    "Turn Review Mode off and hide review tools. Your reading view stays."
+  );
+  assertHint(
+    doc.querySelector(".review-atom-actions .review-primary"),
+    "Save that you've reviewed this topic as it stands now."
+  );
+  assertHint(
+    doc.querySelector(".review-atom-actions .review-button:not(.review-primary):not([data-review-show-changes])"),
+    "Open the side panel with review conversations for this topic."
+  );
+  assertHint(
+    doc.querySelector("[data-review-show-changes]"),
+    "Open a comparison of the published topic against the proposed update."
+  );
+
+  assertHint(
+    modeButton(overlay, "updated-only"),
+    "Show only the updated version, like normal reading."
+  );
+  assertHint(
+    modeButton(overlay, "side-by-side"),
+    "Show the published and updated versions next to each other."
+  );
+  assertHint(
+    modeButton(overlay, "inline"),
+    "Show published and updated text mixed together with changes marked."
+  );
+  assertHint(
+    overlay.querySelector(".review-highlight-toggle input"),
+    "Turn change markings on or off in the Updated-only view."
+  );
+  assertHint(
+    overlay.querySelector('[data-change-navigation="previous"]'),
+    "Jump to the previous changed block in this comparison."
+  );
+  assertHint(
+    overlay.querySelector('[data-change-navigation="next"]'),
+    "Jump to the next changed block in this comparison."
+  );
+  assertHint(
+    Array.from(overlay.querySelectorAll(".review-comparison-controls .review-button"))
+      .find((button) => button.textContent === "Return to atom"),
+    "Close the comparison and go back to the normal topic view."
+  );
+
+  const resolve = Array.from(overlay.querySelectorAll(".review-comparison-conversation .review-button"))
+    .find((button) => button.textContent === "Resolve thread");
+  assertHint(
+    resolve,
+    "Mark this conversation done. Publishing the Help change stays a separate step."
+  );
+
+  modeButton(overlay, "side-by-side").click();
+  assertHint(
+    overlay.querySelector(".review-sync-toggle input"),
+    "Keep both panes scrolling together in side-by-side view."
+  );
+
+  window.close();
+});
+
 test("comparison fails loud when the After atom is unavailable", async () => {
   const mounted = await mountComparison(fixtures.existingAtom, { after: null });
   const alert = await waitFor(

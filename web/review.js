@@ -50,6 +50,59 @@
     return node;
   }
 
+  // Native title (hover) + aria-description (assistive tech) for review controls.
+  function setControlHint(node, hint) {
+    if (!node || !hint) return node;
+    node.setAttribute("title", hint);
+    node.setAttribute("aria-description", hint);
+    return node;
+  }
+
+  const HINTS = {
+    reviewToggleOn:
+      "Turn Review Mode off and hide review tools. Your reading view stays.",
+    reviewToggleOff:
+      "Turn Review Mode on so you can mark topics reviewed, leave comments, and compare changes.",
+    reviewCountBadge:
+      "Open the list of Help hubs that still need your review attention.",
+    startLocalReview: "Sign in locally so you can use Help Review Mode.",
+    signInGithub: "Sign in with GitHub so you can use Help Review Mode.",
+    drawerRefresh: "Reload review conversations from GitHub.",
+    drawerClose: "Close the review conversations panel.",
+    sendReply: "Post your reply to this review conversation.",
+    resolveThread:
+      "Mark this conversation done. Publishing the Help change stays a separate step.",
+    viewOnGithub: "Open this conversation on GitHub in a new tab.",
+    compareFullAtom: "Open the full before-and-after comparison for this topic.",
+    openUpdatedAtom: "Open the updated Help topic.",
+    updatedOnly: "Show only the updated version, like normal reading.",
+    sideBySide: "Show the published and updated versions next to each other.",
+    inlineDiff: "Show published and updated text mixed together with changes marked.",
+    mobileBefore: "Show the published (Before) side on this narrow screen.",
+    mobileAfter: "Show the updated (After) side on this narrow screen.",
+    syncScrolling: "Keep both panes scrolling together in side-by-side view.",
+    highlightChanges: "Turn change markings on or off in the Updated-only view.",
+    previousChange: "Jump to the previous changed block in this comparison.",
+    nextChange: "Jump to the next changed block in this comparison.",
+    returnToAtom: "Close the comparison and go back to the normal topic view.",
+    previousAttention: "Jump to the previous place that needs your attention on this page.",
+    nextAttention: "Jump to the next place that needs your attention on this page.",
+    changedOrRemoved:
+      "Open conversations whose selected text was changed or removed from this topic.",
+    mediaComment: "Leave a review comment on this diagram or media.",
+    fixThis: "Start a fix request for the selected text so it can be updated.",
+    discussThis: "Start a discussion about the selected text, without asking for a fix yet.",
+    composerCancel: "Close this comment box without posting.",
+    createThread: "Post this as a new review conversation on GitHub.",
+    markReviewed: "Save that you've reviewed this topic as it stands now.",
+    openComments: "Open the side panel with review conversations for this topic.",
+    showChanges: "Open a comparison of the published topic against the proposed update.",
+    newContentLink: "Open this new Help topic so you can review it.",
+    dashboardAtomLink: "Open this Help topic in Review Mode.",
+    nextChangedItem: "Jump to the next Help topic that changed since you last reviewed it.",
+    dashboardFilter: "Show only topics from the selected Help hub.",
+  };
+
   function reviewUrl(href, options) {
     const url = new URL(href, location.href);
     url.searchParams.set("review", "1");
@@ -211,9 +264,10 @@
     box.setAttribute("aria-label", "Help Review Mode");
     box.appendChild(el("strong", "", "Help Review Mode"));
     box.appendChild(el("p", "", "Sign in as an approved myclick-help collaborator."));
-    const link = el("a", "review-button", location.hostname === "localhost" || location.hostname === "127.0.0.1"
-      ? "Start local review" : "Sign in with GitHub");
+    const local = location.hostname === "localhost" || location.hostname === "127.0.0.1";
+    const link = el("a", "review-button", local ? "Start local review" : "Sign in with GitHub");
     link.href = API + "?action=login&returnTo=" + encodeURIComponent(location.href);
+    setControlHint(link, local ? HINTS.startLocalReview : HINTS.signInGithub);
     box.appendChild(link);
     document.body.appendChild(box);
   }
@@ -226,6 +280,10 @@
     function label() {
       button.textContent = state.enabled ? "Review Mode on" : "Review Mode off";
       button.setAttribute("aria-pressed", String(state.enabled));
+      setControlHint(
+        button,
+        state.enabled ? HINTS.reviewToggleOn : HINTS.reviewToggleOff
+      );
     }
     label();
     button.addEventListener("click", function () {
@@ -240,6 +298,7 @@
     const countLink = alertBadge(0, "No review actions waiting on you", "a");
     countLink.classList.add("review-global-count");
     countLink.href = reviewUrl("index.html", { attention: 1 });
+    setControlHint(countLink, HINTS.reviewCountBadge);
     countLink.hidden = true;
     wrap.appendChild(countLink);
     state.toggleBadge = countLink;
@@ -265,6 +324,7 @@
     const headActions = el("div", "review-actions");
     const reload = el("button", "review-icon-button", "Refresh");
     reload.type = "button";
+    setControlHint(reload, HINTS.drawerRefresh);
     reload.addEventListener("click", function () {
       reload.disabled = true;
       reload.textContent = "Refreshing…";
@@ -273,11 +333,13 @@
         .finally(function () {
           reload.disabled = false;
           reload.textContent = "Refresh";
+          setControlHint(reload, HINTS.drawerRefresh);
         });
     });
     headActions.appendChild(reload);
     const close = el("button", "review-icon-button", "Close");
     close.type = "button";
+    setControlHint(close, HINTS.drawerClose);
     close.addEventListener("click", closeDrawer);
     headActions.appendChild(close);
     head.appendChild(headActions);
@@ -372,6 +434,7 @@
     status.setAttribute("aria-live", "polite");
     const submit = el("button", "review-button review-primary", "Send reply");
     submit.type = "submit";
+    setControlHint(submit, HINTS.sendReply);
     form.append(status, submit);
     form.addEventListener("submit", function (event) {
       event.preventDefault();
@@ -458,6 +521,7 @@
         if (thread.annotation.atomId) {
           const updated = el("a", "", "Open updated atom");
           updated.href = "atom.html?id=" + encodeURIComponent(thread.annotation.atomId) + "&review=1";
+          setControlHint(updated, HINTS.openUpdatedAtom);
           card.appendChild(updated);
         }
       }
@@ -468,6 +532,7 @@
           "Compare full atom"
         );
         compare.type = "button";
+        setControlHint(compare, HINTS.compareFullAtom);
         compare.addEventListener("click", function () {
           openComparison(thread.number).catch(showError);
         });
@@ -480,11 +545,13 @@
       link.href = thread.url;
       link.target = "_blank";
       link.rel = "noreferrer";
+      setControlHint(link, HINTS.viewOnGithub);
       actions.appendChild(link);
     }
     if (thread.state === "open") {
       const close = el("button", "review-button", "Resolve thread");
       close.type = "button";
+      setControlHint(close, HINTS.resolveThread);
       close.addEventListener("click", function () {
         if (!confirm("Resolve this review thread? Publishing remains a separate action.")) return;
         api("close-thread", { method: "POST", body: { issueNumber: thread.number } })
@@ -884,9 +951,9 @@
     toolbar.appendChild(title);
     const controls = el("div", "review-comparison-controls");
     const modes = [
-      ["updated-only", "Updated only"],
-      ["side-by-side", "Side by side"],
-      ["inline", "Inline diff"],
+      ["updated-only", "Updated only", HINTS.updatedOnly],
+      ["side-by-side", "Side by side", HINTS.sideBySide],
+      ["inline", "Inline diff", HINTS.inlineDiff],
     ];
     const content = el("div", "review-comparison-content");
     const panes = el("div", "review-comparison-panes");
@@ -1012,6 +1079,7 @@
       const button = el("button", "review-button", entry[1]);
       button.type = "button";
       button.dataset.compareMode = entry[0];
+      setControlHint(button, entry[2]);
       button.addEventListener("click", function () {
         applyMode(entry[0], overlay.dataset.mobileSide);
       });
@@ -1021,6 +1089,7 @@
       const button = el("button", "review-button review-mobile-side", side === "before" ? "Before" : "After");
       button.type = "button";
       button.dataset.mobileSide = side;
+      setControlHint(button, side === "before" ? HINTS.mobileBefore : HINTS.mobileAfter);
       button.addEventListener("click", function () {
         applyMode("side-by-side", side);
       });
@@ -1030,6 +1099,7 @@
     const sync = document.createElement("input");
     sync.type = "checkbox";
     sync.checked = rememberedSync;
+    setControlHint(sync, HINTS.syncScrolling);
     syncLabel.append(sync, document.createTextNode(" Sync scrolling"));
     controls.appendChild(syncLabel);
     const highlightLabel = el("label", "review-highlight-toggle");
@@ -1037,6 +1107,7 @@
     highlight.type = "checkbox";
     highlight.checked = rememberedHighlight;
     highlight.setAttribute("aria-label", "Highlight changes");
+    setControlHint(highlight, HINTS.highlightChanges);
     highlightLabel.append(highlight, document.createTextNode(" Highlight changes"));
     controls.appendChild(highlightLabel);
     let changeIndex = -1;
@@ -1049,6 +1120,7 @@
         button.type = "button";
         button.dataset.changeNavigation = direction ? "next" : "previous";
         button.disabled = !changes.length;
+        setControlHint(button, direction ? HINTS.nextChange : HINTS.previousChange);
         button.addEventListener("click", function () {
           if (!changes.length) return;
           changeIndex = (changeIndex + (direction ? 1 : -1) + changes.length) % changes.length;
@@ -1064,6 +1136,7 @@
     }
     const close = el("button", "review-button", "Return to atom");
     close.type = "button";
+    setControlHint(close, HINTS.returnToAtom);
     close.addEventListener("click", closeComparison);
     controls.appendChild(close);
     toolbar.appendChild(controls);
@@ -1173,6 +1246,7 @@
     ["Previous attention", "Next attention"].forEach(function (label, direction) {
       const button = el("button", "review-button", label);
       button.type = "button";
+      setControlHint(button, direction ? HINTS.nextAttention : HINTS.previousAttention);
       button.addEventListener("click", function () {
         index = (index + (direction ? 1 : -1) + actions.length) % actions.length;
         focusAction(actions[index]);
@@ -1271,6 +1345,7 @@
           orphanBucket.count,
           Core.badgeValue(orphanBucket.count).label + " with a removed anchor"
         ));
+        setControlHint(destination, HINTS.changedOrRemoved);
         destination.addEventListener("click", function () {
           const threadAction = orphanBucket.actions.find(function (action) {
             return action.issueNumber;
@@ -1329,6 +1404,7 @@
       button.type = "button";
       button.tabIndex = 0;
       button.setAttribute("aria-label", "Comment on " + label);
+      setControlHint(button, HINTS.mediaComment);
       button.addEventListener("click", function () { openComposer(block, null); });
       (block.namespaceURI === "http://www.w3.org/2000/svg"
         ? block.parentElement
@@ -1378,6 +1454,7 @@
       ["Fix this", "Discuss this"].forEach(function (label, index) {
         const button = el("button", "review-button", label);
         button.type = "button";
+        setControlHint(button, index ? HINTS.discussThis : HINTS.fixThis);
         button.addEventListener("click", function () {
           openComposer(block, Object.assign(anchor, {
             type: index ? "discuss-this" : "fix-this",
@@ -1408,6 +1485,10 @@
       select.appendChild(option);
     });
     select.value = (selected && selected.type) || "fix-this";
+    setControlHint(
+      select,
+      "Choose Fix this to request an update, or Discuss this to talk it through."
+    );
     form.appendChild(select);
     const textarea = el("textarea");
     textarea.required = true;
@@ -1417,9 +1498,11 @@
     const actions = el("div", "review-actions");
     const cancel = el("button", "review-button", "Cancel");
     cancel.type = "button";
+    setControlHint(cancel, HINTS.composerCancel);
     cancel.addEventListener("click", function () { dialog.close(); });
     const submit = el("button", "review-button review-primary", "Create thread");
     submit.type = "submit";
+    setControlHint(submit, HINTS.createThread);
     actions.append(cancel, submit);
     form.appendChild(actions);
     form.addEventListener("submit", function (event) {
@@ -1490,6 +1573,7 @@
     const bar = el("div", "review-atom-actions");
     const reviewed = el("button", "review-button review-primary", "Mark reviewed");
     reviewed.type = "button";
+    setControlHint(reviewed, HINTS.markReviewed);
     reviewed.addEventListener("click", function () {
       api("mark-reviewed", {
         method: "POST",
@@ -1506,10 +1590,12 @@
     });
     const comments = el("button", "review-button", "Open comments");
     comments.type = "button";
+    setControlHint(comments, HINTS.openComments);
     comments.addEventListener("click", function () { openDrawer(); });
     const showChanges = el("button", "review-button review-open-comparison", "Show changes");
     showChanges.type = "button";
     showChanges.dataset.reviewShowChanges = "1";
+    setControlHint(showChanges, HINTS.showChanges);
     showChanges.addEventListener("click", function () {
       const issueNumber = comparisonIssueForCurrentAtom();
       if (!issueNumber) {
@@ -1562,6 +1648,7 @@
         "atom.html?id=" + encodeURIComponent(action.atomId),
         action.issueNumber
       );
+      setControlHint(link, HINTS.newContentLink);
       item.appendChild(link);
       item.appendChild(el(
         "span",
@@ -1611,8 +1698,10 @@
       filter.appendChild(option);
     });
     panel.appendChild(filter);
+    setControlHint(filter, HINTS.dashboardFilter);
     const next = el("button", "review-button", "Next changed item");
     next.type = "button";
+    setControlHint(next, HINTS.nextChangedItem);
     next.addEventListener("click", function () {
       const item = rows.find(function (row) {
         return row.status === "Changed since review" &&
@@ -1640,6 +1729,7 @@
           if (!readyThread) {
             link.href = "atom.html?id=" + encodeURIComponent(row.atom.id) + "&review=1";
           }
+          setControlHint(link, HINTS.dashboardAtomLink);
           item.appendChild(link);
           item.appendChild(el("span", "review-status", row.status));
           list.appendChild(item);
