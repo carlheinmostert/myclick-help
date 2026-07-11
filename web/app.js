@@ -1002,12 +1002,17 @@
     );
   }
 
+  function invalidatePackCache() {
+    packCache = null;
+  }
+
   window.HelpApp = {
     mountIndex,
     mountHub,
     mountAtom,
     mountArticle,
     loadPack,
+    invalidatePackCache,
     renderDiagramSnapshot,
     _test: {
       bindGlossary,

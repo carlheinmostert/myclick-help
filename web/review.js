@@ -178,8 +178,10 @@
     mediaComment: "Leave a review comment on this diagram or media.",
     fixThis: "Start a fix request for the selected text so it can be updated.",
     discussThis: "Start a discussion about the selected text, without asking for a fix yet.",
+    replaceThis: "Replace the selected text immediately in Help. Creates a closed audit issue; does not queue Build.",
     composerCancel: "Close this comment box without posting.",
     createThread: "Post this as a new review conversation on GitHub.",
+    applyReplace: "Apply this replacement to the topic text now.",
     markReviewed: "Save that you've reviewed this topic as it stands now.",
     browseAll:
       "List every review conversation on this topic. Secondary — prefer the marked text.",
@@ -403,6 +405,18 @@
     wrap.appendChild(live);
     state.liveRegion = live;
     document.body.appendChild(wrap);
+  }
+
+  function annotationTypeLabel(type) {
+    if (type === "discuss-this") return "Discuss this";
+    if (type === "replace-this") return "Replace this";
+    return "Fix this";
+  }
+
+  function annotationTypeKey(type) {
+    if (type === "discuss-this") return "discuss";
+    if (type === "replace-this") return "replace";
+    return "fix";
   }
 
   function createDrawer() {
@@ -658,8 +672,7 @@
   function threadCard(thread) {
     const card = el("article", "review-thread");
     card.dataset.issue = String(thread.number);
-    const type = thread.annotation && thread.annotation.type === "discuss-this"
-      ? "Discuss this" : "Fix this";
+    const type = annotationTypeLabel(thread.annotation && thread.annotation.type);
     const meta = el("p", "review-thread-meta", type + " · " + thread.stateLabel);
     meta.dataset.state = thread.state;
     card.appendChild(meta);
@@ -795,9 +808,7 @@
       });
       state.activeThread = Number(scopedId);
       const scoped = threads[0];
-      const type = scoped && scoped.annotation && scoped.annotation.type === "discuss-this"
-        ? "Discuss this"
-        : "Fix this";
+      const type = annotationTypeLabel(scoped && scoped.annotation && scoped.annotation.type);
       if (title) title.textContent = type + " · #" + scopedId;
       if (subtitle) {
         subtitle.textContent = "This issue only — not every comment on the topic";
@@ -937,7 +948,7 @@
 
     const mark = el("mark", "review-quote-highlight");
     mark.dataset.issue = String(issueNumber);
-    mark.dataset.reviewType = type === "discuss-this" ? "discuss" : "fix";
+    mark.dataset.reviewType = annotationTypeKey(type);
     try {
       const range = document.createRange();
       range.setStart(startNode, startOffset);
@@ -1018,10 +1029,8 @@
     if (!thread || !anchor) return;
     clearTimeout(state.previewHideTimer);
     const card = ensurePreviewCard();
-    const typeKey = thread.annotation && thread.annotation.type === "discuss-this"
-      ? "discuss"
-      : "fix";
-    const typeLabel = typeKey === "discuss" ? "Discuss this" : "Fix this";
+    const typeKey = annotationTypeKey(thread.annotation && thread.annotation.type);
+    const typeLabel = annotationTypeLabel(thread.annotation && thread.annotation.type);
     card.textContent = "";
     const type = el("span", "review-preview-type " + typeKey, typeLabel);
     card.appendChild(type);
@@ -1075,9 +1084,7 @@
       (thread.annotation && (thread.annotation.quote || thread.annotation.mediaIdentity)) ||
       "this block"
     );
-    const type = thread.annotation && thread.annotation.type === "discuss-this"
-      ? "Discuss"
-      : "Fix";
+    const type = annotationTypeLabel(thread.annotation && thread.annotation.type).replace(/ this$/, "");
     anchor.setAttribute(
       "aria-label",
       type + " comment on \u201c" + quoteLabel + "\u201d"
@@ -1150,7 +1157,7 @@
       if (!host) return;
       host.classList.add("review-media-has-comment");
       host.dataset.issue = String(thread.number);
-      host.dataset.reviewType = annotation.type === "discuss-this" ? "discuss" : "fix";
+      host.dataset.reviewType = annotationTypeKey(annotation.type);
       wireCommentAnchor(host, thread);
     });
   }
@@ -2113,22 +2120,39 @@
       toolbar.textContent = "";
       toolbar.hidden = !anchor;
       if (!anchor) return;
-      ["Fix this", "Discuss this"].forEach(function (label, index) {
+      const actions = state.comparison
+        ? ["Fix this", "Discuss this"]
+        : ["Fix this", "Discuss this", "Replace this"];
+      actions.forEach(function (label) {
         const button = el("button", "review-button", label);
         button.type = "button";
-        setControlHint(button, index ? HINTS.discussThis : HINTS.fixThis);
+        const type = label === "Discuss this"
+          ? "discuss-this"
+          : label === "Replace this"
+            ? "replace-this"
+            : "fix-this";
+        setControlHint(
+          button,
+          type === "discuss-this"
+            ? HINTS.discussThis
+            : type === "replace-this"
+              ? HINTS.replaceThis
+              : HINTS.fixThis
+        );
         button.addEventListener("click", function () {
           state.composerAnchorRect = toolbar.getBoundingClientRect();
-          openComposer(block, Object.assign(anchor, {
-            type: index ? "discuss-this" : "fix-this",
-          }));
+          if (type === "replace-this") {
+            openReplaceComposer(block, Object.assign(anchor, { type: type }));
+          } else {
+            openComposer(block, Object.assign(anchor, { type: type }));
+          }
           toolbar.hidden = true;
         });
         toolbar.appendChild(button);
       });
       const range = selection.getRangeAt(0).getBoundingClientRect();
       toolbar.style.position = "fixed";
-      toolbar.style.left = Math.max(8, Math.min(innerWidth - 220, range.left)) + "px";
+      toolbar.style.left = Math.max(8, Math.min(innerWidth - 320, range.left)) + "px";
       toolbar.style.top = Math.max(8, Math.min(innerHeight - 56, range.bottom + 8)) + "px";
       state.composerAnchorRect = range;
     });
@@ -2277,6 +2301,168 @@
     if (toolbar) toolbar.hidden = true;
     const selection = getSelection();
     if (selection && selection.removeAllRanges) selection.removeAllRanges();
+  }
+
+  function openReplaceComposer(block, selected) {
+    const anchorRect = state.composerAnchorRect;
+    closeComposer();
+    closePreview();
+    if (state.drawer && state.drawer.classList.contains("is-open")) {
+      state.drawer.classList.remove("is-open");
+      state.drawer.setAttribute("aria-hidden", "true");
+      state.drawerMode = "browse";
+      state.activeThread = null;
+    }
+    const quote = (selected && selected.quote) || "";
+    if (!quote) {
+      showError(new Error("Select the text to replace first."));
+      return;
+    }
+    const pop = el("aside", "review-composer review-replace-composer");
+    pop.setAttribute("role", "dialog");
+    pop.setAttribute("aria-label", "Replace this");
+    pop.setAttribute("aria-modal", "false");
+    const form = el("form");
+    const head = el("div", "review-composer-head");
+    head.appendChild(el("h2", "", "Replace this"));
+    form.appendChild(head);
+    form.appendChild(el("p", "review-composer-hint", "Updates the topic text immediately. Audit only — does not queue Build."));
+    const originalLabel = el("label", "", "Original");
+    const original = el("div", "review-composer-quote review-replace-original", quote);
+    original.setAttribute("aria-readonly", "true");
+    form.append(originalLabel, original);
+    const bodyLabel = el("label", "", "Replacement");
+    bodyLabel.htmlFor = "review-replace-body";
+    const textarea = el("textarea");
+    textarea.id = "review-replace-body";
+    textarea.required = true;
+    textarea.rows = 5;
+    textarea.value = quote;
+    textarea.placeholder = "New wording";
+    form.append(bodyLabel, textarea);
+    const actions = el("div", "review-actions review-composer-actions");
+    const cancel = el("button", "review-button", "Cancel");
+    cancel.type = "button";
+    setControlHint(cancel, HINTS.composerCancel);
+    cancel.addEventListener("click", function () {
+      dismissComposer();
+    });
+    const submit = el("button", "review-button review-primary", "Replace");
+    submit.type = "submit";
+    setControlHint(submit, HINTS.applyReplace);
+    actions.append(cancel, submit);
+    form.appendChild(actions);
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      const replacement = textarea.value.replace(/\u0000/g, "").trim();
+      if (!replacement) {
+        showError(new Error("Replacement text is required."));
+        return;
+      }
+      submit.disabled = true;
+      const originalLabelText = submit.textContent;
+      submit.textContent = "Replacing…";
+      const contentHashBefore = block.dataset.helpContentHash || "";
+      const snapshotBefore = block.dataset.reviewSnapshot ||
+        Core.normalize(block.textContent);
+      const atomSnapBefore = currentAtomSnapshot();
+      // Unpin the selection highlight before editing — pinned source wrappers
+      // are excluded from quote walks and would make the replace miss.
+      detachComposerConnector();
+      let optimisticOk = false;
+      try {
+        Core.replaceQuoteInBlock(
+          block,
+          quote,
+          replacement,
+          (selected && selected.prefix) || "",
+          (selected && selected.suffix) || ""
+        );
+        optimisticOk = true;
+        block.dataset.reviewSnapshot = Core.normalize(block.textContent);
+      } catch (error) {
+        submit.disabled = false;
+        submit.textContent = originalLabelText;
+        showError(error);
+        return;
+      }
+      const payload = {
+        compositionId: state.composition,
+        atomId: state.composition.indexOf("atom:") === 0 ? state.composition.slice(5) : null,
+        blockId: block.dataset.helpBlockId,
+        quote,
+        prefix: (selected && selected.prefix) || "",
+        suffix: (selected && selected.suffix) || "",
+        packVersion: state.pack.version,
+        contentHash: contentHashBefore,
+        mediaIdentity: "",
+        originalSnapshot: snapshotBefore,
+        atomSnapshot: atomSnapBefore,
+        type: "replace-this",
+        replacement,
+        comment: "",
+        pageUrl: location.href,
+      };
+      api("replace-text", { method: "POST", body: payload })
+        .then(function (result) {
+          if (result && result.block && result.block.contentHash) {
+            block.dataset.helpContentHash = result.block.contentHash;
+          } else if (result && result.atom && Array.isArray(result.atom.blocks)) {
+            const match = result.atom.blocks.find(function (entry) {
+              return entry.id === block.dataset.helpBlockId;
+            });
+            if (match && match.contentHash) {
+              block.dataset.helpContentHash = match.contentHash;
+            }
+          }
+          if (result && result.atom && state.pack) {
+            const index = (state.pack.atoms || []).findIndex(function (item) {
+              return item.id === result.atom.id;
+            });
+            if (index >= 0) {
+              state.pack.atoms[index] = Object.assign({}, state.pack.atoms[index], {
+                contentHash: result.atom.contentHash,
+                bodyHtml: result.atom.bodyHtml,
+                blocks: result.atom.blocks,
+              });
+            }
+            if (result.packVersion) state.pack.version = result.packVersion;
+          }
+          if (window.HelpApp && typeof window.HelpApp.invalidatePackCache === "function") {
+            window.HelpApp.invalidatePackCache();
+          }
+          if (state.liveRegion) {
+            state.liveRegion.textContent = "Replaced in place.";
+          }
+          dismissComposer();
+        })
+        .catch(function (error) {
+          submit.disabled = false;
+          submit.textContent = originalLabelText;
+          if (optimisticOk) {
+            try {
+              Core.replaceQuoteInBlock(
+                block,
+                replacement,
+                quote,
+                (selected && selected.prefix) || "",
+                (selected && selected.suffix) || ""
+              );
+              block.dataset.reviewSnapshot = Core.normalize(block.textContent);
+            } catch (_rollback) {
+              // Leave optimistic text; fail loud on the API error.
+            }
+          }
+          showError(error);
+        });
+    });
+    pop.appendChild(form);
+    document.body.appendChild(pop);
+    document.body.classList.add("review-composer-open");
+    syncReviewRailOpen();
+    attachComposerConnector(block, anchorRect);
+    textarea.focus();
+    textarea.select();
   }
 
   function openComposer(block, selected) {

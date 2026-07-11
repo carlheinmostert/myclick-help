@@ -15,6 +15,11 @@ from pathlib import Path
 from urllib.parse import parse_qs, quote, urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from anchored_replace import (  # noqa: E402
+    normalize as normalize_text,
+    replace_in_atom_file,
+)
 WEB = ROOT / "web"
 REPO = "carlheinmostert/myclick-help"
 REVIEW_LABEL = "help-review"
@@ -24,6 +29,8 @@ AWAITING_CARL_LABEL = "help-review:awaiting-carl"
 AWAITING_AGENT_LABEL = "help-review:awaiting-agent"
 FIX_LABEL = "help-review:fix-this"
 DISCUSS_LABEL = "help-review:discuss-this"
+REPLACE_LABEL = "help-review:replace-this"
+ANNOTATION_TYPES = {"fix-this", "discuss-this", "replace-this"}
 BODY_START = "<!-- myclick-help-review:v1\n"
 BODY_END = "\n-->"
 COMPARISON_START = "<!-- myclick-help-review-comparison:v1\n"
@@ -144,8 +151,19 @@ def validate_annotation(value: dict) -> dict:
         raise ValueError("invalid blockId")
     if not HASH_RE.fullmatch(value["contentHash"]):
         raise ValueError("invalid contentHash")
-    if value.get("type", "fix-this") not in {"fix-this", "discuss-this"}:
+    annotation_type = value.get("type", "fix-this")
+    if annotation_type not in ANNOTATION_TYPES:
         raise ValueError("invalid annotation type")
+    replacement = str(value.get("replacement") or "").replace("\0", "").strip()
+    if annotation_type == "replace-this":
+        if not replacement:
+            raise ValueError("replacement is required")
+        if len(replacement) > 4000:
+            raise ValueError("replacement is too long")
+        if str(value.get("mediaIdentity") or "").strip():
+            raise ValueError("Replace this only works on text selections")
+        if not str(value.get("quote") or "").strip():
+            raise ValueError("Replace this requires a selected quote")
     limits = {
         "quote": 4000,
         "prefix": 256,
@@ -154,6 +172,7 @@ def validate_annotation(value: dict) -> dict:
         "originalSnapshot": 16000,
         "comment": 8000,
         "pageUrl": 2048,
+        "replacement": 4000,
     }
     clean = {"schemaVersion": 1}
     for key in (
@@ -175,11 +194,92 @@ def validate_annotation(value: dict) -> dict:
         if len(content) > limits.get(key, 128):
             raise ValueError(f"{key} is too long")
         clean[key] = content
+    if annotation_type == "replace-this":
+        clean["replacement"] = replacement
+        if not clean["comment"]:
+            clean["comment"] = (
+                "Replaced in place.\n\n**Before:** "
+                + clean["quote"]
+                + "\n\n**After:** "
+                + replacement
+            )
     if value.get("atomSnapshot"):
         clean["atomSnapshot"] = validate_atom_snapshot(
             value["atomSnapshot"], clean.get("atomId")
         )
     return clean
+
+
+def load_local_pack() -> dict:
+    pack_path = WEB / "pack" / "pack.json"
+    if not pack_path.is_file():
+        raise ValueError("local Help pack is missing; run build_pack.py")
+    return json.loads(pack_path.read_text(encoding="utf-8"))
+
+
+def verify_block_hash(atom_id: str, block_id: str, content_hash: str) -> dict:
+    pack = load_local_pack()
+    atom = next((item for item in pack.get("atoms", []) if item.get("id") == atom_id), None)
+    if not atom:
+        raise ValueError(f"atom not found in local pack: {atom_id}")
+    block = next(
+        (item for item in atom.get("blocks", []) if item.get("id") == block_id),
+        None,
+    )
+    if not block:
+        raise ValueError("block is not present in the current Help pack")
+    if block.get("contentHash") != content_hash:
+        raise ValueError(
+            "block content hash has drifted — refresh the page and try Replace this again"
+        )
+    return {"pack": pack, "atom": atom, "block": block}
+
+
+def rebuild_local_pack() -> dict:
+    subprocess.run([sys.executable, str(ROOT / "scripts" / "build_pack.py")], check=True)
+    return load_local_pack()
+
+
+def apply_local_replace(value: dict) -> dict:
+    annotation = validate_annotation({**value, "type": "replace-this"})
+    atom_id = annotation.get("atomId") or ""
+    if not atom_id:
+        raise ValueError("Replace this requires an atomId")
+    verified = verify_block_hash(
+        atom_id, annotation["blockId"], annotation["contentHash"]
+    )
+    del verified  # hash check is the gate; quote match happens in replace_in_atom_file
+    replace_in_atom_file(
+        atom_id,
+        annotation["quote"],
+        annotation["replacement"],
+        annotation.get("prefix") or "",
+        annotation.get("suffix") or "",
+    )
+    pack = rebuild_local_pack()
+    atom = next((item for item in pack.get("atoms", []) if item.get("id") == atom_id), None)
+    if not atom:
+        raise ValueError("atom missing after rebuild")
+    block = next(
+        (item for item in atom.get("blocks", []) if item.get("id") == annotation["blockId"]),
+        None,
+    )
+    # Block id may churn if the paragraph changed enough; prefer same id, else report atom.
+    return {
+        "annotation": annotation,
+        "packVersion": pack.get("version"),
+        "atom": {
+            "id": atom["id"],
+            "contentHash": atom.get("contentHash"),
+            "title": atom.get("title"),
+            "bodyHtml": atom.get("bodyHtml"),
+            "blocks": atom.get("blocks") or [],
+        },
+        "block": block,
+        "beforeQuote": normalize_text(annotation["quote"]),
+        "afterQuote": normalize_text(annotation["replacement"]),
+        "appliedLocally": True,
+    }
 
 
 def comparison_child_annotation(value: dict, comparison: dict) -> dict:
@@ -541,10 +641,18 @@ def thread_for_created_issue(issue: dict) -> dict:
         raise ValueError("created review issue is missing annotation metadata")
     annotation["comment"] = parse_reviewer_note(issue.get("body") or "")
     ownership = thread_ownership(issue)
+    if issue.get("state") == "closed":
+        state_label = "Resolved"
+    elif ownership["awaitingCarl"]:
+        state_label = "Ready for your review"
+    elif ownership["awaitingAgent"]:
+        state_label = "Awaiting agent"
+    else:
+        state_label = "Open conversation"
     return {
         "number": issue["number"],
         "state": issue["state"],
-        "stateLabel": "Awaiting agent",
+        "stateLabel": state_label,
         "url": issue["html_url"],
         "author": {
             "login": issue["user"]["login"],
@@ -777,18 +885,22 @@ def require_review_issue(number: int) -> dict:
         and ID_RE.fullmatch(str(annotation.get("compositionId") or ""))
         and BLOCK_RE.fullmatch(str(annotation.get("blockId") or ""))
         and HASH_RE.fullmatch(str(annotation.get("contentHash") or ""))
-        and annotation.get("type") in {"fix-this", "discuss-this"}
+        and annotation.get("type") in ANNOTATION_TYPES
     )
     valid_type = bool(
         annotation
         and (
             (
                 annotation.get("type") == "fix-this"
-                and "help-review:fix-this" in labels
+                and FIX_LABEL in labels
             )
             or (
                 annotation.get("type") == "discuss-this"
-                and "help-review:discuss-this" in labels
+                and DISCUSS_LABEL in labels
+            )
+            or (
+                annotation.get("type") == "replace-this"
+                and REPLACE_LABEL in labels
             )
         )
     )
@@ -1020,17 +1132,21 @@ class Handler(SimpleHTTPRequestHandler):
                 else:
                     annotation = validate_annotation(value)
                 ensure_label(REVIEW_LABEL, "2f6f6a", "Help Review Mode conversation")
-                type_label = (
-                    "help-review:discuss-this"
-                    if annotation["type"] == "discuss-this"
-                    else "help-review:fix-this"
-                )
+                if annotation["type"] == "discuss-this":
+                    type_label = DISCUSS_LABEL
+                elif annotation["type"] == "replace-this":
+                    type_label = REPLACE_LABEL
+                else:
+                    type_label = FIX_LABEL
                 ensure_label(type_label, "b45a2a", "Help review annotation type")
-                ensure_label(
-                    AWAITING_AGENT_LABEL,
-                    "4f6d9a",
-                    "The next reply or change belongs to the agent",
-                )
+                labels = [REVIEW_LABEL, type_label]
+                if annotation["type"] != "replace-this":
+                    ensure_label(
+                        AWAITING_AGENT_LABEL,
+                        "4f6d9a",
+                        "The next reply or change belongs to the agent",
+                    )
+                    labels.append(AWAITING_AGENT_LABEL)
                 quote_text = (
                     annotation.get("quote")
                     or annotation.get("mediaIdentity")
@@ -1042,10 +1158,17 @@ class Handler(SimpleHTTPRequestHandler):
                     {
                         "title": f"[Help review] {annotation.get('atomId') or annotation['compositionId']}: {quote_text[:72]}",
                         "body": issue_body(annotation),
-                        "labels": [REVIEW_LABEL, type_label, AWAITING_AGENT_LABEL],
+                        "labels": labels,
                     },
                 )
-                if annotation.get("type") == "discuss-this":
+                if annotation.get("type") == "replace-this":
+                    gh(
+                        "PATCH",
+                        f"/repos/{REPO}/issues/{issue['number']}",
+                        {"state": "closed", "state_reason": "completed"},
+                    )
+                    issue["state"] = "closed"
+                elif annotation.get("type") == "discuss-this":
                     try:
                         workflow_cli(
                             "request-discuss",
@@ -1060,6 +1183,48 @@ class Handler(SimpleHTTPRequestHandler):
                         "number": issue["number"],
                         "url": issue["html_url"],
                         "thread": thread_for_created_issue(issue),
+                    },
+                )
+            if action == "replace-text":
+                applied = apply_local_replace(value)
+                annotation = applied["annotation"]
+                ensure_label(REVIEW_LABEL, "2f6f6a", "Help Review Mode conversation")
+                ensure_label(
+                    REPLACE_LABEL,
+                    "6b7280",
+                    "Immediate in-place text replacement (audit only)",
+                )
+                quote_text = annotation.get("quote") or "whole block"
+                issue = gh(
+                    "POST",
+                    f"/repos/{REPO}/issues",
+                    {
+                        "title": (
+                            f"[Help review] {annotation.get('atomId') or annotation['compositionId']}"
+                            f": replace {quote_text[:56]}"
+                        ),
+                        "body": issue_body(annotation),
+                        "labels": [REVIEW_LABEL, REPLACE_LABEL],
+                    },
+                )
+                gh(
+                    "PATCH",
+                    f"/repos/{REPO}/issues/{issue['number']}",
+                    {"state": "closed", "state_reason": "completed"},
+                )
+                issue["state"] = "closed"
+                return self.json_response(
+                    HTTPStatus.CREATED,
+                    {
+                        "number": issue["number"],
+                        "url": issue["html_url"],
+                        "thread": thread_for_created_issue(issue),
+                        "appliedLocally": True,
+                        "packVersion": applied["packVersion"],
+                        "atom": applied["atom"],
+                        "block": applied["block"],
+                        "beforeQuote": applied["beforeQuote"],
+                        "afterQuote": applied["afterQuote"],
                     },
                 )
             if action == "close-thread":

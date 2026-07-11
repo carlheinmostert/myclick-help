@@ -34,7 +34,8 @@ Help Review Mode lets an approved reviewer annotate the rendered Help without tu
 
 Private GitHub issues are the durable store. The Review drawer renders the original annotation and every reply inline, so the normal review conversation does not require leaving Help.
 
-- One normal issue per annotation, labelled `help-review` and either `help-review:fix-this` or `help-review:discuss-this`.
+- One normal issue per annotation, labelled `help-review` and either `help-review:fix-this`, `help-review:discuss-this`, or `help-review:replace-this`.
+- **Replace this** creates a closed audit issue immediately (before/after in the body). It never receives `awaiting-agent` / `awaiting-carl` and does not enter Fix/Build queues.
 - Agent replies are ordinary issue comments.
 - Authenticated reviewers can post ordinary issue comments from the drawer. The same guarded endpoint is used by local `gh` mode and live OAuth mode.
 - `help-review:ready` means the agent reply/change is ready for the reviewer.
@@ -75,6 +76,8 @@ Every review issue begins with a machine-readable HTML comment:
   "pageUrl": "https://myclick.camera/help/atom.html?id=what-myclick-is"
 }
 ```
+
+For immediate replacements, `type` is `replace-this` and the metadata also carries `replacement` (the new wording). The human note records before/after; the issue is closed as soon as it is created.
 
 The human note and quoted original snapshot follow as Markdown. New atom comments include the complete atom snapshot, including title and intended hub ids; older v1 issues remain readable and receive a full snapshot when their next Ready batch is recorded. API validation constrains ids, hashes, sizes, annotation types, target repository, replies, and close transitions. Before either a reply or close mutation, the API fetches the target issue and verifies the private repository's schema metadata plus `help-review` and annotation-type labels. System and ordinary issues are rejected.
 
@@ -148,7 +151,7 @@ Comments live on the marked text. The primary path is not a global comments dump
 1. Open threads highlight their quoted range on the atom body (Fix and Discuss use distinct mark colours). Inline `#N` pins are off — the issue number appears in the hover preview meta only.
 2. Hover or focus a mark to open an in-context preview card: quote, Fix/Discuss type, one-line summary, author/time, and **Open thread**.
 3. **Open thread** opens the right drawer scoped to that one issue. Clicking a mark never dumps every conversation on the atom.
-4. New comments: select text → **Fix this** / **Discuss this** → a fixed right-gutter composer (same rail as the thread drawer; always in viewport with Cancel / Create thread reachable without scrolling). The selected quote stays in the panel; a dashed connector may point back to the selection when the pin is reliable. Click outside the composer or press Escape cancels compose (thread drawer stays until explicit close). After create, the sticky mark appears and the scoped drawer opens for that issue.
+4. New comments: select text → **Fix this** / **Discuss this** / **Replace this** → a fixed right-gutter composer (same rail as the thread drawer; always in viewport with Cancel / Create thread reachable without scrolling). The selected quote stays in the panel; a dashed connector may point back to the selection when the pin is reliable. Click outside the composer or press Escape cancels compose (thread drawer stays until explicit close). After Fix/Discuss create, the sticky mark appears and the scoped drawer opens for that issue. **Replace this** shows the original quote read-only plus an editable replacement field; on submit it updates the visible atom body immediately (optimistic), writes the change into the atom markdown source on local Review (`:8767`), rebuilds the pack so refresh keeps it, and files a closed `replace-this` audit issue. Anchored replace fails loud if the quote is missing or the block hash drifted. Production/OAuth Review still records the audit issue but does not edit the live published pack — shipping that edit still goes through the normal Help Publish / branch merge path. Replace this is not offered on comparison After panes.
 5. Atom bar **Browse all** is a quiet secondary escape hatch that lists every thread on the topic (orphans / triage). It replaces the old primary **Open comments** control.
 6. Atom bar also exposes **Build**, **Publish**, and **Mark reviewed**. Build queues open Fix this work for this atom; Publish ships the approved batch; Mark reviewed only stamps the baseline.
 

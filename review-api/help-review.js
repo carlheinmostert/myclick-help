@@ -5,6 +5,7 @@ const {
   authorizeCollaborator,
   createThread,
   createComparisonThread,
+  replaceText,
   listThreadSummaries,
   listThreads,
   getThread,
@@ -226,6 +227,9 @@ module.exports = async function handler(req, res) {
         url: issue.html_url,
         thread: threadForCreatedIssue(issue),
       });
+    }
+    if (action === "replace-text" && req.method === "POST") {
+      return send(res, 201, await replaceText(auth.token, body(req), auth.user));
     }
     if (action === "reply-thread" && req.method === "POST") {
       const input = body(req);

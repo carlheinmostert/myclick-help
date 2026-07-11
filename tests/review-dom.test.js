@@ -1303,6 +1303,61 @@ async function mountAtomReview(options = {}) {
         },
       };
     }
+    if (action === "replace-text" && init.method === "POST") {
+      const body = JSON.parse(init.body);
+      if (options.replaceError) {
+        return response({ error: options.replaceError }, false);
+      }
+      const closed = {
+        number: 88,
+        state: "closed",
+        stateLabel: "Resolved",
+        awaitingAgent: false,
+        awaitingCarl: false,
+        url: "https://github.com/carlheinmostert/myclick-help/issues/88",
+        createdAt: "2026-07-11T09:05:00Z",
+        author: { login: "reviewer", association: "owner" },
+        annotation: {
+          atomId: atom.id,
+          blockId: body.blockId,
+          type: "replace-this",
+          quote: body.quote,
+          replacement: body.replacement,
+          comment: body.comment || "Replaced in place.",
+          originalSnapshot: body.originalSnapshot,
+          prefix: body.prefix || "",
+          suffix: body.suffix || "",
+        },
+        comments: [],
+      };
+      return {
+        ok: true,
+        status: 201,
+        async json() {
+          return {
+            number: 88,
+            url: closed.url,
+            thread: closed,
+            appliedLocally: true,
+            packVersion: "test-replaced",
+            block: {
+              id: body.blockId,
+              contentHash: "replaced-hash",
+            },
+            atom: {
+              id: atom.id,
+              contentHash: "atom-replaced",
+              bodyHtml: atom.bodyHtml,
+              blocks: (atom.blocks || []).map((entry) =>
+                entry.id === body.blockId
+                  ? { ...entry, contentHash: "replaced-hash" }
+                  : entry
+              ),
+            },
+          };
+        },
+      };
+    }
     if (action === "close-thread" && init.method === "POST") {
       if (options.closeError) {
         return response({ error: options.closeError }, false);
@@ -2075,4 +2130,173 @@ test("quote marks paint from item summaries without waiting on dashboard or atom
     "Mark must remain after secondary chrome finishes"
   );
   dom.window.close();
+});
+
+test("selection toolbar offers Replace this and applies optimistic text", async () => {
+  const mounted = await mountAtomReview({ threads: [] });
+  const { window } = mounted;
+  await waitFor(
+    () => window.document.documentElement.classList.contains("review-mode"),
+    "Review Mode did not enable"
+  );
+  const block = window.document.querySelector('[data-help-block-id="b-change000001"]');
+  const text = block.firstChild;
+  const full = text.textContent;
+  const quoteStart = full.indexOf("every active Click");
+  assert.ok(quoteStart >= 0, "fixture text must include the target quote");
+  const range = window.document.createRange();
+  range.setStart(text, quoteStart);
+  range.setEnd(text, quoteStart + "every active Click".length);
+  range.getBoundingClientRect = () => ({
+    left: 40, bottom: 80, top: 60, right: 120, width: 80, height: 20,
+  });
+  const selection = window.getSelection();
+  selection.removeAllRanges();
+  selection.addRange(range);
+  window.document.dispatchEvent(new window.Event("selectionchange"));
+  const toolbar = await waitFor(
+    () => window.document.querySelector(".review-selection-toolbar"),
+    "Selection toolbar did not appear"
+  );
+  assert.deepEqual(
+    Array.from(toolbar.querySelectorAll("button")).map((button) => button.textContent),
+    ["Fix this", "Discuss this", "Replace this"]
+  );
+  const replaceButton = Array.from(toolbar.querySelectorAll("button"))
+    .find((button) => button.textContent === "Replace this");
+  replaceButton.click();
+  const composer = await waitFor(
+    () => window.document.querySelector(".review-replace-composer"),
+    "Replace composer did not open"
+  );
+  assert.match(composer.textContent, /Replace this/);
+  assert.equal(
+    composer.querySelector(".review-replace-original").textContent.trim(),
+    "every active Click"
+  );
+  const textarea = composer.querySelector("textarea");
+  textarea.value = "every trusted Click";
+  composer.querySelector("form").dispatchEvent(
+    new window.Event("submit", { bubbles: true, cancelable: true })
+  );
+  await waitFor(
+    () => mounted.requests.some((entry) => entry.action === "replace-text"),
+    "replace-text was not posted"
+  );
+  assert.match(block.textContent, /every trusted Click/);
+  assert.doesNotMatch(block.textContent, /every active Click/);
+  const request = mounted.requests.find((entry) => entry.action === "replace-text");
+  assert.equal(request.body.type, "replace-this");
+  assert.equal(request.body.replacement, "every trusted Click");
+  assert.equal(request.body.quote, "every active Click");
+  await waitFor(
+    () => window.document.querySelector(".review-replace-composer") === null,
+    "Replace composer did not close after success"
+  );
+  assert.equal(block.dataset.helpContentHash, "replaced-hash");
+  mounted.dom.window.close();
+});
+
+test("Replace this fails loud when the quote is gone and does not post", async () => {
+  const mounted = await mountAtomReview({ threads: [] });
+  const { window } = mounted;
+  await waitFor(
+    () => window.document.documentElement.classList.contains("review-mode"),
+    "Review Mode did not enable"
+  );
+  const block = window.document.querySelector('[data-help-block-id="b-change000001"]');
+  const text = block.firstChild;
+  const range = window.document.createRange();
+  range.setStart(text, 0);
+  range.setEnd(text, 8);
+  range.getBoundingClientRect = () => ({
+    left: 40, bottom: 80, top: 60, right: 120, width: 80, height: 20,
+  });
+  const selection = window.getSelection();
+  selection.removeAllRanges();
+  selection.addRange(range);
+  window.document.dispatchEvent(new window.Event("selectionchange"));
+  const replaceButton = await waitFor(
+    () => Array.from(window.document.querySelectorAll(".review-selection-toolbar button"))
+      .find((button) => button.textContent === "Replace this"),
+    "Replace this button missing"
+  );
+  replaceButton.click();
+  const composer = await waitFor(
+    () => window.document.querySelector(".review-replace-composer"),
+    "Replace composer did not open"
+  );
+  // Drift the DOM so the anchored quote no longer exists before submit.
+  block.textContent = "Completely different wording.";
+  composer.querySelector("textarea").value = "new wording";
+  composer.querySelector("form").dispatchEvent(
+    new window.Event("submit", { bubbles: true, cancelable: true })
+  );
+  await new Promise((resolve) => setTimeout(resolve, 30));
+  assert.equal(
+    mounted.requests.some((entry) => entry.action === "replace-text"),
+    false,
+    "Failed anchored replace must not call the API"
+  );
+  assert.match(
+    window.document.body.textContent,
+    /not found|drifted|required/i
+  );
+  mounted.dom.window.close();
+});
+
+test("thread drawer body scrolls so footer actions stay reachable", async () => {
+  const longComment = "Line of conversation.\n".repeat(40);
+  const mounted = await mountAtomReview({
+    threads: [{
+      number: 41,
+      state: "open",
+      stateLabel: "Awaiting agent",
+      awaitingAgent: true,
+      awaitingCarl: false,
+      url: "https://github.com/carlheinmostert/myclick-help/issues/41",
+      createdAt: "2026-07-11T08:00:00Z",
+      author: { login: "reviewer", association: "owner" },
+      annotation: {
+        atomId: "viewfinder-chip",
+        blockId: "b-change000001",
+        type: "fix-this",
+        quote: "every active Click",
+        comment: longComment,
+        originalSnapshot: "The chip shows every active Click.",
+      },
+      comments: [
+        {
+          id: 1,
+          body: longComment,
+          createdAt: "2026-07-11T08:10:00Z",
+          author: { login: "agent", association: "member" },
+        },
+      ],
+      commentsLoaded: true,
+    }],
+  });
+  const { window } = mounted;
+  const mark = await waitFor(
+    () => window.document.querySelector('mark.review-quote-highlight[data-issue="41"]'),
+    "Mark did not appear"
+  );
+  mark.click();
+  const drawer = await waitFor(
+    () => window.document.querySelector(".review-drawer.is-open"),
+    "Drawer did not open"
+  );
+  const body = drawer.querySelector(".review-drawer-body");
+  const style = window.getComputedStyle(body);
+  assert.equal(style.overflowY, "auto");
+  assert.match(drawer.textContent, /Delete/);
+  assert.match(drawer.textContent, /View on GitHub/);
+  const drawerStyle = window.getComputedStyle(drawer);
+  assert.equal(drawerStyle.overflow, "hidden");
+  assert.equal(style.overflowY, "auto");
+  assert.ok(
+    body.scrollHeight >= body.clientHeight,
+    "Drawer body must be the scroll container for long threads"
+  );
+  mounted.dom.window.close();
 });

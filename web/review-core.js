@@ -81,6 +81,151 @@
     return null;
   }
 
+  function collectBlockTextNodes(block) {
+    const textNodes = [];
+    if (!block) return textNodes;
+    const doc = block.ownerDocument || document;
+    const NodeFilterRef = (doc.defaultView && doc.defaultView.NodeFilter) || NodeFilter;
+    const walker = doc.createTreeWalker(block, NodeFilterRef.SHOW_TEXT, {
+      acceptNode: function (node) {
+        const parent = node.parentElement;
+        if (!parent) return NodeFilterRef.FILTER_REJECT;
+        if (parent.closest(
+          "mark.review-quote-highlight,.review-block-comment,.review-comment-preview,.review-composer-source"
+        )) {
+          return NodeFilterRef.FILTER_REJECT;
+        }
+        return NodeFilterRef.FILTER_ACCEPT;
+      },
+    });
+    let node;
+    while ((node = walker.nextNode())) {
+      if (node.textContent) textNodes.push(node);
+    }
+    return textNodes;
+  }
+
+  function locateQuoteOffsets(block, quote, prefix, suffix) {
+    const textNodes = collectBlockTextNodes(block);
+    if (!textNodes.length) return null;
+    const raw = textNodes.map(function (entry) { return entry.textContent || ""; }).join("");
+    const needle = normalize(quote || "");
+    if (!needle) return null;
+
+    let start = raw.indexOf(String(quote || ""));
+    let length = String(quote || "").length;
+    if (start < 0) {
+      const normalizedChars = [];
+      const rawIndexForNormalized = [];
+      let pendingSpace = false;
+      let started = false;
+      for (let i = 0; i < raw.length; i += 1) {
+        const ch = raw.charAt(i);
+        if (/\s/.test(ch)) {
+          if (started) pendingSpace = true;
+          continue;
+        }
+        if (pendingSpace) {
+          normalizedChars.push(" ");
+          rawIndexForNormalized.push(i);
+          pendingSpace = false;
+        }
+        normalizedChars.push(ch);
+        rawIndexForNormalized.push(i);
+        started = true;
+      }
+      const normalized = normalizedChars.join("");
+      let hit = normalized.indexOf(needle);
+      const hits = [];
+      while (hit >= 0) {
+        hits.push(hit);
+        hit = normalized.indexOf(needle, hit + 1);
+      }
+      if (!hits.length) return null;
+      const normPrefix = normalize(prefix || "");
+      const normSuffix = normalize(suffix || "");
+      const matched = hits.filter(function (offset) {
+        const before = normalized.slice(0, offset).replace(/\s+$/, "");
+        const after = normalized.slice(offset + needle.length).replace(/^\s+/, "");
+        return (!normPrefix || before.endsWith(normPrefix)) &&
+          (!normSuffix || after.startsWith(normSuffix));
+      });
+      if (matched.length !== 1) return null;
+      start = rawIndexForNormalized[matched[0]];
+      const endRaw = rawIndexForNormalized[matched[0] + needle.length - 1];
+      length = endRaw - start + 1;
+    }
+
+    if (start < 0 || length < 1) return null;
+    let seen = 0;
+    let startNode = null;
+    let startOffset = 0;
+    let endNode = null;
+    let endOffset = 0;
+    for (let i = 0; i < textNodes.length; i += 1) {
+      const entry = textNodes[i];
+      const entryLength = (entry.textContent || "").length;
+      if (!startNode && start < seen + entryLength) {
+        startNode = entry;
+        startOffset = start - seen;
+      }
+      if (startNode && start + length <= seen + entryLength) {
+        endNode = entry;
+        endOffset = start + length - seen;
+        break;
+      }
+      seen += entryLength;
+    }
+    if (!startNode || !endNode) return null;
+    return { startNode, startOffset, endNode, endOffset };
+  }
+
+  function cleanEmptyGlossaryWrappers(block) {
+    if (!block) return;
+    Array.from(block.querySelectorAll(".glossary-term")).forEach(function (node) {
+      if (!(node.textContent || "").trim()) node.remove();
+    });
+    block.normalize();
+  }
+
+  function replaceQuoteInBlock(block, quote, replacement, prefix, suffix) {
+    const located = locateQuoteOffsets(block, quote, prefix, suffix);
+    if (!located) {
+      throw new Error("selected quote was not found in this block (hash may have drifted)");
+    }
+    const next = String(replacement == null ? "" : replacement);
+    if (!next) throw new Error("replacement text is required");
+    if (normalize(quote) === normalize(next)) {
+      throw new Error("replacement is identical to the selected text");
+    }
+
+    const doc = block.ownerDocument || document;
+    const range = doc.createRange();
+    range.setStart(located.startNode, located.startOffset);
+    range.setEnd(located.endNode, located.endOffset);
+
+    // Prefer editing inside an intact glossary term when the whole selection lives there.
+    const startEl = located.startNode.parentElement;
+    const endEl = located.endNode.parentElement;
+    const glossary = startEl && startEl.closest(".glossary-term");
+    if (
+      glossary &&
+      glossary === (endEl && endEl.closest(".glossary-term")) &&
+      glossary.contains(located.startNode) &&
+      glossary.contains(located.endNode)
+    ) {
+      range.deleteContents();
+      range.insertNode(doc.createTextNode(next));
+      cleanEmptyGlossaryWrappers(block);
+      return block;
+    }
+
+    range.deleteContents();
+    range.insertNode(doc.createTextNode(next));
+    cleanEmptyGlossaryWrappers(block);
+    return block;
+  }
+
   function tokens(value) {
     return String(value || "").match(/\s+|[\p{L}\p{N}_]+|[^\s\p{L}\p{N}_]/gu) || [];
   }
@@ -432,6 +577,8 @@
     captureQuote,
     captureSelection,
     resolveAnchor,
+    locateQuoteOffsets,
+    replaceQuoteInBlock,
     diffWords,
     changedBlocks,
     alignAtomBlocks,

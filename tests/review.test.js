@@ -383,6 +383,60 @@ test("annotation validation rejects arbitrary repo-shaped input", () => {
   );
 });
 
+test("replace-this annotation requires replacement and auto-fills the note", () => {
+  const annotation = Store.validateAnnotation({
+    compositionId: "atom:what-myclick-is",
+    atomId: "what-myclick-is",
+    blockId: "b-123456789abc",
+    quote: "myClick helps",
+    prefix: "",
+    suffix: "",
+    packVersion: "0.4.0",
+    contentHash: "a".repeat(64),
+    originalSnapshot: "myClick helps parents.",
+    type: "replace-this",
+    replacement: "myClick supports",
+    comment: "",
+    pageUrl: "http://localhost/help",
+  });
+  assert.equal(annotation.type, "replace-this");
+  assert.equal(annotation.replacement, "myClick supports");
+  assert.match(annotation.comment, /Before/);
+  assert.match(annotation.comment, /After/);
+  assert.throws(
+    () => Store.validateAnnotation({
+      compositionId: "atom:what-myclick-is",
+      atomId: "what-myclick-is",
+      blockId: "b-123456789abc",
+      quote: "myClick",
+      packVersion: "0.4.0",
+      contentHash: "a".repeat(64),
+      originalSnapshot: "myClick",
+      type: "replace-this",
+      replacement: "",
+      comment: "x",
+    }),
+    /replacement|required field/
+  );
+});
+
+test("replaceQuoteInBlock updates text and preserves glossary wrappers", () => {
+  const { JSDOM } = require("jsdom");
+  const dom = new JSDOM(
+    "<p data-help-block-id=\"b-1\">Join a " +
+      "<span class=\"glossary-term\" data-glossary-id=\"click\">Click</span> today.</p>"
+  );
+  const block = dom.window.document.querySelector("p");
+  Core.replaceQuoteInBlock(block, "Click", "circle");
+  assert.match(block.textContent, /Join a circle today/);
+  assert.ok(block.querySelector(".glossary-term"));
+  assert.equal(block.querySelector(".glossary-term").textContent, "circle");
+  assert.throws(
+    () => Core.replaceQuoteInBlock(block, "missing quote", "x"),
+    /not found|drifted/
+  );
+});
+
 test("issue metadata round trips and session is authenticated encryption", () => {
   const annotation = Store.validateAnnotation({
     compositionId: "atom:what-myclick-is",

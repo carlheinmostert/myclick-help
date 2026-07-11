@@ -8,11 +8,13 @@ const LABELS = {
   review: "help-review",
   fix: "help-review:fix-this",
   discuss: "help-review:discuss-this",
+  replace: "help-review:replace-this",
   ready: "help-review:ready",
   awaitingCarl: "help-review:awaiting-carl",
   awaitingAgent: "help-review:awaiting-agent",
   system: "help-review:system",
 };
+const ANNOTATION_TYPES = ["fix-this", "discuss-this", "replace-this"];
 const WORKFLOW_ISSUE_TITLE = "[Help review] Workflow requests";
 const WORKFLOW_EVENT = "help-review-workflow";
 const ID = /^[a-z0-9][a-z0-9:-]{0,127}$/;
@@ -49,9 +51,26 @@ function validateAnnotation(input) {
   if (!ID.test(compositionId)) throw new Error("invalid compositionId");
   if (atomId && !ID.test(atomId)) throw new Error("invalid atomId");
   if (!BLOCK_ID.test(blockId)) throw new Error("invalid blockId");
-  if (!["fix-this", "discuss-this"].includes(type)) throw new Error("invalid annotation type");
+  if (!ANNOTATION_TYPES.includes(type)) throw new Error("invalid annotation type");
   const contentHash = cleanString(input.contentHash, 64, true);
   if (!HASH.test(contentHash)) throw new Error("invalid contentHash");
+  const replacement = type === "replace-this"
+    ? cleanString(input.replacement, 4000, true)
+    : cleanString(input.replacement, 4000, false);
+  if (type === "replace-this") {
+    if (cleanString(input.mediaIdentity, 256, false)) {
+      throw new Error("Replace this only works on text selections");
+    }
+    if (!cleanString(input.quote, 4000, true)) {
+      throw new Error("Replace this requires a selected quote");
+    }
+  }
+  const comment = type === "replace-this" && !cleanString(input.comment, 8000, false)
+    ? "Replaced in place.\n\n**Before:** " +
+      cleanString(input.quote, 4000, true) +
+      "\n\n**After:** " +
+      replacement
+    : cleanString(input.comment, 8000, true);
   const annotation = {
     schemaVersion: 1,
     compositionId,
@@ -65,9 +84,10 @@ function validateAnnotation(input) {
     contentHash,
     originalSnapshot: cleanString(input.originalSnapshot, 16000, true),
     type,
-    comment: cleanString(input.comment, 8000, true),
+    comment,
     pageUrl: cleanString(input.pageUrl, 2048, false),
   };
+  if (replacement) annotation.replacement = replacement;
   if (atomId && input.atomSnapshot) {
     annotation.atomSnapshot = validateAtomSnapshot(input.atomSnapshot, atomId);
   }
@@ -514,6 +534,7 @@ async function ensureLabels(token) {
     [LABELS.review, "2f6f6a", "Help Review Mode conversation"],
     [LABELS.fix, "b45a2a", "Reviewer requested a content change"],
     [LABELS.discuss, "4f6d9a", "Reviewer requested discussion"],
+    [LABELS.replace, "6b7280", "Immediate in-place text replacement (audit only)"],
     [LABELS.ready, "3c7a57", "Agent change or reply is ready for reviewer"],
     [LABELS.awaitingCarl, "b42318", "The next reply or review action belongs to Carl"],
     [LABELS.awaitingAgent, "4f6d9a", "The next reply or change belongs to the agent"],
@@ -531,23 +552,33 @@ async function ensureLabels(token) {
   }
 }
 
+function typeLabelFor(type) {
+  if (type === "discuss-this") return LABELS.discuss;
+  if (type === "replace-this") return LABELS.replace;
+  return LABELS.fix;
+}
+
 async function createThread(token, annotation, requester) {
   invalidateReviewCaches();
   const value = validateAnnotation(annotation);
   await ensureLabels(token);
+  const labels = [LABELS.review, typeLabelFor(value.type)];
+  if (value.type !== "replace-this") labels.push(LABELS.awaitingAgent);
   const issue = await github(token, "/repos/" + REPO + "/issues", {
     method: "POST",
     body: {
       title: titleFor(value),
       body: issueBody(value),
-      labels: [
-        LABELS.review,
-        value.type === "fix-this" ? LABELS.fix : LABELS.discuss,
-        LABELS.awaitingAgent,
-      ],
+      labels,
     },
   });
-  if (value.type === "discuss-this" && value.atomId) {
+  if (value.type === "replace-this") {
+    await github(token, "/repos/" + REPO + "/issues/" + issue.number, {
+      method: "PATCH",
+      body: { state: "closed", state_reason: "completed" },
+    });
+    issue.state = "closed";
+  } else if (value.type === "discuss-this" && value.atomId) {
     try {
       await requestDiscussReply(token, issue.number, requester || { login: "reviewer" });
     } catch (_) {
@@ -555,6 +586,23 @@ async function createThread(token, annotation, requester) {
     }
   }
   return issue;
+}
+
+async function replaceText(token, input, requester) {
+  // Production/OAuth path: durable audit issue only. Local Review applies the
+  // markdown edit + pack rebuild in scripts/local_review_server.py.
+  const annotation = validateAnnotation({
+    ...input,
+    type: "replace-this",
+  });
+  if (!annotation.atomId) throw new Error("Replace this requires an atomId");
+  const issue = await createThread(token, annotation, requester);
+  return {
+    number: issue.number,
+    url: issue.html_url,
+    thread: threadForCreatedIssue(issue),
+    appliedLocally: false,
+  };
 }
 
 async function createComparisonThread(token, input) {
@@ -817,11 +865,12 @@ async function requireReviewThread(token, number) {
     ID.test(String(annotation.compositionId || "")) &&
     BLOCK_ID.test(String(annotation.blockId || "")) &&
     HASH.test(String(annotation.contentHash || "")) &&
-    ["fix-this", "discuss-this"].includes(annotation.type);
+    ANNOTATION_TYPES.includes(annotation.type);
   const validType =
     annotation &&
     ((annotation.type === "fix-this" && labels.has(LABELS.fix)) ||
-      (annotation.type === "discuss-this" && labels.has(LABELS.discuss)));
+      (annotation.type === "discuss-this" && labels.has(LABELS.discuss)) ||
+      (annotation.type === "replace-this" && labels.has(LABELS.replace)));
   if (
     !validSchema ||
     !labels.has(LABELS.review) ||
@@ -1335,6 +1384,7 @@ module.exports = {
   authorizeCollaborator,
   createThread,
   createComparisonThread,
+  replaceText,
   listThreadSummaries,
   listThreads,
   getThread,
