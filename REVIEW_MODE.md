@@ -150,6 +150,7 @@ Comments live on the marked text. The primary path is not a global comments dump
 3. **Open thread** opens the right drawer scoped to that one issue. Clicking a mark never dumps every conversation on the atom.
 4. New comments: select text → **Fix this** / **Discuss this** → an anchored composer popover beside the selection (not a centered modal). After create, the sticky mark appears and the scoped drawer opens for that issue.
 5. Atom bar **Browse all** is a quiet secondary escape hatch that lists every thread on the topic (orphans / triage). It replaces the old primary **Open comments** control.
+6. Atom bar also exposes **Build**, **Publish**, and **Mark reviewed**. Build queues open Fix this work for this atom; Publish ships the approved batch; Mark reviewed only stamps the baseline.
 
 ## Review baselines
 
@@ -167,12 +168,16 @@ Changes are cumulative from the last explicit baseline. Only changed blocks rece
 
 ## Workflow
 
-1. Reviewer creates a `Fix this` or `Discuss this` thread.
-2. Invoke `help-handle-comments`.
-3. Fixes go to one Help branch/PR and preview; discussions receive an issue reply.
-4. Agent records structured comparison metadata from the exact preview pack, comments with the human summary, then adds `help-review:ready`.
-5. Reviewer opens the full-atom comparison from the drawer or notification spine, reads and replies in-panel, and accepts by closing the thread in Review Mode. This comparison-thread state is the content-approval record. **View on GitHub** remains a secondary escape hatch.
-6. Carl explicitly invokes `help-publish-approved` in chat as a separate action. Closing the final thread never merges or publishes automatically.
+1. Reviewer creates a `Fix this` or `Discuss this` thread on the atom.
+2. **Discuss this** is answered in-thread (queued for the agent immediately — it does not wait for Build). After the answer, the reviewer can **Fix it now** to promote that discussion into a `Fix this` brief.
+3. **Build** (atom chrome) queues atom-scoped `help-handle-comments` for open **Fix this** only on this atom → Help PR + preview → Ready for review. Status chips: Queued for agent / Building / Ready. Honest timing: usually ~10–15 minutes. Build does **not** publish.
+4. Reviewer opens **Show changes**, accepts by resolving Ready threads.
+5. **Publish** (atom chrome) queues `help-publish-approved` for the approved batch PR that carries this atom’s accepted fixes → live Help. Honest timing: usually ~3–8 minutes. Disabled until every Fix this thread in that batch is closed.
+6. **Mark reviewed** remains a baseline stamp only — it never merges or publishes.
+
+Chat slash commands `/help-handle-comments` and `/help-publish-approved` remain valid. The atom chrome buttons write a durable request into the `[Help review] Workflow requests` system issue and fire `repository_dispatch` (`help-review-workflow`). A watching agent picks up **Queued for agent** work; v1 does not claim an unattended cloud rewriter.
+
+Prefer **one Help PR per atom Build** so Publish “this topic” stays truthful. Live Help is always a full pack; “Publish this topic” means publish the approved batch PR for that atom’s accepted changes.
 
 GitHub PR approval is not a workflow state. Carl never needs to use **Review changes → Approve**, and agents must never ask him to approve a Help PR in GitHub. The PR exists for implementation plumbing, checks, merge mechanics, and audit history.
 

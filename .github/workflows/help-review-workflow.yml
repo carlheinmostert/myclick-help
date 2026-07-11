@@ -1,0 +1,76 @@
+name: Help review workflow queue
+
+# Durable Build / Publish / Discuss requests from Review Mode.
+# The Review API writes a request into the system workflow issue and fires
+# repository_dispatch. A watching agent (or Cursor session) picks up queued
+# requests and runs help-handle-comments / help-publish-approved with atom scope.
+# This workflow is an honest queue signal — it does not rewrite Help prose itself.
+
+on:
+  repository_dispatch:
+    types: [help-review-workflow]
+  workflow_dispatch:
+    inputs:
+      request_id:
+        description: Durable workflow request id
+        required: true
+        type: string
+      kind:
+        description: build | publish | discuss
+        required: true
+        type: choice
+        options: [build, publish, discuss]
+      atom_id:
+        description: Atom id scope
+        required: true
+        type: string
+      issue_numbers:
+        description: Comma-separated issue numbers
+        required: false
+        type: string
+      pull_number:
+        description: Help PR number for publish
+        required: false
+        type: string
+
+jobs:
+  queue:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: read
+    steps:
+      - name: Summarize queued Review Mode work
+        env:
+          REQUEST_ID: ${{ github.event.client_payload.request_id || inputs.request_id }}
+          KIND: ${{ github.event.client_payload.kind || inputs.kind }}
+          ATOM_ID: ${{ github.event.client_payload.atom_id || inputs.atom_id }}
+          ISSUE_NUMBERS: ${{ github.event.client_payload.issue_numbers || inputs.issue_numbers }}
+          PULL_NUMBER: ${{ github.event.client_payload.pull_number || inputs.pull_number }}
+        run: |
+          {
+            echo "## Help Review Mode workflow queue"
+            echo
+            echo "| Field | Value |"
+            echo "| --- | --- |"
+            echo "| Request | \`$REQUEST_ID\` |"
+            echo "| Kind | \`$KIND\` |"
+            echo "| Atom | \`$ATOM_ID\` |"
+            echo "| Issues | \`$ISSUE_NUMBERS\` |"
+            echo "| Pull | \`$PULL_NUMBER\` |"
+            echo
+            echo "Status remains **Queued for agent** until a watching agent runs:"
+            echo
+            if [ "$KIND" = "publish" ]; then
+              echo "- \`help-publish-approved\` for PR \`$PULL_NUMBER\` (atom \`$ATOM_ID\`)"
+            elif [ "$KIND" = "discuss" ]; then
+              echo "- Discuss-this reply path in \`help-handle-comments\` for issue(s) \`$ISSUE_NUMBERS\` (do not wait for Build)"
+            else
+              echo "- Atom-scoped \`help-handle-comments\` for open **Fix this** only on \`$ATOM_ID\` (issues \`$ISSUE_NUMBERS\`)"
+              echo "- Prefer one Help PR per atom Build"
+            fi
+            echo
+            echo "Durable queue: GitHub issue **[Help review] Workflow requests**"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "Queued $KIND for atom=$ATOM_ID request=$REQUEST_ID"

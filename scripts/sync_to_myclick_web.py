@@ -63,6 +63,10 @@ def main() -> int:
         ROOT / ".help-review-server" / "review_store.js",
         server_dest / "review_store.js",
     )
+    shutil.copy2(
+        ROOT / ".help-review-server" / "review_workflow.js",
+        server_dest / "review_workflow.js",
+    )
     stale_api_helper = api_dest / "review_store.js"
     if stale_api_helper.exists():
         stale_api_helper.unlink()

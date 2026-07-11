@@ -24,6 +24,7 @@
     drawerMode: "browse",
     previewHideTimer: null,
     composerAnchorRect: null,
+    atomActions: null,
   };
 
   function api(action, options) {
@@ -103,6 +104,12 @@
     openThread: "Open this conversation alone in the side panel.",
     previewDismiss: "Hide this comment preview.",
     showChanges: "Open a comparison of the published topic against the proposed update.",
+    build:
+      "Handle open Fix this comments on this topic: draft a Help PR + preview so you can Show changes. Does not publish live. Usually ~10–15 minutes — refresh when Ready appears.",
+    publish:
+      "Ship the approved Help batch for this topic to live Help. Only after you’ve resolved the Ready threads. Usually ~3–8 minutes.",
+    fixItNow:
+      "Turn this discussion into a Fix this request, using the conversation as the brief for the next Build.",
     newContentLink: "Open this new Help topic so you can review it.",
     dashboardAtomLink: "Open this Help topic in Review Mode.",
     nextChangedItem: "Jump to the next Help topic that changed since you last reviewed it.",
@@ -569,6 +576,30 @@
       link.rel = "noreferrer";
       setControlHint(link, HINTS.viewOnGithub);
       actions.appendChild(link);
+    }
+    if (
+      thread.state === "open" &&
+      thread.annotation &&
+      thread.annotation.type === "discuss-this"
+    ) {
+      const promote = el("button", "review-button review-primary", "Fix it now");
+      promote.type = "button";
+      setControlHint(promote, HINTS.fixItNow);
+      promote.addEventListener("click", function () {
+        promote.disabled = true;
+        api("promote-thread", {
+          method: "POST",
+          body: { issueNumber: thread.number },
+        })
+          .then(function () {
+            return refresh(thread.number, false);
+          })
+          .catch(function (error) {
+            promote.disabled = false;
+            showError(error);
+          });
+      });
+      actions.appendChild(promote);
     }
     if (thread.state === "open") {
       const close = el("button", "review-button", "Resolve thread");
@@ -1897,11 +1928,49 @@
     });
   }
 
+  function currentAtomId() {
+    return state.composition.indexOf("atom:") === 0
+      ? state.composition.slice(5)
+      : "";
+  }
+
+  function renderAtomWorkflowStatus(bar, actions) {
+    const existing = bar.querySelector(".review-atom-workflow");
+    if (existing) existing.remove();
+    if (!actions) return;
+    const wrap = el("div", "review-atom-workflow");
+    const build = actions.build || {};
+    const publish = actions.publish || {};
+    if (build.statusLabel) {
+      const chip = el("span", "review-workflow-chip", "Build · " + build.statusLabel);
+      chip.dataset.status = build.status || "";
+      wrap.appendChild(chip);
+    }
+    if (publish.statusLabel) {
+      const chip = el("span", "review-workflow-chip", "Publish · " + publish.statusLabel);
+      chip.dataset.status = publish.status || "";
+      wrap.appendChild(chip);
+    }
+    if ((actions.discussQueued || []).length) {
+      const chip = el(
+        "span",
+        "review-workflow-chip",
+        "Discuss · Queued for agent"
+      );
+      chip.dataset.status = "queued";
+      wrap.appendChild(chip);
+    }
+    if (wrap.childNodes.length) bar.appendChild(wrap);
+  }
+
   function addReviewActions() {
     const main = document.getElementById("main");
     if (!main || state.composition.indexOf("atom:") !== 0) return;
-    if (document.querySelector(".review-atom-actions")) return;
+    document.querySelectorAll(".review-atom-actions").forEach(function (node) {
+      node.remove();
+    });
     const bar = el("div", "review-atom-actions");
+    const primary = el("div", "review-atom-actions-primary");
     const reviewed = el("button", "review-button review-primary", "Mark reviewed");
     reviewed.type = "button";
     setControlHint(reviewed, HINTS.markReviewed);
@@ -1919,6 +1988,63 @@
         },
       }).then(refresh).catch(showError);
     });
+    const buildState = (state.atomActions && state.atomActions.build) || {};
+    const publishState = (state.atomActions && state.atomActions.publish) || {};
+    const build = el("button", "review-button", "Build");
+    build.type = "button";
+    build.dataset.reviewBuild = "1";
+    setControlHint(build, buildState.hint || HINTS.build);
+    build.disabled = !buildState.enabled;
+    if (!buildState.enabled && buildState.reason) {
+      build.setAttribute("title", buildState.reason);
+    }
+    build.addEventListener("click", function () {
+      if (build.disabled) return;
+      build.disabled = true;
+      build.textContent = "Queuing…";
+      api("request-build", {
+        method: "POST",
+        body: { atomId: currentAtomId() },
+      })
+        .then(function (result) {
+          state.atomActions = result.actions || state.atomActions;
+          return refresh();
+        })
+        .catch(function (error) {
+          build.disabled = false;
+          build.textContent = "Build";
+          showError(error);
+        });
+    });
+    const publish = el("button", "review-button", "Publish");
+    publish.type = "button";
+    publish.dataset.reviewPublish = "1";
+    setControlHint(publish, publishState.hint || HINTS.publish);
+    publish.disabled = !publishState.enabled;
+    if (!publishState.enabled && publishState.reason) {
+      publish.setAttribute("title", publishState.reason);
+    }
+    publish.addEventListener("click", function () {
+      if (publish.disabled) return;
+      if (!confirm(
+        "Publish the approved Help batch for this topic to live Help? Usually ~3–8 minutes."
+      )) return;
+      publish.disabled = true;
+      publish.textContent = "Queuing…";
+      api("request-publish", {
+        method: "POST",
+        body: { atomId: currentAtomId() },
+      })
+        .then(function (result) {
+          state.atomActions = result.actions || state.atomActions;
+          return refresh();
+        })
+        .catch(function (error) {
+          publish.disabled = false;
+          publish.textContent = "Publish";
+          showError(error);
+        });
+    });
     const comments = el("button", "review-button review-secondary", "Browse all");
     comments.type = "button";
     setControlHint(comments, HINTS.browseAll);
@@ -1935,7 +2061,9 @@
       }
       openComparison(issueNumber).catch(showError);
     });
-    bar.append(reviewed, comments, showChanges);
+    primary.append(reviewed, build, publish, comments, showChanges);
+    bar.appendChild(primary);
+    renderAtomWorkflowStatus(bar, state.atomActions);
     main.appendChild(bar);
   }
 
@@ -2249,14 +2377,20 @@
   }
 
   async function refresh(focusId, focusReply) {
-    const values = await Promise.all([
+    const atomId = currentAtomId();
+    const requests = [
       api("item", {
         headers: { "X-Help-Composition": state.composition },
       }),
       api("dashboard"),
-    ]);
+    ];
+    if (atomId) {
+      requests.push(api("atom-actions", { query: { atomId: atomId } }));
+    }
+    const values = await Promise.all(requests);
     const value = values[0];
     state.dashboard = values[1];
+    state.atomActions = atomId && values[2] ? values[2].actions : null;
     state.threads = value.threads || [];
     state.baseline = value.baseline || null;
     state.rollup = Core.actionableHierarchy(state.pack, state.dashboard);
@@ -2269,6 +2403,7 @@
     renderAttentionHierarchy();
     renderDashboard(state.dashboard);
     renderRollup(state.dashboard);
+    addReviewActions();
     if (state.drawer && state.drawer.classList.contains("is-open")) {
       if (state.drawerMode === "scoped") {
         renderDrawer(focusId || state.activeThread);

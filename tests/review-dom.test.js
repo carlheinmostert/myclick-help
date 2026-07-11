@@ -22,6 +22,37 @@ function response(value, ok = true) {
   };
 }
 
+function emptyAtomActions(atomId) {
+  return {
+    actions: {
+      atomId: atomId || "atom",
+      build: {
+        enabled: false,
+        reason: "No open Fix this threads awaiting the agent on this topic.",
+        status: null,
+        statusLabel: null,
+        issueNumbers: [],
+        requestId: null,
+        timing: "Usually ~10–15 minutes — refresh when Ready appears. Not a five-minute guarantee.",
+        hint: "Handle open Fix this comments on this topic: draft a Help PR + preview so you can Show changes. Does not publish live. Usually ~10–15 minutes — refresh when Ready appears.",
+      },
+      publish: {
+        enabled: false,
+        reason: "No approved (closed) Fix this batch with a Help PR is ready to publish for this topic.",
+        status: null,
+        statusLabel: null,
+        issueNumbers: [],
+        pullRequest: null,
+        requestId: null,
+        timing: "Usually ~3–8 minutes after Publish starts.",
+        hint: "Ship the approved Help batch for this topic to live Help. Only after you’ve resolved the Ready threads. Usually ~3–8 minutes.",
+      },
+      discussQueued: [],
+    },
+    requests: [],
+  };
+}
+
 function comparisonResponse(fixture, afterOverride) {
   const after = arguments.length > 1 ? afterOverride : fixture.after;
   return {
@@ -122,6 +153,7 @@ async function mountReviewHierarchy(url, html, enabled = true) {
     }
     if (action === "item") return response({ threads: [], baseline: null });
     if (action === "dashboard") return response(newAtomDashboard());
+    if (action === "atom-actions") return response(emptyAtomActions());
     return response({ error: "Unexpected action " + action }, false);
   };
   window.eval(reviewScript);
@@ -253,6 +285,9 @@ async function mountComparison(fixture, options = {}) {
     }
     if (action === "reply-thread" && init.method === "POST") {
       return response({ ok: true });
+    }
+    if (action === "atom-actions") {
+      return response(emptyAtomActions(fixture.atomId));
     }
     return response({ error: "Unexpected test action " + action }, false);
   };
@@ -739,6 +774,7 @@ test("new-atom landing hydrates After body without stuck loading shell", async (
     if (action === "item") return response({ threads: [], baseline: null });
     if (action === "dashboard") return response(newAtomDashboard());
     if (action === "comparison") return response(comparisonResponse(fixture));
+    if (action === "atom-actions") return response(emptyAtomActions(fixture.atomId));
     return response({ error: "Unexpected action " + action }, false);
   };
   window.eval(appScript);
@@ -831,6 +867,7 @@ test("new-atom landing fails loudly when After snapshot is missing", async () =>
         error: "This Ready-for-review thread has no durable comparison snapshot.",
       }, false);
     }
+    if (action === "atom-actions") return response(emptyAtomActions("navigating-the-app"));
     return response({ error: "Unexpected action " + action }, false);
   };
   window.eval(appScript);
@@ -972,6 +1009,7 @@ test("review item links land on the atom without opening comparison", async () =
     if (action === "item") return response({ threads: [], baseline: null });
     if (action === "dashboard") return response(newAtomDashboard());
     if (action === "comparison") return response(comparisonResponse(fixture));
+    if (action === "atom-actions") return response(emptyAtomActions(fixture.atomId));
     return response({ error: "Unexpected action " + action }, false);
   };
   window.eval(reviewScript);
@@ -1033,8 +1071,27 @@ test("review action controls expose title and aria-description hints", async () 
     doc.querySelector(".review-atom-actions .review-primary"),
     "Save that you've reviewed this topic as it stands now."
   );
+  const buildButton = doc.querySelector("[data-review-build]");
+  assert.ok(buildButton);
+  assert.equal(buildButton.disabled, true);
+  assert.equal(
+    buildButton.getAttribute("aria-description"),
+    "Handle open Fix this comments on this topic: draft a Help PR + preview so you can Show changes. Does not publish live. Usually ~10–15 minutes — refresh when Ready appears."
+  );
+  assert.equal(
+    buildButton.getAttribute("title"),
+    "No open Fix this threads awaiting the agent on this topic."
+  );
+  const publishButton = doc.querySelector("[data-review-publish]");
+  assert.ok(publishButton);
+  assert.equal(publishButton.disabled, true);
+  assert.equal(
+    publishButton.getAttribute("aria-description"),
+    "Ship the approved Help batch for this topic to live Help. Only after you’ve resolved the Ready threads. Usually ~3–8 minutes."
+  );
   assertHint(
-    doc.querySelector(".review-atom-actions .review-button:not(.review-primary):not([data-review-show-changes])"),
+    Array.from(doc.querySelectorAll(".review-atom-actions .review-button"))
+      .find((button) => button.textContent === "Browse all"),
     "List every review conversation on this topic. Secondary — prefer the marked text."
   );
   assertHint(
@@ -1211,6 +1268,7 @@ async function mountAtomReview(options = {}) {
         },
       };
     }
+    if (action === "atom-actions") return response(emptyAtomActions(atom.id));
     return response({ error: "Unexpected action " + action }, false);
   };
   window.eval(appScript);
