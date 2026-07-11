@@ -1098,3 +1098,253 @@ test("comparison fails loud when the After atom is unavailable", async () => {
   assert.equal(mounted.window.document.querySelector(".review-comparison"), null);
   mounted.dom.window.close();
 });
+
+async function mountAtomReview(options = {}) {
+  const atom = options.atom || {
+    id: "viewfinder-chip",
+    title: "Viewfinder chip",
+    summary: "After summary.",
+    hubs: ["getting-oriented"],
+    bodyHtml:
+      "<p data-help-block-id=\"b-change000001\" data-help-content-hash=\"new\">" +
+      "The chip shows every active Click.</p>" +
+      "<p data-help-block-id=\"b-kept00000001\" data-help-content-hash=\"same\">" +
+      "Keep this block.</p>",
+    contentHash: "after",
+    blocks: [
+      { id: "b-change000001", contentHash: "new", snapshot: "The chip shows every active Click." },
+      { id: "b-kept00000001", contentHash: "same", snapshot: "Keep this block." },
+    ],
+  };
+  const threads = options.threads || [];
+  let createdThread = null;
+  const requests = [];
+  const url = "http://127.0.0.1:8767/atom.html?id=" + encodeURIComponent(atom.id) + "&review=1";
+  const dom = new JSDOM(
+    "<!doctype html><html><head><style>" + reviewCss + "</style></head>" +
+      "<body><main id=\"main\"></main></body></html>",
+    { url, pretendToBeVisual: true, runScripts: "outside-only" }
+  );
+  const { window } = dom;
+  window.HelpReviewCore = Core;
+  window.CSS ||= {};
+  window.CSS.escape ||= (value) => String(value).replace(/"/g, "\\\"");
+  window.HTMLElement.prototype.scrollIntoView = function () {};
+  window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+  window.HTMLDialogElement.prototype.close = function () {
+    this.open = false;
+    this.dispatchEvent(new window.Event("close"));
+  };
+  window.sessionStorage.setItem("helpReviewEnabled", "true");
+  const pack = {
+    version: "test",
+    hubs: [{ id: "getting-oriented", title: "Getting oriented", atomIds: [atom.id] }],
+    diagrams: [],
+    atoms: [atom],
+  };
+  window.fetch = async (requestUrl, init = {}) => {
+    const request = new URL(requestUrl, window.location.href);
+    if (!request.pathname.includes("/api/help-review")) {
+      if (request.pathname.endsWith("latest.json")) {
+        return response({ version: "test", url: "pack.json" });
+      }
+      return response(pack);
+    }
+    const action = request.searchParams.get("action");
+    requests.push({
+      action,
+      method: init.method || "GET",
+      body: init.body ? JSON.parse(init.body) : null,
+    });
+    if (action === "session") {
+      return response({
+        authenticated: true,
+        csrf: "test",
+        user: { login: "reviewer", association: "owner" },
+      });
+    }
+    if (action === "item") {
+      const live = createdThread ? threads.concat([createdThread]) : threads;
+      return response({ threads: live, baseline: null });
+    }
+    if (action === "dashboard") {
+      const live = createdThread ? threads.concat([createdThread]) : threads;
+      return response({
+        baselines: {},
+        threads: live.map((thread) => ({
+          number: thread.number,
+          state: thread.state,
+          awaitingCarl: thread.awaitingCarl,
+          awaitingAgent: thread.awaitingAgent,
+          annotation: thread.annotation,
+        })),
+      });
+    }
+    if (action === "create-thread" && init.method === "POST") {
+      const body = JSON.parse(init.body);
+      createdThread = {
+        number: 77,
+        state: "open",
+        stateLabel: "Awaiting agent",
+        awaitingAgent: true,
+        awaitingCarl: false,
+        url: "https://github.com/carlheinmostert/myclick-help/issues/77",
+        createdAt: "2026-07-11T09:00:00Z",
+        author: { login: "reviewer", association: "owner" },
+        annotation: {
+          atomId: atom.id,
+          blockId: body.blockId,
+          type: body.type,
+          quote: body.quote,
+          comment: body.comment,
+          originalSnapshot: body.originalSnapshot,
+          prefix: body.prefix || "",
+          suffix: body.suffix || "",
+        },
+        comments: [],
+      };
+      return {
+        ok: true,
+        status: 201,
+        async json() {
+          return { number: 77, url: createdThread.url, thread: createdThread };
+        },
+      };
+    }
+    return response({ error: "Unexpected action " + action }, false);
+  };
+  window.eval(appScript);
+  window.eval(reviewScript);
+  await window.HelpApp.mountAtom();
+  await waitFor(
+    () => window.document.documentElement.classList.contains("review-mode") &&
+      window.document.querySelector("[data-help-block-id]"),
+    "Review Mode atom did not activate"
+  );
+  await waitFor(
+    () => requests.some((entry) => entry.action === "item"),
+    "Review item fetch did not run"
+  );
+  return { window, dom, requests, getCreated: () => createdThread };
+}
+
+test("open awaiting-agent comments get sticky on-page markers that open the drawer", async () => {
+  const mounted = await mountAtomReview({
+    threads: [{
+      number: 41,
+      state: "open",
+      stateLabel: "Awaiting agent",
+      awaitingAgent: true,
+      awaitingCarl: false,
+      url: "https://github.com/carlheinmostert/myclick-help/issues/41",
+      createdAt: "2026-07-11T09:00:00Z",
+      author: { login: "carlheinmostert", association: "owner" },
+      annotation: {
+        atomId: "viewfinder-chip",
+        blockId: "b-change000001",
+        type: "fix-this",
+        quote: "every active Click",
+        comment: "Make this clearer.",
+        originalSnapshot: "The chip shows every active Click.",
+        prefix: "The chip shows ",
+        suffix: ".",
+      },
+      comments: [],
+    }, {
+      number: 42,
+      state: "open",
+      stateLabel: "Awaiting agent",
+      awaitingAgent: true,
+      awaitingCarl: false,
+      url: "https://github.com/carlheinmostert/myclick-help/issues/42",
+      createdAt: "2026-07-11T09:05:00Z",
+      author: { login: "carlheinmostert", association: "owner" },
+      annotation: {
+        atomId: "viewfinder-chip",
+        blockId: "b-kept00000001",
+        type: "discuss-this",
+        quote: "Keep this block",
+        comment: "Do we still need this?",
+        originalSnapshot: "Keep this block.",
+        prefix: "",
+        suffix: ".",
+      },
+      comments: [],
+    }],
+  });
+  const { window } = mounted;
+  const markers = await waitFor(
+    () => {
+      const nodes = window.document.querySelectorAll(".review-anchor-marker");
+      return nodes.length >= 2 ? nodes : null;
+    },
+    "Sticky review markers did not render for open comments"
+  );
+  assert.equal(markers.length, 2);
+  assert.ok(window.document.querySelector('.review-anchor-marker[data-issue="41"]'));
+  assert.ok(window.document.querySelector('.review-anchor-marker[data-issue="42"]'));
+  assert.ok(window.document.querySelector("mark.review-quote-highlight"));
+  assert.ok(
+    window.document.querySelector(".review-anchor-marker.is-awaiting-agent"),
+    "awaiting-agent markers must be visible, not only awaiting-Carl rollup badges"
+  );
+
+  window.document.querySelector('.review-anchor-marker[data-issue="41"]').click();
+  const drawer = await waitFor(
+    () => {
+      const panel = window.document.querySelector(".review-drawer.is-open");
+      if (!panel) return null;
+      const card = panel.querySelector('[data-issue="41"]');
+      return card ? panel : null;
+    },
+    "Marker click did not open the matching thread in the drawer"
+  );
+  assert.match(drawer.textContent, /Make this clearer/);
+  assert.match(drawer.textContent, /every active Click/);
+  mounted.dom.window.close();
+});
+
+test("Create thread posts, opens the drawer, and leaves a sticky marker", async () => {
+  const mounted = await mountAtomReview({ threads: [] });
+  const { window } = mounted;
+  const block = window.document.querySelector('[data-help-block-id="b-change000001"]');
+  assert.ok(block);
+  const text = block.firstChild;
+  const range = window.document.createRange();
+  range.setStart(text, 14);
+  range.setEnd(text, 31);
+  range.getBoundingClientRect = () => ({ left: 40, bottom: 80 });
+  const selection = window.getSelection();
+  selection.removeAllRanges();
+  selection.addRange(range);
+  window.document.dispatchEvent(new window.Event("selectionchange"));
+  const toolbarButton = await waitFor(
+    () => window.document.querySelector(".review-selection-toolbar button"),
+    "Selection toolbar did not appear"
+  );
+  toolbarButton.click();
+  const composer = await waitFor(
+    () => window.document.querySelector(".review-composer"),
+    "Composer did not open"
+  );
+  composer.querySelector("textarea").value = "Sticky marker should appear after create.";
+  composer.querySelector("form").dispatchEvent(
+    new window.Event("submit", { bubbles: true, cancelable: true })
+  );
+  await waitFor(
+    () => mounted.requests.some((entry) => entry.action === "create-thread"),
+    "Create thread request was not sent"
+  );
+  const marker = await waitFor(
+    () => window.document.querySelector('.review-anchor-marker[data-issue="77"]'),
+    "Sticky marker did not appear after Create thread"
+  );
+  assert.equal(marker.classList.contains("is-awaiting-agent"), true);
+  const drawer = await waitFor(
+    () => window.document.querySelector('.review-drawer.is-open [data-issue="77"]'),
+    "Drawer did not open on the new thread after Create thread"
+  );
+  assert.match(drawer.textContent, /Sticky marker should appear after create/);
+  assert.equal(window.document.querySelector(".review-composer"), null);
+  mounted.dom.window.close();
+});

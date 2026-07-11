@@ -588,41 +588,133 @@
     }
   }
 
+  function clearQuoteHighlights() {
+    document.querySelectorAll("mark.review-quote-highlight").forEach(function (mark) {
+      const parent = mark.parentNode;
+      if (!parent) return;
+      while (mark.firstChild) parent.insertBefore(mark.firstChild, mark);
+      parent.removeChild(mark);
+      parent.normalize();
+    });
+  }
+
+  function highlightQuote(block, quote, issueNumber) {
+    const needle = Core.normalize(quote || "");
+    if (!block || !needle) return null;
+    const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (node) {
+        const parent = node.parentElement;
+        if (!parent) return NodeFilter.FILTER_REJECT;
+        if (parent.closest(
+          "mark.review-quote-highlight,.review-anchor-marker,.review-block-comment"
+        )) {
+          return NodeFilter.FILTER_REJECT;
+        }
+        return NodeFilter.FILTER_ACCEPT;
+      },
+    });
+    let node;
+    while ((node = walker.nextNode())) {
+      const text = node.textContent || "";
+      let index = text.indexOf(quote);
+      if (index < 0 && quote) {
+        const lower = text.toLowerCase();
+        const lowerQuote = String(quote).toLowerCase();
+        index = lower.indexOf(lowerQuote);
+      }
+      if (index < 0) continue;
+      const length = quote ? String(quote).length : 0;
+      if (!length) continue;
+      try {
+        const range = document.createRange();
+        range.setStart(node, index);
+        range.setEnd(node, index + length);
+        const mark = el("mark", "review-quote-highlight");
+        mark.dataset.issue = String(issueNumber);
+        range.surroundContents(mark);
+        return mark;
+      } catch (error) {
+        return null;
+      }
+    }
+    return null;
+  }
+
+  function markerHostFor(block) {
+    if (!block) return null;
+    return block.namespaceURI === "http://www.w3.org/2000/svg"
+      ? block.parentElement
+      : block;
+  }
+
+  // Sticky per-thread markers for every open comment on this atom — not only
+  // awaiting-Carl rollup actions. Click opens that thread in the drawer.
   function markAnchors() {
-    document.querySelectorAll(".review-anchor-marker").forEach(function (node) { node.remove(); });
-    if (!state.rollup || state.composition.indexOf("atom:") !== 0) return;
+    document.querySelectorAll(".review-anchor-marker").forEach(function (node) {
+      node.remove();
+    });
+    clearQuoteHighlights();
+    if (state.composition.indexOf("atom:") !== 0) return;
     const atomId = state.composition.slice(5);
     const nodes = document.querySelectorAll("[data-help-block-id]");
-    const blockBuckets = (state.rollup.blocks && state.rollup.blocks[atomId]) || {};
-    Object.keys(blockBuckets).forEach(function (blockId) {
-      const bucket = blockBuckets[blockId];
-      const target = Array.from(nodes).find(function (node) {
-        return node.dataset.helpBlockId === blockId;
-      });
-      if (!target) return;
-      const button = alertBadge(
-        bucket.count,
-        Core.badgeValue(bucket.count).label + " on this block",
-        "button"
-      );
-      button.classList.add("review-anchor-marker");
+    const openThreads = (state.threads || []).filter(function (thread) {
+      return thread &&
+        thread.state === "open" &&
+        thread.annotation &&
+        thread.annotation.atomId === atomId;
+    });
+    const stackByBlock = {};
+    openThreads.forEach(function (thread) {
+      const annotation = thread.annotation;
+      const resolved = Core.resolveAnchor(annotation, nodes);
+      if (!resolved || !resolved.block) return;
+      const block = resolved.block;
+      const blockId = block.dataset.helpBlockId || annotation.blockId || "";
+      const stackIndex = stackByBlock[blockId] || 0;
+      stackByBlock[blockId] = stackIndex + 1;
+      if (!block.hasAttribute("tabindex")) block.tabIndex = -1;
+      const highlight = highlightQuote(block, annotation.quote, thread.number);
+      const type = annotation.type === "discuss-this" ? "Discuss" : "Fix";
+      const quoteLabel = Core.normalize(annotation.quote || annotation.mediaIdentity || "this block");
+      const button = el("button", "review-anchor-marker", "#" + thread.number);
       button.type = "button";
+      button.dataset.issue = String(thread.number);
       button.dataset.reviewTarget = blockId;
+      button.dataset.reviewType = annotation.type || "fix-this";
+      if (thread.awaitingCarl) button.classList.add("is-awaiting-you");
+      else button.classList.add("is-awaiting-agent");
+      button.setAttribute(
+        "aria-label",
+        type + " comment on \u201c" + quoteLabel + "\u201d. Open conversation #" +
+          thread.number + "."
+      );
+      setControlHint(
+        button,
+        type + " · #" + thread.number + " — " + quoteLabel + ". Click to open."
+      );
+      button.style.top = (stackIndex * 1.7) + "rem";
       button.addEventListener("click", function () {
-        const threadAction = bucket.actions.find(function (action) {
-          return action.issueNumber;
+        document.querySelectorAll(".review-quote-highlight.is-active").forEach(function (node) {
+          node.classList.remove("is-active");
         });
-        if (threadAction) openDrawer(threadAction.issueNumber);
-        else {
-          target.scrollIntoView({ behavior: "smooth", block: "center" });
-          target.focus({ preventScroll: true });
+        document.querySelectorAll(".review-anchor-marker.is-active").forEach(function (node) {
+          node.classList.remove("is-active");
+        });
+        button.classList.add("is-active");
+        if (highlight) {
+          highlight.classList.add("is-active");
+          highlight.scrollIntoView({ behavior: "smooth", block: "center" });
+        } else {
+          block.scrollIntoView({ behavior: "smooth", block: "center" });
         }
+        openDrawer(thread.number);
       });
-      if (!target.hasAttribute("tabindex")) target.tabIndex = -1;
-      (target.namespaceURI === "http://www.w3.org/2000/svg"
-        ? target.parentElement
-        : target
-      ).appendChild(button);
+      const host = markerHostFor(block);
+      if (highlight && highlight.parentNode) {
+        highlight.insertAdjacentElement("afterend", button);
+      } else if (host) {
+        host.appendChild(button);
+      }
     });
   }
 
@@ -1508,6 +1600,8 @@
     form.addEventListener("submit", function (event) {
       event.preventDefault();
       submit.disabled = true;
+      const originalLabel = submit.textContent;
+      submit.textContent = "Creating…";
       const mediaIdentity = block.dataset.helpMediaIdentity || "";
       const snapshot = block.dataset.reviewSnapshot ||
         Core.normalize(block.textContent) || mediaIdentity;
@@ -1544,20 +1638,41 @@
       };
       api("create-thread", { method: "POST", body: payload })
         .then(function (created) {
+          if (created.thread) {
+            // Show the sticky marker immediately — GitHub list endpoints can lag
+            // a beat behind the create response.
+            state.threads = (state.threads || []).filter(function (thread) {
+              return thread.number !== created.thread.number;
+            });
+            state.threads.unshift(created.thread);
+            markAnchors();
+          }
           if (comparisonAfter && created.thread) {
             state.pendingThreads = state.pendingThreads.filter(function (thread) {
               return thread.number !== created.thread.number;
             });
             state.pendingThreads.push(created.thread);
           }
+          const issueNumber = created.number ||
+            (created.thread && created.thread.number) ||
+            null;
           dialog.close();
           dialog.remove();
-          if (!comparisonAfter) return refresh();
+          if (!comparisonAfter) {
+            if (issueNumber) openDrawer(issueNumber);
+            return refresh(issueNumber).then(function () {
+              if (issueNumber) openDrawer(issueNumber);
+            });
+          }
           return refresh().then(function () {
             return openComparison(comparisonAfter.manifest.issueNumber);
           });
         })
-        .catch(function (error) { submit.disabled = false; showError(error); });
+        .catch(function (error) {
+          submit.disabled = false;
+          submit.textContent = originalLabel;
+          showError(error);
+        });
     });
     dialog.appendChild(form);
     document.body.appendChild(dialog);
@@ -1960,6 +2075,7 @@
     document.querySelectorAll(
       ".review-block-comment,.review-anchor-marker,.review-change-banner,.review-change-nav,.review-diff,.review-atom-actions,.review-dashboard,.review-rollup,.review-new-content"
     ).forEach(function (node) { node.remove(); });
+    clearQuoteHighlights();
     document.querySelectorAll(".review-alert-badge:not(.review-global-count),#review-changed-or-removed")
       .forEach(function (node) { node.remove(); });
     restoreReviewLinks();

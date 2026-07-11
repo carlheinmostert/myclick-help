@@ -545,12 +545,45 @@ button.review-alert-badge {
 }
 
 .review-anchor-marker {
-  right: -2rem;
-  min-width: 1.6rem;
+  right: -2.4rem;
+  min-width: 1.85rem;
+  padding: 0.2rem 0.45rem;
+  color: var(--help-ink);
+  border-color: var(--help-border-strong);
+  border-radius: 999px;
+  background: var(--help-surface);
+  box-shadow: 0 1px 0 rgba(24, 28, 22, 0.06);
+}
+
+.review-anchor-marker.is-awaiting-agent {
+  color: var(--help-ink-soft);
+  border-color: var(--help-border-strong);
+  background: var(--help-surface-muted);
+}
+
+.review-anchor-marker.is-awaiting-you {
   color: var(--review-alert-ink);
   border-color: var(--review-alert-ring);
-  border-radius: 999px;
   background: var(--review-alert-fill);
+}
+
+.review-anchor-marker.is-active {
+  outline: 2px solid var(--help-accent);
+  outline-offset: 2px;
+}
+
+mark.review-quote-highlight {
+  color: inherit;
+  background: color-mix(in srgb, var(--help-accent) 22%, transparent);
+  border-bottom: 2px solid color-mix(in srgb, var(--help-accent) 70%, transparent);
+  border-radius: 0.15rem;
+  padding: 0 0.05rem;
+  cursor: text;
+}
+
+mark.review-quote-highlight.is-active {
+  background: color-mix(in srgb, var(--help-accent) 34%, transparent);
+  border-bottom-color: var(--help-accent);
 }
 
 .review-changed-or-removed {
