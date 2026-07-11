@@ -2181,10 +2181,10 @@
         "contentHash": "f0c56cc382008dd5669c707f93fa9075d8303f13b7777c01ed7e7645cf6b29be"
       },
       {
-        "id": "b-e99df759bb78",
+        "id": "b-d31a66c36a75",
         "tag": "li",
-        "snapshot": "Mode B — you import photos taken elsewhere (a DSLR shoot, an old camera roll, a WeTransfer drop). myClick automatically uses your accepted photographer Clicks that are active at the current premises, plus unrestricted Clicks, and freezes that union when the batch starts.",
-        "contentHash": "4ad2ae564c542ba043b94cf0cd6fd33d7b789584fd262b0f8dcc152efb889747"
+        "snapshot": "Mode B — you import photos taken elsewhere (a DSLR shoot, an old camera roll, a WeTransfer drop). When the batch starts, myClick takes your accepted photographer Clicks that apply at the current premises, plus unrestricted Clicks, and freezes that union for the whole batch. There is no Click picker.",
+        "contentHash": "6e341ea9de48f9980eb4b8731acd320f667d4796217c91fe8d9f72b22fb6d66c"
       },
       {
         "id": "b-42a98663a018",

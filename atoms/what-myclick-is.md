@@ -15,7 +15,7 @@ The idea is simple. You belong to one or more **Clicks** — private circles of 
 There are two ways photos enter the product:
 
 - **Mode A** — you capture with the myClick camera.
-- **Mode B** — you import photos taken elsewhere (a DSLR shoot, an old camera roll, a WeTransfer drop). myClick automatically uses your accepted photographer Clicks that are active at the current premises, plus unrestricted Clicks, and freezes that union when the batch starts.
+- **Mode B** — you import photos taken elsewhere (a DSLR shoot, an old camera roll, a WeTransfer drop). When the batch starts, myClick takes your accepted photographer Clicks that apply at the current premises, plus unrestricted Clicks, and freezes that union for the whole batch. There is no Click picker.
 
 myClick is not a replacement for Apple Camera for every everyday shot. It is the contextual camera you reach for when other people's children might be in frame — school grounds, sports day, a birthday party in a park — and the workflow tool schools use instead of hours of manual spreadsheet-and-Photoshop touch-up.
 
