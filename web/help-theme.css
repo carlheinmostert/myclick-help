@@ -560,8 +560,10 @@ mark.review-quote-highlight {
   border-bottom: 2px solid color-mix(in srgb, var(--review-fix, #c47a4a) 75%, transparent);
   border-radius: 0.12rem;
   padding: 0 0.05rem;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
   cursor: pointer;
-  transition: background 0.12s ease, box-shadow 0.12s ease;
+  transition: background 0.12s ease;
 }
 
 mark.review-quote-highlight[data-review-type="discuss"],
@@ -575,14 +577,12 @@ mark.review-quote-highlight:focus-visible,
 mark.review-quote-highlight.is-open {
   background: color-mix(in srgb, var(--review-fix, #c47a4a) 35%, transparent);
   outline: none;
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--review-fix, #c47a4a) 40%, transparent);
 }
 
 mark.review-quote-highlight[data-review-type="discuss"]:hover,
 mark.review-quote-highlight[data-review-type="discuss"]:focus-visible,
 mark.review-quote-highlight[data-review-type="discuss"].is-open {
   background: color-mix(in srgb, var(--review-discuss, #7a8fd4) 35%, transparent);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--review-discuss, #7a8fd4) 40%, transparent);
 }
 
 .review-media-has-comment {

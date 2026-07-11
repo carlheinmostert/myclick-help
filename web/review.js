@@ -617,11 +617,22 @@
       close.addEventListener("click", function () {
         close.disabled = true;
         const wasScoped = state.drawerMode === "scoped";
-        api("close-thread", { method: "POST", body: { issueNumber: thread.number } })
+        const closedNumber = thread.number;
+        api("close-thread", { method: "POST", body: { issueNumber: closedNumber } })
           .then(function () {
-            if (state.comparison) return openComparison(thread.number);
+            // Drop locally right away so the mark/attention chrome cannot linger
+            // while GitHub list endpoints catch up.
+            state.threads = (state.threads || []).filter(function (entry) {
+              return Number(entry.number) !== Number(closedNumber);
+            });
+            closePreview();
+            markAnchors();
+            if (state.comparison) return openComparison(closedNumber);
             if (wasScoped) closeDrawer();
-            return refresh(wasScoped ? null : thread.number, false);
+            else if (state.drawer && state.drawer.classList.contains("is-open")) {
+              renderDrawer(null);
+            }
+            return refresh(wasScoped ? null : closedNumber, false);
           })
           .catch(function (error) {
             close.disabled = false;
@@ -712,12 +723,13 @@
   function highlightQuote(block, quote, issueNumber, type) {
     const needle = Core.normalize(quote || "");
     if (!block || !needle) return null;
+    const textNodes = [];
     const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT, {
       acceptNode: function (node) {
         const parent = node.parentElement;
         if (!parent) return NodeFilter.FILTER_REJECT;
         if (parent.closest(
-          "mark.review-quote-highlight,.review-block-comment,.review-comment-preview"
+          "mark.review-quote-highlight,.review-block-comment,.review-comment-preview,.review-composer-source"
         )) {
           return NodeFilter.FILTER_REJECT;
         }
@@ -726,30 +738,84 @@
     });
     let node;
     while ((node = walker.nextNode())) {
-      const text = node.textContent || "";
-      let index = text.indexOf(quote);
-      if (index < 0 && quote) {
-        const lower = text.toLowerCase();
-        const lowerQuote = String(quote).toLowerCase();
-        index = lower.indexOf(lowerQuote);
-      }
-      if (index < 0) continue;
-      const length = quote ? String(quote).length : 0;
-      if (!length) continue;
-      try {
-        const range = document.createRange();
-        range.setStart(node, index);
-        range.setEnd(node, index + length);
-        const mark = el("mark", "review-quote-highlight");
-        mark.dataset.issue = String(issueNumber);
-        mark.dataset.reviewType = type === "discuss-this" ? "discuss" : "fix";
-        range.surroundContents(mark);
-        return mark;
-      } catch (error) {
-        return null;
-      }
+      if (node.textContent) textNodes.push(node);
     }
-    return null;
+    if (!textNodes.length) return null;
+
+    const raw = textNodes.map(function (entry) { return entry.textContent || ""; }).join("");
+    const rawNeedle = String(quote || "");
+    let start = rawNeedle ? raw.indexOf(rawNeedle) : -1;
+    let length = rawNeedle.length;
+    if (start < 0 && rawNeedle) {
+      start = raw.toLowerCase().indexOf(rawNeedle.toLowerCase());
+    }
+    if (start < 0) {
+      // Quotes are stored normalized; map a normalized hit back onto raw offsets
+      // so glossary/icon splits still highlight only the selected words.
+      const normalizedChars = [];
+      const rawIndexForNormalized = [];
+      let pendingSpace = false;
+      let started = false;
+      for (let i = 0; i < raw.length; i += 1) {
+        const ch = raw.charAt(i);
+        if (/\s/.test(ch)) {
+          if (started) pendingSpace = true;
+          continue;
+        }
+        if (pendingSpace) {
+          normalizedChars.push(" ");
+          rawIndexForNormalized.push(i);
+          pendingSpace = false;
+        }
+        normalizedChars.push(ch.toLowerCase());
+        rawIndexForNormalized.push(i);
+        started = true;
+      }
+      const normalized = normalizedChars.join("");
+      const needleStart = normalized.indexOf(needle.toLowerCase());
+      if (needleStart < 0) return null;
+      start = rawIndexForNormalized[needleStart];
+      const needleEnd = needleStart + needle.length - 1;
+      const endRaw = rawIndexForNormalized[needleEnd];
+      length = endRaw - start + 1;
+    }
+    if (start < 0 || length < 1) return null;
+
+    let seen = 0;
+    let startNode = null;
+    let startOffset = 0;
+    let endNode = null;
+    let endOffset = 0;
+    for (let i = 0; i < textNodes.length; i += 1) {
+      const entry = textNodes[i];
+      const entryLength = (entry.textContent || "").length;
+      if (!startNode && start < seen + entryLength) {
+        startNode = entry;
+        startOffset = start - seen;
+      }
+      if (startNode && start + length <= seen + entryLength) {
+        endNode = entry;
+        endOffset = start + length - seen;
+        break;
+      }
+      seen += entryLength;
+    }
+    if (!startNode || !endNode) return null;
+
+    const mark = el("mark", "review-quote-highlight");
+    mark.dataset.issue = String(issueNumber);
+    mark.dataset.reviewType = type === "discuss-this" ? "discuss" : "fix";
+    try {
+      const range = document.createRange();
+      range.setStart(startNode, startOffset);
+      range.setEnd(endNode, endOffset);
+      // extractContents works across element boundaries; surroundContents often does not.
+      mark.appendChild(range.extractContents());
+      range.insertNode(mark);
+      return mark;
+    } catch (error) {
+      return null;
+    }
   }
 
   function markerHostFor(block) {
@@ -906,6 +972,7 @@
   // Sticky in-context marks for every open comment on this atom.
   // Primary path: hover/focus the mark → preview → Open thread (scoped drawer).
   // No #N pins — issue number lives in the preview meta only.
+  // Text comments highlight the quote span only — never box the whole paragraph.
   function markAnchors() {
     closePreview();
     clearQuoteHighlights();
@@ -934,6 +1001,9 @@
         wireCommentAnchor(highlight, thread);
         return;
       }
+      // Diagrams / media may have no text quote — outline the media host only.
+      // Never apply this chrome to ordinary text paragraphs.
+      if (!block.dataset.helpMediaIdentity && !annotation.mediaIdentity) return;
       const host = markerHostFor(block);
       if (!host) return;
       host.classList.add("review-media-has-comment");
@@ -2085,7 +2155,8 @@
       rect = selection.getRangeAt(0).getBoundingClientRect();
     }
     if (!rect || (!rect.width && !rect.height)) {
-      rect = block.getBoundingClientRect();
+      // Diagrams can pin the whole media host; text must not grow a paragraph-sized ghost.
+      rect = block.dataset.helpMediaIdentity ? block.getBoundingClientRect() : null;
     }
     state.composerAnchorRect = rect;
     requestAnimationFrame(function () {
@@ -2664,6 +2735,8 @@
   }
 
   document.addEventListener("help:mounted", boot, { once: true });
+  // Capture phase so page handlers that stopPropagation on bubble still dismiss.
+  // Only the composer panel itself is excluded — quote pins / page body close it.
   document.addEventListener("pointerdown", function (event) {
     const composer = document.querySelector(".review-composer");
     if (!composer) return;
@@ -2672,14 +2745,14 @@
     if (composer.contains(target)) return;
     if (
       typeof target.closest === "function" &&
-      (target.closest(".review-composer-connector") ||
-        target.closest(".review-composer-source"))
+      target.closest(".review-selection-toolbar")
     ) {
+      // Toolbar click opens/replaces the composer; let that handler run.
       return;
     }
     // Compose rail only — thread drawer stays until explicit close / Escape.
     dismissComposer();
-  });
+  }, true);
   document.addEventListener("keydown", function (event) {
     if (event.key !== "Escape") return;
     if (state.comparison) {

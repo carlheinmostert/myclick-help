@@ -1269,6 +1269,9 @@ async function mountAtomReview(options = {}) {
       };
     }
     if (action === "close-thread" && init.method === "POST") {
+      if (options.closeError) {
+        return response({ error: options.closeError }, false);
+      }
       const body = JSON.parse(init.body);
       const target = threads.find((thread) => thread.number === body.issueNumber) ||
         (createdThread && createdThread.number === body.issueNumber ? createdThread : null);
@@ -1591,25 +1594,162 @@ test("click outside the gutter composer dismisses it without closing a thread dr
   );
   composer.querySelector("textarea").value = "Keep typing…";
   composer.querySelector("textarea").dispatchEvent(
-    new window.MouseEvent("pointerdown", { bubbles: true })
+    new window.MouseEvent("pointerdown", { bubbles: true, capture: true })
   );
   assert.ok(
     window.document.querySelector(".review-composer"),
     "Pointer inside composer must not dismiss it"
   );
-  window.document.getElementById("main").dispatchEvent(
-    new window.MouseEvent("pointerdown", { bubbles: true })
-  );
-  assert.equal(
-    window.document.querySelector(".review-composer"),
-    null,
-    "Pointer outside composer must dismiss it"
-  );
+  // Quote pin is page content — clicking it must dismiss (capture-phase handler).
+  const pin = window.document.querySelector(".review-composer-source");
+  if (pin) {
+    pin.dispatchEvent(new window.MouseEvent("pointerdown", { bubbles: true }));
+    assert.equal(
+      window.document.querySelector(".review-composer"),
+      null,
+      "Pointer on the quote pin must dismiss the composer"
+    );
+  } else {
+    window.document.getElementById("main").dispatchEvent(
+      new window.MouseEvent("pointerdown", { bubbles: true })
+    );
+    assert.equal(
+      window.document.querySelector(".review-composer"),
+      null,
+      "Pointer outside composer must dismiss it"
+    );
+  }
   assert.equal(
     window.document.querySelector(".review-selection-toolbar") &&
       window.document.querySelector(".review-selection-toolbar").hidden,
     true,
     "Selection toolbar should hide when compose is cancelled"
+  );
+  mounted.dom.window.close();
+});
+
+test("quote marks span nested glossary nodes without boxing the paragraph", async () => {
+  const mounted = await mountAtomReview({
+    atom: {
+      id: "viewfinder-chip",
+      title: "Viewfinder chip",
+      summary: "After summary.",
+      hubs: ["getting-oriented"],
+      bodyHtml:
+        "<p data-help-block-id=\"b-change000001\" data-help-content-hash=\"new\">" +
+        "The chip shows every active " +
+        "<span class=\"glossary-term\" data-glossary-id=\"click\">Click</span>.</p>" +
+        "<p data-help-block-id=\"b-kept00000001\" data-help-content-hash=\"same\">" +
+        "Keep this block.</p>",
+      contentHash: "after",
+      blocks: [
+        {
+          id: "b-change000001",
+          contentHash: "new",
+          snapshot: "The chip shows every active Click.",
+        },
+        { id: "b-kept00000001", contentHash: "same", snapshot: "Keep this block." },
+      ],
+    },
+    threads: [{
+      number: 41,
+      state: "open",
+      stateLabel: "Awaiting agent",
+      awaitingAgent: true,
+      awaitingCarl: false,
+      url: "https://github.com/carlheinmostert/myclick-help/issues/41",
+      createdAt: "2026-07-11T09:00:00Z",
+      author: { login: "carlheinmostert", association: "owner" },
+      annotation: {
+        atomId: "viewfinder-chip",
+        blockId: "b-change000001",
+        type: "fix-this",
+        quote: "every active Click",
+        comment: "Highlight only the quote.",
+        originalSnapshot: "The chip shows every active Click.",
+        prefix: "The chip shows ",
+        suffix: ".",
+      },
+      comments: [],
+    }],
+  });
+  const { window } = mounted;
+  const mark = await waitFor(
+    () => window.document.querySelector('mark.review-quote-highlight[data-issue="41"]'),
+    "Cross-node quote mark did not render"
+  );
+  assert.match(mark.textContent, /every active\s*Click/);
+  assert.equal(
+    window.document.querySelectorAll(".review-media-has-comment").length,
+    0,
+    "Text comments must not outline the whole paragraph"
+  );
+  const block = window.document.querySelector('[data-help-block-id="b-change000001"]');
+  assert.ok(block);
+  assert.equal(block.classList.contains("review-media-has-comment"), false);
+  mounted.dom.window.close();
+});
+
+test("Close API failure keeps the mark and shows an error", async () => {
+  const mounted = await mountAtomReview({
+    closeError: "GitHub refused to close the issue",
+    threads: [{
+      number: 41,
+      state: "open",
+      stateLabel: "Awaiting agent",
+      awaitingAgent: true,
+      awaitingCarl: false,
+      url: "https://github.com/carlheinmostert/myclick-help/issues/41",
+      createdAt: "2026-07-11T09:00:00Z",
+      author: { login: "carlheinmostert", association: "owner" },
+      annotation: {
+        atomId: "viewfinder-chip",
+        blockId: "b-change000001",
+        type: "fix-this",
+        quote: "every active Click",
+        comment: "Accidental comment — ignore.",
+        originalSnapshot: "The chip shows every active Click.",
+        prefix: "The chip shows ",
+        suffix: ".",
+      },
+      comments: [],
+    }],
+  });
+  const { window } = mounted;
+  const mark = await waitFor(
+    () => window.document.querySelector('mark.review-quote-highlight[data-issue="41"]'),
+    "In-context mark did not render before failed dismiss"
+  );
+  mark.dispatchEvent(new window.MouseEvent("mouseenter", { bubbles: true }));
+  const preview = await waitFor(
+    () => {
+      const card = window.document.querySelector(".review-comment-preview");
+      return card && !card.hidden ? card : null;
+    },
+    "Hover preview did not appear"
+  );
+  preview.querySelector("button.review-primary").click();
+  const drawer = await waitFor(
+    () => window.document.querySelector('.review-drawer.is-open [data-issue="41"]'),
+    "Scoped drawer did not open"
+  );
+  const dismiss = Array.from(drawer.querySelectorAll("button")).find((button) =>
+    /Close — this wasn’t needed/.test(button.textContent)
+  );
+  assert.ok(dismiss);
+  dismiss.click();
+  const alert = await waitFor(
+    () => window.document.querySelector(".review-error"),
+    "Close failure did not surface an error"
+  );
+  assert.match(alert.textContent, /GitHub refused to close the issue/);
+  assert.ok(
+    window.document.querySelector('mark.review-quote-highlight[data-issue="41"]'),
+    "Mark must remain when close-thread fails"
+  );
+  assert.ok(
+    window.document.querySelector(".review-drawer.is-open"),
+    "Drawer should stay open after a failed close"
   );
   mounted.dom.window.close();
 });
