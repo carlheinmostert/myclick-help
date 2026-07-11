@@ -763,13 +763,15 @@ button:focus-visible {
   margin-bottom: var(--help-space-5);
 }
 
-/* Review Mode is inert and invisible until an authenticated reviewer enables it. */
+/* Review Mode is inert and invisible until an authenticated reviewer enables it.
+   Top-right so it stays visible above the two-panel outline and right drawer/composer. */
 .review-login,
 .review-toggle {
   position: fixed;
-  z-index: 80;
+  z-index: 130;
+  top: var(--help-space-3);
   right: var(--help-space-3);
-  bottom: var(--help-space-3);
+  bottom: auto;
   max-width: min(22rem, calc(100vw - 1.5rem));
   padding: var(--help-space-3);
   border: 1px solid var(--help-border-strong);
@@ -787,6 +789,11 @@ button:focus-visible {
   display: flex;
   align-items: center;
   gap: var(--help-space-2);
+}
+
+/* .review-alert-badge sets display:inline-flex; keep [hidden] inert. */
+.review-toggle .review-global-count[hidden] {
+  display: none !important;
 }
 
 .review-user {
