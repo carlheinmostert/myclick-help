@@ -10,15 +10,16 @@
 6. [Hubs](#hubs)
 7. [Media and interactivity](#media-and-interactivity)
 8. [Formatting and theme](#formatting-and-theme)
-9. [Glossary](#glossary)
-10. [Concept icons](#concept-icons)
-11. [App contract evidence](#app-contract-evidence)
-12. [Content pack](#content-pack)
-13. [Publish path](#publish-path)
-14. [Consumers](#consumers)
-15. [Skills](#skills)
-16. [Local validate and build](#local-validate-and-build)
-17. [Review Mode](#review-mode)
+9. [Web shell navigation](#web-shell-navigation)
+10. [Glossary](#glossary)
+11. [Concept icons](#concept-icons)
+12. [App contract evidence](#app-contract-evidence)
+13. [Content pack](#content-pack)
+14. [Publish path](#publish-path)
+15. [Consumers](#consumers)
+16. [Skills](#skills)
+17. [Local validate and build](#local-validate-and-build)
+18. [Review Mode](#review-mode)
 
 ## Purpose
 
@@ -95,6 +96,24 @@ Full topic lists: [`TOPIC_MAP.md`](TOPIC_MAP.md).
 - Author in markdown; pack build emits `bodyHtml` (semantic HTML).
 - Chrome and tokens: [`theme/help-theme.css`](theme/help-theme.css). Brand may retokenize without rewriting atoms.
 - No coral (`#FF6B35`). No purple glow stacks. No emoji in corpus.
+
+## Web shell navigation
+
+The static shell in [`web/`](web/) uses one browse surface and one reading surface:
+
+| Surface | Behaviour |
+| --- | --- |
+| Home (`index.html`) | Segmented **Hubs** (default) \| **Reading paths**. One panel swaps; hub cards and path cards share the same card language. Never stack both forever. Deep link: `?mode=paths`. |
+| Atom (`atom.html`) | Two-panel when parent context is known: left outline of hub/path atoms, main = atom body. Mobile collapses the rail into **In this hub** / **In this path**. |
+| Legacy hub/article URLs | `hub.html?id=` and `article.html?id=` redirect to the first atom with `hub=` / `article=` parent context (review query params preserved). |
+
+URL contract for atoms:
+
+- `atom.html?id=<atom>&hub=<hubId>` — reading inside a hub
+- `atom.html?id=<atom>&article=<articleId>` — reading inside a reading path (ordered steps + prev/next)
+- `atom.html?id=<atom>` alone — infer primary hub from the atom’s `hubs[0]` when present; otherwise show the atom without an outline rail
+
+Review Mode keeps the left outline free and keeps the review drawer/composer on the right gutter. It does not replace the outline.
 
 ## Glossary
 

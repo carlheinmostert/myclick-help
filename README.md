@@ -60,6 +60,8 @@ cd web && python3 -m http.server 8765
 
 Open `http://127.0.0.1:8765/` in Cursor’s browser. The shell loads `../dist/pack/latest.json` then the versioned pack.
 
+Home uses a **Hubs / Reading paths** toggle (one panel). Opening a hub or path lands on a two-panel atom view (`atom.html?id=…&hub=…` or `&article=…`) with the outline on the left.
+
 Optional npm scripts (if you prefer): `npm run validate` / `npm run build` / `npm run preview`.
 
 Authenticated review preview:
