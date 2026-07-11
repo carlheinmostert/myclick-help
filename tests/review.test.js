@@ -530,6 +530,98 @@ test("thread listing fetches chronological comments after issue validation", asy
   }
 });
 
+test("thread listing hides parsed comparison metadata but preserves malformed and human comments", async () => {
+  const annotation = Store.validateAnnotation({
+    compositionId: "atom:what-myclick-is",
+    atomId: "what-myclick-is",
+    blockId: "b-123456789abc",
+    quote: "myClick",
+    prefix: "",
+    suffix: "",
+    packVersion: "0.4.0",
+    contentHash: "c".repeat(64),
+    originalSnapshot: "myClick helps.",
+    type: "fix-this",
+    comment: "Please clarify this.",
+    pageUrl: "https://myclick.camera/help/atom.html",
+  });
+  const issue = {
+    number: 42,
+    state: "open",
+    html_url: "https://github.com/carlheinmostert/myclick-help/issues/42",
+    created_at: "2026-07-10T07:00:00Z",
+    updated_at: "2026-07-10T07:10:00Z",
+    author_association: "OWNER",
+    user: { login: "carlheinmostert", avatar_url: "" },
+    body: Store.issueBody(annotation),
+    labels: [
+      { name: Store.LABELS.review },
+      { name: Store.LABELS.fix },
+      { name: Store.LABELS.ready },
+    ],
+  };
+  const before = atomSnapshot("what-myclick-is", "a".repeat(64), [
+    { id: "b-123456789abc", contentHash: "b".repeat(64) },
+  ]);
+  const metadata = Store.comparisonMetadataComment({
+    schemaVersion: 1,
+    batchId: "review-2026-07-10",
+    atomId: "what-myclick-is",
+    issueNumber: 42,
+    pullRequest: {
+      number: 12,
+      url: "https://github.com/carlheinmostert/myclick-help/pull/12",
+    },
+    preview: {
+      baseUrl: "https://myclick-abc-carlheinmosterts-projects.vercel.app",
+      packUrl: "https://myclick-abc-carlheinmosterts-projects.vercel.app/help/pack/pack.json",
+      packSha256: "e".repeat(64),
+    },
+    commits: { base: "a".repeat(40), head: "b".repeat(40) },
+    before: { source: "comment-created", atom: before },
+    after: { atom: before },
+    createdAt: "2026-07-10T08:00:00.000Z",
+  });
+  const malformed = "<!-- myclick-help-review-comparison:v1\n{not json}\n-->";
+  const originalFetch = global.fetch;
+  global.fetch = async (url) => ({
+    ok: true,
+    json: async () => url.includes("/comments?")
+      ? [
+          {
+            id: 1, body: "Human first", created_at: "2026-07-10T07:01:00Z",
+            updated_at: "2026-07-10T07:01:00Z", html_url: "https://github.com/comment/1",
+            author_association: "MEMBER", user: { login: "human", avatar_url: "" },
+          },
+          {
+            id: 2, body: metadata, created_at: "2026-07-10T07:02:00Z",
+            updated_at: "2026-07-10T07:02:00Z", html_url: "https://github.com/comment/2",
+            author_association: "MEMBER", user: { login: "machine", avatar_url: "" },
+          },
+          {
+            id: 3, body: malformed, created_at: "2026-07-10T07:03:00Z",
+            updated_at: "2026-07-10T07:03:00Z", html_url: "https://github.com/comment/3",
+            author_association: "MEMBER", user: { login: "diagnostic", avatar_url: "" },
+          },
+          {
+            id: 4, body: "Human last", created_at: "2026-07-10T07:04:00Z",
+            updated_at: "2026-07-10T07:04:00Z", html_url: "https://github.com/comment/4",
+            author_association: "MEMBER", user: { login: "human", avatar_url: "" },
+          },
+        ]
+      : [issue],
+  });
+  try {
+    const threads = await Store.listThreads("token", "atom:what-myclick-is");
+    assert.deepEqual(
+      threads[0].comments.map((comment) => comment.body),
+      ["Human first", malformed, "Human last"]
+    );
+  } finally {
+    global.fetch = originalFetch;
+  }
+});
+
 test("reply mutation rejects non-review issues before commenting", async () => {
   const originalFetch = global.fetch;
   const requests = [];
@@ -689,6 +781,45 @@ test("structured comparison metadata preserves preview pack and commit identity"
     Store.parseComparisonMetadata(Store.comparisonMetadataComment(metadata)).commits,
     metadata.commits
   );
+});
+
+test("atom snapshots preserve plural diagrams and normalize legacy singular diagrams", () => {
+  const diagrams = [
+    {
+      id: "app-navigation-ring",
+      alt: "App navigation ring",
+      svg: '<svg viewBox="0 0 10 10"><title>App navigation ring</title><path d="M0 0h10v10z"/></svg>',
+      reviewBlockId: "b-123456789abc",
+      contentHash: "1".repeat(64),
+      hotspots: [{ x: 0, y: 0, w: 0.5, h: 0.5, label: "Open", atomId: "one" }],
+    },
+    {
+      id: "floating-toolbar-anatomy",
+      alt: "Floating toolbar anatomy",
+      svg: '<svg viewBox="0 0 10 10"><title>Floating toolbar anatomy</title><circle cx="5" cy="5" r="4"/></svg>',
+      reviewBlockId: "b-abcdefabcdef",
+      contentHash: "2".repeat(64),
+      hotspots: [],
+    },
+  ];
+  const plural = Store.validateAtomSnapshot({
+    ...atomSnapshot("one", "a".repeat(64), [
+      { id: "b-111111111111", contentHash: "b".repeat(64) },
+    ]),
+    diagramSnapshots: diagrams,
+  }, "one");
+  assert.deepEqual(plural.diagramSnapshots.map((diagram) => diagram.id), [
+    "app-navigation-ring",
+    "floating-toolbar-anatomy",
+  ]);
+  const legacy = Store.validateAtomSnapshot({
+    ...atomSnapshot("one", "a".repeat(64), [
+      { id: "b-111111111111", contentHash: "b".repeat(64) },
+    ]),
+    diagramSnapshot: diagrams[0],
+  }, "one");
+  assert.equal(legacy.diagramSnapshots.length, 1);
+  assert.equal(legacy.diagramSnapshots[0].id, "app-navigation-ring");
 });
 
 test("new atoms accept an explicit not-present Before snapshot", () => {

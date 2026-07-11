@@ -174,7 +174,7 @@ gh auth status
 npm run review
 ```
 
-Open the printed `127.0.0.1` URL inside Cursor. Open a numbered marker or **Open comments** to read the complete conversation, reply, compare, or refresh without leaving Help. A direct comparison URL has `review=1&compare=1&issue=<number>`. For issue #16 locally, use `http://127.0.0.1:8767/index.html?review=1` and `http://127.0.0.1:8767/atom.html?id=navigating-the-app&review=1&compare=1&issue=16`. The After pane, Updated only, current side of Inline diff, and mobile After toggle all support text, whole-block, diagram, and concept-icon comments. Before is intentionally read-only. Local and live clients use the same `/api/help-review?action=...` contract and the same issue/baseline schemas.
+Open the printed `127.0.0.1` URL inside Cursor. Open a numbered marker or **Open comments** to read the complete conversation, reply, compare, or refresh without leaving Help. A direct comparison URL has `review=1&compare=1&issue=<number>`. For issue #16 locally, use `http://127.0.0.1:8767/index.html?review=1` and `http://127.0.0.1:8767/atom.html?id=navigating-the-app&review=1&compare=1&issue=16`. The After pane, Updated only, current side of Inline diff, and mobile After toggle all support text selection comments plus contextual diagram/media comments. Before is intentionally read-only. Local and live clients use the same `/api/help-review?action=...` contract and the same issue/baseline schemas.
 
 ## Actionable notification hierarchy
 
@@ -204,14 +204,16 @@ The browser fetches the private dashboard only after collaborator authentication
 
 Ready-for-review entries open the atom at `atom.html?id=<atom>&review=1&compare=1&issue=<issue>`. The authenticated comparison endpoint returns the private thread and its durable manifest.
 
-- **Before** is the full atom captured from the latest explicit reviewer baseline available when the batch is prepared. If no full baseline exists, it is the full atom captured with the original comment. Legacy threads can be backfilled once from the pack matching their comment baseline. For a genuinely new atom absent from the reviewed pack, its source is `not-present`, the pane explicitly says **Not present in your reviewed version**, and every After block is added.
+- **Before** is the full atom captured from the latest explicit reviewer baseline available when the batch is prepared. If no full baseline exists, it is the full atom captured with the original comment. Legacy threads can be backfilled once from the pack matching their comment baseline. For a genuinely new atom absent from the reviewed pack, its source is `not-present`, the pane explicitly says **Not present in your reviewed version**, and the comparison shows one low-clutter **New content · 1 review item** cue instead of red per-row pins. Previous/Next change navigation is hidden for wholly new atoms because every block would otherwise become a false “change”.
 - **After** is the full atom extracted from the exact pack deployed for the PR preview. It is never local main and never a silent fallback to current production.
 - Stable block ids align unchanged and changed blocks. A unique content hash is the fallback when an unchanged block's id moved. Added and deleted blocks stay on their respective side.
-- Desktop defaults to two independently rendered panes with synchronized proportional scrolling, an opt-out toggle, alignment spacers, change highlighting, pins, and Previous/Next controls.
+- Desktop defaults to two independently rendered panes with synchronized proportional scrolling, an opt-out toggle, alignment spacers, neutral change markers for existing-atom edits, and Previous/Next controls when those markers are useful. Markers do not visually imply unresolved comments; real thread anchors remain separate.
 - Narrow layouts show an explicit Before/After switch. Inline diff and Updated only remain available at every width.
+- Annotation is selection-first for text: paragraphs, headings, and lists in After / Updated only / Inline do not show a persistent Comment button. Selecting text opens the existing Fix this / Discuss this toolbar. Diagrams, concept icons, and other media keep a contextual Comment affordance (hover, `:focus-within`, keyboard focus, and a 44px target on coarse pointers) because text selection is impossible.
 - Annotation controls bind only to trusted review roots. After and the current side of Inline diff carry durable After block identities; Before never receives create controls. The selection toolbar is viewport-positioned so it stays usable inside independently scrolling panes.
+- Durable `diagramSnapshots` (plural; legacy singular `diagramSnapshot` still accepted) render as sanitized interactive SVG in After, Updated only, and Inline from the private issue snapshot alone — no preview network fetch. Hotspots keep ordinary Help return/`from` semantics and stash the comparison URL so review state can be restored.
 - Creating an After annotation preserves the selected comparison mode and scroll-sync preference, refreshes the private dashboard counts, reopens the same parent comparison, and displays the linked child thread without a page navigation.
-- The issue conversation, reply composer, and resolve action stay in the comparison panel. Resolving does not merge or publish. **Mark reviewed** remains on the published atom, because advancing a baseline against an unmerged preview would be incorrect.
+- The issue conversation, reply composer, and resolve action stay in the comparison panel. Successfully parsed `myclick-help-review-comparison:v1` machine comments are omitted from the visible conversation; malformed structured-looking comments remain visible for diagnosis. Human comments stay in original order. Resolving does not merge or publish. **Mark reviewed** remains on the published atom, because advancing a baseline against an unmerged preview would be incorrect.
 - Pack HTML is rebuilt through an allowlisted DOM policy before insertion. GitHub prose remains plain text plus explicit HTTP(S) links.
 
 If comparison metadata or its durable atom snapshots are missing or invalid, the endpoint returns a clear recovery error. The client must never substitute main or production and label it After.
@@ -222,7 +224,7 @@ A direct preview-only link receives a provisional loading shell before authentic
 
 Vercel previews are useful provenance, not the durable data store. The private issue comment retains:
 
-- complete Before and After atom payloads, including stable blocks and the relevant diagram snapshot;
+- complete Before and After atom payloads, including stable blocks and durable diagram snapshot(s);
 - PR number and URL;
 - base and head commits;
 - preview origin, pack URL, and pack SHA-256;
