@@ -7,6 +7,7 @@
 3. [Storage model](#storage-model)
 4. [Issue schema](#issue-schema)
 5. [Anchoring](#anchoring)
+   - [In-context comments](#in-context-comments)
 6. [Review baselines](#review-baselines)
 7. [Workflow](#workflow)
 8. [Local use](#local-use)
