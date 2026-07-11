@@ -181,26 +181,38 @@ def comparison_child_annotation(value: dict, comparison: dict) -> dict:
         None,
     )
     media_identity = str(value.get("mediaIdentity") or "").replace("\0", "").strip()
-    diagram = after.get("diagramSnapshot")
-    if not target and diagram and diagram.get("reviewBlockId") == block_id:
-        expected_media = f"diagram:{diagram['id']}"
+    diagrams = diagram_snapshots_for(after)
+    matched_diagram = next(
+        (
+            diagram
+            for diagram in diagrams
+            if diagram.get("reviewBlockId") == block_id
+        ),
+        None,
+    )
+    if not target and matched_diagram:
+        expected_media = f"diagram:{matched_diagram['id']}"
         if media_identity and media_identity != expected_media:
             raise ValueError("media identity does not match durable After snapshot")
         media_identity = expected_media
         target = {
             "id": block_id,
-            "contentHash": diagram["contentHash"],
-            "snapshot": diagram.get("alt") or diagram["id"],
+            "contentHash": matched_diagram["contentHash"],
+            "snapshot": matched_diagram.get("alt") or matched_diagram["id"],
         }
     if not target:
         raise ValueError("block is not present in the durable After snapshot")
     if media_identity:
-        expected_diagram = f"diagram:{diagram['id']}" if diagram else ""
         if media_identity.startswith("diagram:"):
-            if (
-                media_identity != expected_diagram
-                or block_id != diagram.get("reviewBlockId")
-            ):
+            diagram = next(
+                (
+                    item
+                    for item in diagrams
+                    if f"diagram:{item['id']}" == media_identity
+                ),
+                None,
+            )
+            if not diagram or block_id != diagram.get("reviewBlockId"):
                 raise ValueError(
                     "media identity is not present in the durable After snapshot"
                 )
@@ -303,26 +315,60 @@ def validate_atom_snapshot(value: dict, expected_id: str | None = None) -> dict:
         "contentHash": content_hash,
         "blocks": clean_blocks,
     }
-    if value.get("diagramSnapshot"):
-        diagram = value["diagramSnapshot"]
-        diagram_id = str(diagram.get("id") or "").strip()
-        review_block_id = str(diagram.get("reviewBlockId") or "").strip()
-        diagram_hash = str(diagram.get("contentHash") or "").strip()
-        if (
-            not ID_RE.fullmatch(diagram_id)
-            or not BLOCK_RE.fullmatch(review_block_id)
-            or not HASH_RE.fullmatch(diagram_hash)
-        ):
-            raise ValueError("invalid diagram snapshot")
-        clean["diagramSnapshot"] = {
-            "id": diagram_id,
-            "alt": str(diagram.get("alt") or "").replace("\0", "")[:4000],
-            "svg": str(diagram.get("svg") or "").replace("\0", "")[:120000],
-            "reviewBlockId": review_block_id,
-            "contentHash": diagram_hash,
-            "hotspots": list(diagram.get("hotspots") or [])[:100],
-        }
+    raw_diagrams = value.get("diagramSnapshots")
+    if isinstance(raw_diagrams, list):
+        source_diagrams = raw_diagrams
+    elif value.get("diagramSnapshot"):
+        source_diagrams = [value["diagramSnapshot"]]
+    else:
+        source_diagrams = []
+    if source_diagrams:
+        if len(source_diagrams) > 20:
+            raise ValueError("too many diagram snapshots")
+        clean["diagramSnapshots"] = [
+            validate_diagram_snapshot(diagram) for diagram in source_diagrams
+        ]
     return clean
+
+
+def validate_diagram_snapshot(diagram: dict) -> dict:
+    if not isinstance(diagram, dict):
+        raise ValueError("invalid diagram snapshot")
+    diagram_id = str(diagram.get("id") or "").strip()
+    review_block_id = str(diagram.get("reviewBlockId") or "").strip()
+    diagram_hash = str(diagram.get("contentHash") or "").strip()
+    if (
+        not ID_RE.fullmatch(diagram_id)
+        or not BLOCK_RE.fullmatch(review_block_id)
+        or not HASH_RE.fullmatch(diagram_hash)
+    ):
+        raise ValueError("invalid diagram snapshot")
+    return {
+        "id": diagram_id,
+        "alt": str(diagram.get("alt") or "").replace("\0", "")[:4000],
+        "svg": str(diagram.get("svg") or "").replace("\0", "")[:120000],
+        "reviewBlockId": review_block_id,
+        "contentHash": diagram_hash,
+        "hotspots": list(diagram.get("hotspots") or [])[:100],
+    }
+
+
+def diagram_snapshots_for(atom: dict | None) -> list[dict]:
+    if not isinstance(atom, dict):
+        return []
+    snapshots = atom.get("diagramSnapshots")
+    if isinstance(snapshots, list) and snapshots:
+        return snapshots
+    singular = atom.get("diagramSnapshot")
+    return [singular] if singular else []
+
+
+def visible_review_comments(comments: list[dict]) -> list[dict]:
+    return [
+        comment
+        for comment in comments or []
+        if not parse_comparison_metadata(str(comment.get("body") or ""))
+    ]
 
 
 def review_target_metadata(
@@ -562,7 +608,8 @@ def issue_list(composition: str) -> list[dict]:
                         "url": comment["html_url"],
                     }
                     for comment in sorted(
-                        comments, key=lambda item: item.get("created_at") or ""
+                        visible_review_comments(comments),
+                        key=lambda item: item.get("created_at") or "",
                     )
                 ],
             }

@@ -82,14 +82,21 @@ def atom_snapshot(pack: dict, atom_id: str) -> dict:
             "".join(parser.text.get(block_id, [])).split()
         )
         snapshot["blocks"].append(item)
-    diagram_id = atom.get("diagram")
-    if diagram_id:
+    diagram_ids = []
+    if isinstance(atom.get("diagrams"), list):
+        diagram_ids = [str(item) for item in atom["diagrams"] if item]
+    elif atom.get("diagram"):
+        diagram_ids = [str(atom["diagram"])]
+    snapshots = []
+    for diagram_id in diagram_ids:
         diagram = next(
             (item for item in pack.get("diagrams", []) if item.get("id") == diagram_id),
             None,
         )
         if diagram:
-            snapshot["diagramSnapshot"] = diagram
+            snapshots.append(diagram)
+    if snapshots:
+        snapshot["diagramSnapshots"] = snapshots
     return snapshot
 
 

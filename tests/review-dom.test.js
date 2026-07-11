@@ -337,7 +337,7 @@ test("existing atom buttons change rendered panes and keep conversation availabl
   assert.match(after.textContent, /After summary/);
   assert.doesNotMatch(after.textContent, /Before summary/);
   assert.equal(window.getComputedStyle(panes).gridTemplateColumns.replace(/\s/g, ""), "minmax(0,1fr)");
-  assert.ok(after.querySelector(".review-comparison-pin"));
+  assert.ok(after.querySelector(".review-comparison-change-marker"));
   assert.equal(modeButton(overlay, "updated-only").tagName, "BUTTON");
   assert.equal(modeButton(overlay, "updated-only").tabIndex, 0);
 
@@ -375,7 +375,7 @@ test("comparison mode and sync preference survive conversation refresh", async (
   mounted.dom.window.close();
 });
 
-test("new atom fixture renders empty Before and every inline block as Added", async () => {
+test("new atom fixture renders one review item without per-row pins or change navigation", async () => {
   const mounted = await mountComparison(fixtures.newAtom, { compareMode: "inline" });
   const { overlay } = mounted;
   assert.equal(overlay.dataset.mode, "inline");
@@ -383,6 +383,9 @@ test("new atom fixture renders empty Before and every inline block as Added", as
     .map((node) => node.getAttribute("aria-label"));
   assert.deepEqual(labels, ["Added block 1", "Added block 2"]);
   assert.match(overlay.querySelector(".review-comparison-inline-host").textContent, /Use the tab bar/);
+  assert.match(overlay.textContent, /New content · 1 review item/);
+  assert.equal(overlay.querySelectorAll(".review-comparison-pin").length, 0);
+  assert.equal(overlay.querySelectorAll("[data-change-navigation]").length, 0);
 
   modeButton(overlay, "updated-only").click();
   const after = overlay.querySelector(".review-comparison-after");
@@ -391,23 +394,48 @@ test("new atom fixture renders empty Before and every inline block as Added", as
   mounted.dom.window.close();
 });
 
-test("After pane binds text, paragraph and media annotation controls only", async () => {
+test("plain text is selection-first while durable diagrams keep contextual comments", async () => {
   const fixture = JSON.parse(JSON.stringify(fixtures.newAtom));
-  fixture.after.diagramSnapshot = {
-    id: "navigation-map",
-    alt: "Navigation map",
-    svg: "<svg viewBox=\"0 0 10 10\"><path d=\"M0 0h10v10z\"/></svg>",
-    reviewBlockId: "b-123456789abc",
-    contentHash: "a".repeat(64),
-    hotspots: [],
-  };
+  fixture.after.diagramSnapshots = [
+    {
+      id: "app-navigation-ring",
+      alt: "App navigation ring",
+      svg: "<svg viewBox=\"0 0 10 10\"><title>App navigation ring</title><path d=\"M0 0h10v10z\"/></svg>",
+      reviewBlockId: "b-123456789abc",
+      contentHash: "a".repeat(64),
+      hotspots: [{ x: 0, y: 0, w: 0.5, h: 0.5, label: "Open Clicks", atomId: "what-is-a-click" }],
+    },
+    {
+      id: "floating-toolbar-anatomy",
+      alt: "Floating toolbar anatomy",
+      svg: "<svg viewBox=\"0 0 10 10\"><title>Floating toolbar anatomy</title><circle cx=\"5\" cy=\"5\" r=\"4\"/></svg>",
+      reviewBlockId: "b-abcdefabcdef",
+      contentHash: "b".repeat(64),
+      hotspots: [],
+    },
+  ];
   const mounted = await mountComparison(fixture);
   const { window, overlay } = mounted;
   const before = overlay.querySelector(".review-comparison-before");
   const after = overlay.querySelector(".review-comparison-after");
   assert.equal(before.querySelector(".review-block-comment"), null);
-  assert.ok(after.querySelector('[data-help-block-id="b-newatom000001"] .review-block-comment'));
-  assert.ok(after.querySelector('[data-help-media-identity="diagram:navigation-map"] .review-block-comment'));
+  assert.equal(
+    after.querySelector('[data-help-block-id="b-newatom000001"] .review-block-comment'),
+    null
+  );
+  assert.equal(after.querySelectorAll(".diagram-wrap").length, 2);
+  assert.equal(
+    after.querySelectorAll('[data-help-media-identity^="diagram:"] .review-block-comment').length,
+    2
+  );
+  assert.ok(after.querySelector('[data-help-media-identity="diagram:app-navigation-ring"] svg'));
+  assert.ok(after.querySelector(".diagram-hotspot"));
+  assert.match(after.textContent, /App navigation ring/);
+  const diagramComment = after.querySelector(
+    '[data-help-media-identity="diagram:app-navigation-ring"] .review-block-comment'
+  );
+  assert.equal(diagramComment.getAttribute("aria-label"), "Comment on App navigation ring");
+  assert.equal(diagramComment.tabIndex, 0);
 
   const text = after.querySelector('[data-help-block-id="b-newatom000001"]').firstChild;
   const range = window.document.createRange();
@@ -425,10 +453,26 @@ test("After pane binds text, paragraph and media annotation controls only", asyn
     ["Fix this", "Discuss this"]
   );
   assert.equal(toolbar.style.position, "fixed");
+
+  modeButton(overlay, "inline").click();
+  assert.equal(
+    overlay.querySelectorAll(".review-comparison-inline-host .diagram-wrap").length,
+    2
+  );
+  modeButton(overlay, "updated-only").click();
+  assert.equal(
+    overlay.querySelectorAll(".review-comparison-after .diagram-wrap").length,
+    2
+  );
+  assert.equal(
+    mounted.requests.filter((request) => request.action === null).length,
+    0,
+    "durable diagrams must not fetch the expired preview"
+  );
   mounted.dom.window.close();
 });
 
-test("comparison annotation posts trusted After target and refreshes overlay in place", async () => {
+test("comparison selection annotation posts trusted After target and refreshes overlay in place", async () => {
   const mounted = await mountComparison(fixtures.newAtom);
   const { window } = mounted;
   const overlay = mounted.overlay;
@@ -436,10 +480,18 @@ test("comparison annotation posts trusted After target and refreshes overlay in 
   const sync = overlay.querySelector(".review-sync-toggle input");
   sync.checked = false;
   sync.dispatchEvent(new window.Event("change", { bubbles: true }));
-  const blockButton = overlay.querySelector(
-    '.review-comparison-after [data-help-block-id="b-newatom000001"] .review-block-comment'
-  );
-  blockButton.click();
+  const text = overlay.querySelector(
+    '.review-comparison-after [data-help-block-id="b-newatom000001"]'
+  ).firstChild;
+  const range = window.document.createRange();
+  range.setStart(text, 4);
+  range.setEnd(text, 15);
+  range.getBoundingClientRect = () => ({ left: 50, bottom: 90 });
+  const selection = window.getSelection();
+  selection.removeAllRanges();
+  selection.addRange(range);
+  window.document.dispatchEvent(new window.Event("selectionchange"));
+  window.document.querySelector(".review-selection-toolbar button").click();
   const composer = window.document.querySelector(".review-composer");
   composer.querySelector("textarea").value = "Clarify this navigation step.";
   composer.querySelector("form").dispatchEvent(
@@ -470,24 +522,47 @@ test("comparison annotation posts trusted After target and refreshes overlay in 
   mounted.dom.window.close();
 });
 
-test("inline and mobile After views remain commentable while Before is inert", async () => {
+test("inline and mobile After text stays selection-commentable while Before is inert", async () => {
   const mounted = await mountComparison(fixtures.existingAtom);
   const { window, overlay } = mounted;
   modeButton(overlay, "inline").click();
-  assert.ok(
-    overlay.querySelector(
-      '.review-comparison-inline-host [data-help-block-id="b-change000001"] .review-block-comment'
-    )
+  const inlineBlock = overlay.querySelector(
+    '.review-comparison-inline-host [data-help-block-id="b-change000001"]'
   );
+  assert.equal(inlineBlock.querySelector(".review-block-comment"), null);
+  assert.equal(inlineBlock.dataset.helpReviewControl, "1");
 
   Object.defineProperty(window, "innerWidth", { configurable: true, value: 540 });
   modeButton(overlay, "side-by-side").click();
   overlay.querySelector('[data-mobile-side="after"]').click();
   assert.equal(overlay.dataset.mobileSide, "after");
   assert.equal(overlay.querySelector(".review-comparison-after").hidden, false);
-  assert.ok(overlay.querySelector(".review-comparison-after .review-block-comment"));
+  assert.equal(overlay.querySelector(".review-comparison-after .review-block-comment"), null);
+  assert.ok(overlay.querySelector(".review-comparison-after [data-help-review-control='1']"));
   assert.equal(overlay.querySelector(".review-comparison-before .review-block-comment"), null);
   mounted.dom.window.close();
+});
+
+test("existing atom change markers and navigation stay neutral and useful", async () => {
+  const mounted = await mountComparison(fixtures.existingAtom);
+  const { overlay } = mounted;
+  const markers = overlay.querySelectorAll(".review-comparison-change-marker");
+  assert.ok(markers.length > 0);
+  assert.equal(overlay.querySelectorAll(".review-comparison-pin").length, 0);
+  assert.doesNotMatch(markers[0].getAttribute("aria-label"), /comment|conversation|unresolved/i);
+  const navigation = overlay.querySelectorAll("[data-change-navigation]");
+  assert.equal(navigation.length, 2);
+  assert.equal(navigation[0].disabled, false);
+  assert.equal(navigation[1].disabled, false);
+  mounted.dom.window.close();
+});
+
+test("contextual comment CSS supports keyboard, hover, and coarse pointers", () => {
+  assert.match(reviewCss, /\.review-media-comment/);
+  assert.match(reviewCss, /:focus-within/);
+  assert.match(reviewCss, /@media\s*\(hover:\s*none\),\s*\(pointer:\s*coarse\)/);
+  assert.match(reviewCss, /min-width:\s*44px/);
+  assert.match(reviewCss, /min-height:\s*44px/);
 });
 
 test("landing and hub expose preview-only content through the exact comparison link", async () => {
