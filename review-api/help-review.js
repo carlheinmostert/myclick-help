@@ -195,7 +195,7 @@ module.exports = async function handler(req, res) {
           : listThreadSummaries(auth.token, composition),
         atomId ? getBaseline(auth.token, atomId) : null,
       ]);
-      console.info(
+      console.error(
         "[help-review-timing] item " +
           Math.round(Date.now() - started) +
           "ms detail=" +

@@ -638,7 +638,8 @@ function invalidateReviewCaches() {
 function timingLog(label, startedAt, extra) {
   const ms = Math.round((Date.now() - startedAt));
   const suffix = extra ? " " + extra : "";
-  console.info("[help-review-timing] " + label + " " + ms + "ms" + suffix);
+  // stderr only — stdout is reserved for review_workflow_cli JSON.
+  console.error("[help-review-timing] " + label + " " + ms + "ms" + suffix);
 }
 
 async function listReviewIssues(token) {
