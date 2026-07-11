@@ -193,9 +193,8 @@
     fixItNow:
       "Turn this discussion into a Fix this request, using the conversation as the brief for the next Build.",
     newContentLink: "Open this new Help topic so you can review it.",
-    dashboardAtomLink: "Open this Help topic in Review Mode.",
-    nextChangedItem: "Jump to the next Help topic that changed since you last reviewed it.",
-    dashboardFilter: "Show only topics from the selected Help hub.",
+    reviewedEye: "You have reviewed this topic as it stands now.",
+    notReviewedEye: "Not yet reviewed — tap Mark reviewed when this version is good.",
   };
 
   function reviewUrl(href, options) {
@@ -1776,11 +1775,121 @@
     });
   }
 
-  function renderAttentionHierarchy() {
+  function eyeStatus(reviewed) {
+    const wrap = el("span", "review-eye-status");
+    wrap.dataset.reviewed = reviewed ? "true" : "false";
+    wrap.setAttribute(
+      "aria-label",
+      reviewed ? "Reviewed" : "Not reviewed"
+    );
+    setControlHint(wrap, reviewed ? HINTS.reviewedEye : HINTS.notReviewedEye);
+    wrap.innerHTML = reviewed
+      ? '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 5c-5 0-9.3 3.1-11 7 1.7 3.9 6 7 11 7s9.3-3.1 11-7c-1.7-3.9-6-7-11-7zm0 12a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-2.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></svg>'
+      : '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M2.1 3.5 3.5 2.1 21.9 20.5l-1.4 1.4-3.2-3.2A12.6 12.6 0 0 1 12 19c-5 0-9.3-3.1-11-7a13.5 13.5 0 0 1 4.7-5.3L2.1 3.5zM12 7a5 5 0 0 1 4.9 6.1l-1.6-1.6A2.5 2.5 0 0 0 12.5 8.7L12 7zm-5.3.9A11.4 11.4 0 0 0 1 12c1.7 3.9 6 7 11 7 1.4 0 2.7-.2 3.9-.7l-2.1-2.1A5 5 0 0 1 7.2 9.3L6.7 7.9zM12 5c.7 0 1.4.1 2 .2l-1.7 1.7A5 5 0 0 0 7.8 12L6.1 10.3C7 7.9 9.3 5 12 5z"/></svg>';
+    return wrap;
+  }
+
+  function atomIsReviewed(atomId) {
+    const atom = (state.pack.atoms || []).find(function (item) {
+      return item.id === atomId;
+    });
+    const baseline = state.dashboard && state.dashboard.baselines
+      ? state.dashboard.baselines[atomId]
+      : null;
+    return Boolean(
+      atom && baseline && baseline.contentHash && baseline.contentHash === atom.contentHash
+    );
+  }
+
+  function clearOverlayChrome() {
     document.querySelectorAll(
-      ".review-alert-badge:not(.review-global-count),#review-changed-or-removed,.review-change-nav"
+      ".review-alert-badge:not(.review-global-count),#review-changed-or-removed,.review-change-nav,.review-new-content,.review-new-content-item,.review-eye-status,.review-atom-status"
     ).forEach(function (node) { node.remove(); });
     restoreReviewLinks();
+  }
+
+  function newContentBuckets(hubId) {
+    return Object.values((state.rollup && state.rollup.newContent) || {})
+      .filter(function (bucket) {
+        return !hubId || (bucket.hubs || []).includes(hubId);
+      });
+  }
+
+  function newContentList(hubId) {
+    const buckets = newContentBuckets(hubId);
+    if (!buckets.length) return null;
+    const section = el("section", "review-new-content");
+    section.appendChild(el("h2", "", "New content"));
+    const list = el("ul", "review-new-content-list");
+    buckets.forEach(function (bucket) {
+      const action = bucket.actions[0];
+      const item = el("li");
+      const link = el("a", "", bucket.title);
+      link.href = Core.comparisonUrl(
+        "atom.html?id=" + encodeURIComponent(action.atomId),
+        action.issueNumber
+      );
+      setControlHint(link, HINTS.newContentLink);
+      item.appendChild(link);
+      item.appendChild(el(
+        "span",
+        "review-status",
+        bucket.count + " waiting"
+      ));
+      list.appendChild(item);
+    });
+    section.appendChild(list);
+    return section;
+  }
+
+  function injectNewContentIntoOutline(hubId) {
+    const outline = document.querySelector(".help-outline");
+    if (!outline) return false;
+    const buckets = newContentBuckets(hubId);
+    if (!buckets.length) return false;
+    buckets.forEach(function (bucket) {
+      const action = bucket.actions[0];
+      const existing = outline.querySelector(
+        'a[href*="id=' + CSS.escape(action.atomId) + '"]'
+      );
+      if (existing) return;
+      const link = el("a", "review-new-content-item", bucket.title);
+      link.href = Core.comparisonUrl(
+        "atom.html?id=" + encodeURIComponent(action.atomId),
+        action.issueNumber
+      );
+      setControlHint(link, HINTS.newContentLink);
+      link.appendChild(alertBadge(
+        bucket.count,
+        Core.badgeValue(bucket.count).label + " in this new topic"
+      ));
+      outline.appendChild(link);
+    });
+    return true;
+  }
+
+  function renderAtomStatusChrome() {
+    if (state.composition.indexOf("atom:") !== 0 || !state.rollup) return;
+    const atomId = state.composition.slice(5);
+    const statusHost = document.querySelector(".review-atom-actions-primary");
+    if (!statusHost) return;
+    statusHost.querySelectorAll(".review-atom-status").forEach(function (node) {
+      node.remove();
+    });
+    const atomBucket = state.rollup.atoms[atomId];
+    const status = el("span", "review-atom-status");
+    status.appendChild(eyeStatus(atomIsReviewed(atomId)));
+    if (atomBucket && atomBucket.count) {
+      status.appendChild(alertBadge(
+        atomBucket.count,
+        Core.badgeValue(atomBucket.count).label + " in this topic"
+      ));
+    }
+    statusHost.insertBefore(status, statusHost.firstChild);
+  }
+
+  function renderAttentionHierarchy() {
+    clearOverlayChrome();
     if (!state.rollup) return;
     if (state.toggleBadge) {
       const globalValue = Core.badgeValue(state.rollup.total);
@@ -1792,6 +1901,7 @@
 
     if (state.composition === "index") {
       document.querySelectorAll(".hub-tile").forEach(function (link) {
+        if (link.classList.contains("path-tile")) return;
         const hrefUrl = new URL(link.href, location.href);
         const hubId = link.dataset.hubId ||
           hrefUrl.searchParams.get("hub") ||
@@ -1806,6 +1916,32 @@
             ((state.pack.hubs || []).find(function (hub) { return hub.id === hubId; }) || {}).title
         ));
       });
+      document.querySelectorAll(".path-tile, .hub-tile[data-article-id]").forEach(function (link) {
+        const hrefUrl = new URL(link.href, location.href);
+        const articleId = link.dataset.articleId ||
+          hrefUrl.searchParams.get("article") ||
+          hrefUrl.searchParams.get("id");
+        const bucket = (state.rollup.articles || {})[articleId];
+        if (!bucket || !bucket.count) return;
+        link.dataset.reviewOriginalHref = link.getAttribute("href");
+        link.href = reviewUrl(link.href, { attention: 1 });
+        link.appendChild(alertBadge(
+          bucket.count,
+          Core.badgeValue(bucket.count).label + " in this reading path"
+        ));
+      });
+      if (!document.querySelector(".review-new-content")) {
+        const newContent = newContentList("");
+        if (newContent) {
+          const hubs = document.getElementById("hubs");
+          const target = hubs || document.getElementById("main") ||
+            document.querySelector(".help-shell");
+          if (target) {
+            if (hubs) hubs.insertAdjacentElement("beforebegin", newContent);
+            else target.insertBefore(newContent, target.firstChild);
+          }
+        }
+      }
       return;
     }
 
@@ -1825,6 +1961,18 @@
           Core.badgeValue(bucket.count).label + " in this topic"
         ));
       });
+      const hubId = state.composition.indexOf("hub:") === 0
+        ? state.composition.slice(4)
+        : "";
+      if (!injectNewContentIntoOutline(hubId)) {
+        const newContent = newContentList(hubId);
+        if (newContent) {
+          const topics = document.querySelector(".atom-list");
+          const main = document.getElementById("main");
+          if (topics) topics.insertAdjacentElement("afterend", newContent);
+          else if (main) main.appendChild(newContent);
+        }
+      }
       return;
     }
 
@@ -1832,9 +1980,9 @@
       // Atom chrome: in-context quote marks + Browse all only.
       // No top "Changed or removed" dump bar / Previous–Next attention strip.
       markAnchors();
+      renderAtomStatusChrome();
 
       // Two-panel outline: badge sibling atoms; keep Review drawer on the right.
-      // No top "Changed or removed" dump bar / Previous–Next attention strip.
       const params = new URLSearchParams(location.search);
       const hubId = params.get("hub") || "";
       const articleId = params.get("article") || "";
@@ -1857,18 +2005,7 @@
             Core.badgeValue(bucket.count).label + " in this topic"
           ));
         });
-      }
-      if (params.get("attention") === "1" && hubId &&
-          !document.querySelector(".review-new-content")) {
-        const newContent = newContentList(hubId);
-        if (newContent) {
-          const rail = document.getElementById("outline-rail");
-          if (rail) rail.appendChild(newContent);
-          else {
-            const main = document.getElementById("main");
-            if (main) main.insertBefore(newContent, main.firstChild);
-          }
-        }
+        injectNewContentIntoOutline(hubId);
       }
     }
   }
@@ -2427,6 +2564,7 @@
     bar.appendChild(primary);
     renderAtomWorkflowStatus(bar, state.atomActions);
     main.appendChild(bar);
+    renderAtomStatusChrome();
   }
 
   function comparisonIssueForCurrentAtom() {
@@ -2450,162 +2588,6 @@
       return item.issueNumber;
     });
     return newAction ? newAction.issueNumber : null;
-  }
-
-  function newContentList(hubId) {
-    const buckets = Object.values((state.rollup && state.rollup.newContent) || {})
-      .filter(function (bucket) {
-        return !hubId || (bucket.hubs || []).includes(hubId);
-      });
-    if (!buckets.length) return null;
-    const section = el("section", "review-new-content");
-    section.appendChild(el("h2", "", "New content awaiting review"));
-    const list = el("ul", "review-dashboard-list");
-    buckets.forEach(function (bucket) {
-      const action = bucket.actions[0];
-      const item = el("li");
-      const link = el("a", "", bucket.title);
-      link.href = Core.comparisonUrl(
-        "atom.html?id=" + encodeURIComponent(action.atomId),
-        action.issueNumber
-      );
-      setControlHint(link, HINTS.newContentLink);
-      item.appendChild(link);
-      item.appendChild(el(
-        "span",
-        "review-status",
-        "Ready for your review · " + bucket.count +
-          (bucket.count === 1 ? " action" : " actions")
-      ));
-      list.appendChild(item);
-    });
-    section.appendChild(list);
-    return section;
-  }
-
-  function renderDashboard(data) {
-    if (state.composition !== "index" || document.querySelector(".review-dashboard")) return;
-    const comments = new Map();
-    (data.threads || data.comments || []).forEach(function (item) {
-      const existing = comments.get(item.atomId) || { open: 0, ready: 0, readyThread: null };
-      existing.open += 1;
-      if (item.ready) {
-        existing.ready += 1;
-        if (!existing.readyThread) existing.readyThread = item;
-      }
-      comments.set(item.atomId, existing);
-    });
-    const rows = (state.pack.atoms || []).map(function (atom) {
-      const baseline = (data.baselines || {})[atom.id];
-      const discussion = comments.get(atom.id);
-      let status = "Not reviewed";
-      if (baseline && baseline.contentHash === atom.contentHash) status = "Reviewed";
-      if (baseline && baseline.contentHash !== atom.contentHash) status = "Changed since review";
-      if (discussion && discussion.open) status = "Open comments";
-      if (discussion && discussion.ready) status = "Ready for your review";
-      return { atom, status, discussion };
-    });
-    const panel = el("section", "review-dashboard");
-    panel.appendChild(el("h2", "", "Review dashboard"));
-    const newContent = newContentList("");
-    if (newContent) panel.appendChild(newContent);
-    const filter = el("select", "review-dashboard-filter");
-    const all = el("option", "", "All hubs");
-    all.value = "";
-    filter.appendChild(all);
-    (state.pack.hubs || []).forEach(function (hub) {
-      const option = el("option", "", hub.title);
-      option.value = hub.id;
-      filter.appendChild(option);
-    });
-    panel.appendChild(filter);
-    setControlHint(filter, HINTS.dashboardFilter);
-    const next = el("button", "review-button", "Next changed item");
-    next.type = "button";
-    setControlHint(next, HINTS.nextChangedItem);
-    next.addEventListener("click", function () {
-      const item = rows.find(function (row) {
-        return row.status === "Changed since review" &&
-          (!filter.value || (row.atom.hubs || []).includes(filter.value));
-      });
-      if (item) location.href = "atom.html?id=" + encodeURIComponent(item.atom.id) + "&review=1";
-    });
-    panel.appendChild(next);
-    const list = el("ul", "review-dashboard-list");
-    function paint() {
-      list.textContent = "";
-      rows
-        .filter(function (row) {
-          return !filter.value || (row.atom.hubs || []).includes(filter.value);
-        })
-        .forEach(function (row) {
-          const item = el("li");
-          const link = el("a", "", row.atom.title);
-          const readyThread = row.discussion && row.discussion.readyThread;
-          link.href = Core.comparisonUrl(
-            "atom.html?id=" + encodeURIComponent(row.atom.id),
-            readyThread ? readyThread.number : "",
-            readyThread ? readyThread.blockId : ""
-          );
-          if (!readyThread) {
-            link.href = "atom.html?id=" + encodeURIComponent(row.atom.id) + "&review=1";
-          }
-          setControlHint(link, HINTS.dashboardAtomLink);
-          item.appendChild(link);
-          item.appendChild(el("span", "review-status", row.status));
-          list.appendChild(item);
-        });
-    }
-    filter.addEventListener("change", paint);
-    paint();
-    panel.appendChild(list);
-    const target = document.getElementById("hubs") || document.querySelector(".help-shell");
-    target.parentNode.insertBefore(panel, target);
-  }
-
-  function renderRollup(data) {
-    if (!/^hub:|^article:/.test(state.composition)) return;
-    const comments = new Map();
-    (data.threads || data.comments || []).forEach(function (item) {
-      const existing = comments.get(item.atomId) || { open: 0, ready: 0 };
-      existing.open += 1;
-      if (item.ready) existing.ready += 1;
-      comments.set(item.atomId, existing);
-    });
-    const links = Array.from(document.querySelectorAll('a[href*="atom.html?id="]'));
-    const counts = {};
-    links.forEach(function (link) {
-      const atomId = new URL(link.href, location.href).searchParams.get("id");
-      const atom = (state.pack.atoms || []).find(function (item) { return item.id === atomId; });
-      if (!atom) return;
-      const baseline = (data.baselines || {})[atomId];
-      const thread = comments.get(atomId);
-      let status = "Not reviewed";
-      if (baseline && baseline.contentHash === atom.contentHash) status = "Reviewed";
-      if (baseline && baseline.contentHash !== atom.contentHash) status = "Changed since review";
-      if (thread && thread.open) status = "Open comments";
-      if (thread && thread.ready) status = "Ready for your review";
-      counts[status] = (counts[status] || 0) + 1;
-      link.appendChild(el("span", "review-status", status));
-    });
-    const summary = el(
-      "div",
-      "review-rollup",
-      Object.keys(counts).map(function (key) { return key + ": " + counts[key]; }).join(" · ")
-    );
-    const main = document.getElementById("main");
-    if (main) {
-      main.insertBefore(summary, main.firstChild);
-      const hubId = state.composition.indexOf("hub:") === 0
-        ? state.composition.slice(4)
-        : "";
-      const newContent = newContentList(hubId);
-      if (newContent) {
-        const topics = main.querySelector(".atom-list");
-        if (topics) topics.insertAdjacentElement("afterend", newContent);
-        else main.appendChild(newContent);
-      }
-    }
   }
 
   function packHasAtom(atomId) {
@@ -2754,8 +2736,7 @@
       timingLog("refresh.cacheHit", started, "threads=" + cached.length);
     }
 
-    // Phase 1 — item summaries (issue bodies only): enough for marks.
-    // Phase 2 — atom-actions + dashboard: chrome enablement / badges.
+    // Phase 2 — atom-actions + hierarchy: chrome enablement / badges.
     // Marks must not wait on phase 2 or on comparison snapshots.
     const itemPromise = api("item", {
       headers: { "X-Help-Composition": composition },
@@ -2788,8 +2769,6 @@
       state.dashboard = value;
       state.rollup = Core.actionableHierarchy(state.pack, state.dashboard);
       renderAttentionHierarchy();
-      renderDashboard(state.dashboard);
-      renderRollup(state.dashboard);
       return value;
     });
 
@@ -2836,7 +2815,7 @@
     closePreview();
     closeComposer();
     document.querySelectorAll(
-      ".review-block-comment,.review-comment-preview,.review-change-banner,.review-change-nav,.review-diff,.review-atom-actions,.review-dashboard,.review-rollup,.review-new-content"
+      ".review-block-comment,.review-comment-preview,.review-change-banner,.review-change-nav,.review-diff,.review-atom-actions,.review-new-content,.review-new-content-item,.review-atom-status,.review-eye-status"
     ).forEach(function (node) { node.remove(); });
     clearQuoteHighlights();
     document.querySelectorAll(".review-alert-badge:not(.review-global-count),#review-changed-or-removed")

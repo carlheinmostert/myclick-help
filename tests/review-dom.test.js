@@ -704,15 +704,23 @@ test("contextual comment CSS supports keyboard, hover, and coarse pointers", () 
   assert.match(reviewCss, /min-height:\s*44px/);
 });
 
+test("quote highlight CSS uses luminous yellow with dark text", () => {
+  assert.match(reviewCss, /mark\.review-quote-highlight/);
+  assert.match(reviewCss, /--review-fix-soft:\s*#ffe566/);
+  assert.match(reviewCss, /--review-fix-ink:\s*#1a1a18/);
+  assert.match(reviewCss, /background:\s*#ffd12a/);
+});
+
 test("landing and hub expose preview-only content through the exact comparison link", async () => {
   const landing = await mountReviewHierarchy(
     "http://127.0.0.1:8767/index.html?review=1",
     '<main id="main"><div id="hubs"><a class="hub-tile" href="hub.html?id=getting-oriented">Getting oriented</a></div></main>'
   );
+  assert.equal(landing.window.document.querySelector(".review-dashboard"), null);
   const section = landing.window.document.querySelector(".review-new-content");
-  assert.equal(section.querySelector("h2").textContent, "New content awaiting review");
+  assert.equal(section.querySelector("h2").textContent, "New content");
   assert.match(section.textContent, /Navigating the app/);
-  assert.match(section.textContent, /Ready for your review · 1 action/);
+  assert.match(section.textContent, /1 waiting/);
   assert.equal(
     section.querySelector("a").getAttribute("href"),
     "atom.html?id=navigating-the-app&review=1&issue=16"
@@ -801,6 +809,10 @@ test("new-atom landing hydrates After body without stuck loading shell", async (
   );
   assert.equal(window.document.querySelector(".review-comparison"), null);
   assert.ok(window.document.querySelector(".review-atom-actions"));
+  assert.ok(
+    window.document.querySelector('.review-eye-status[data-reviewed="false"]'),
+    "new atom should show not-reviewed eye"
+  );
   assert.match(
     window.document.querySelector(".review-atom-actions").textContent,
     /Mark reviewed/

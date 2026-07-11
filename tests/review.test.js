@@ -73,6 +73,10 @@ function reviewPack() {
       { id: "start", atomIds: ["one", "two"] },
       { id: "school", atomIds: ["two"] },
     ],
+    articles: [
+      { id: "path-start", title: "Start path", atomIds: ["one", "two"] },
+      { id: "path-school", title: "School path", atomIds: ["two"] },
+    ],
     atoms: [
       {
         id: "one",
@@ -152,6 +156,8 @@ test("actionable hierarchy rolls unique leaves global to hub, atom and block", (
   assert.equal(rollup.total, 2);
   assert.equal(rollup.hubs.start.count, 2);
   assert.equal(rollup.hubs.school.count, 1);
+  assert.equal(rollup.articles["path-start"].count, 2);
+  assert.equal(rollup.articles["path-school"].count, 1);
   assert.equal(rollup.atoms.one.count, 1);
   assert.equal(rollup.atoms.two.count, 1);
   assert.equal(rollup.blocks.one["b-111111111111"].count, 1);

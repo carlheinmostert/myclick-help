@@ -373,10 +373,12 @@
       });
     });
 
+    const articles = new Map((pack.articles || []).map((article) => [article.id, article]));
     const result = {
       total: actionsById.size,
       actions: Array.from(actionsById.values()),
       hubs: {},
+      articles: {},
       atoms: {},
       blocks: {},
       orphans: {},
@@ -412,6 +414,12 @@
         const hubBucket = actionBucket(result.hubs, hubId);
         hubBucket.count += 1;
         hubBucket.actions.push(action);
+      });
+      articles.forEach((article) => {
+        if (!(article.atomIds || []).includes(action.atomId)) return;
+        const articleBucket = actionBucket(result.articles, article.id);
+        articleBucket.count += 1;
+        articleBucket.actions.push(action);
       });
     });
     return result;
