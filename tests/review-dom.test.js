@@ -1133,7 +1133,7 @@ test("review action controls expose title and aria-description hints", async () 
     .find((button) => button.textContent === "Resolve thread");
   assertHint(
     resolve,
-    "Mark this conversation done. Publishing the Help change stays a separate step."
+    "Mark this Ready conversation done. Removes the on-page mark and attention badge. Publishing the Help change stays a separate step."
   );
 
   modeButton(overlay, "side-by-side").click();
@@ -1267,6 +1267,18 @@ async function mountAtomReview(options = {}) {
           return { number: 77, url: createdThread.url, thread: createdThread };
         },
       };
+    }
+    if (action === "close-thread" && init.method === "POST") {
+      const body = JSON.parse(init.body);
+      const target = threads.find((thread) => thread.number === body.issueNumber) ||
+        (createdThread && createdThread.number === body.issueNumber ? createdThread : null);
+      if (target) {
+        target.state = "closed";
+        target.stateLabel = "Resolved";
+        target.awaitingCarl = false;
+        target.awaitingAgent = false;
+      }
+      return response({ ok: true });
     }
     if (action === "atom-actions") return response(emptyAtomActions(atom.id));
     return response({ error: "Unexpected action " + action }, false);
@@ -1469,5 +1481,135 @@ test("Browse all lists every thread; Create thread leaves a mark and opens scope
     "After create, drawer must stay scoped to the new issue"
   );
   assert.equal(window.document.querySelector(".review-composer"), null);
+  mounted.dom.window.close();
+});
+
+test("Close — this wasn’t needed dismisses an open thread from the scoped drawer", async () => {
+  const mounted = await mountAtomReview({
+    threads: [{
+      number: 41,
+      state: "open",
+      stateLabel: "Awaiting agent",
+      awaitingAgent: true,
+      awaitingCarl: false,
+      url: "https://github.com/carlheinmostert/myclick-help/issues/41",
+      createdAt: "2026-07-11T09:00:00Z",
+      author: { login: "carlheinmostert", association: "owner" },
+      annotation: {
+        atomId: "viewfinder-chip",
+        blockId: "b-change000001",
+        type: "fix-this",
+        quote: "every active Click",
+        comment: "Accidental comment — ignore.",
+        originalSnapshot: "The chip shows every active Click.",
+        prefix: "The chip shows ",
+        suffix: ".",
+      },
+      comments: [],
+    }],
+  });
+  const { window } = mounted;
+  const mark = await waitFor(
+    () => window.document.querySelector('mark.review-quote-highlight[data-issue="41"]'),
+    "In-context mark did not render before dismiss"
+  );
+  mark.dispatchEvent(new window.MouseEvent("mouseenter", { bubbles: true }));
+  const preview = await waitFor(
+    () => {
+      const card = window.document.querySelector(".review-comment-preview");
+      return card && !card.hidden ? card : null;
+    },
+    "Hover preview did not appear"
+  );
+  preview.querySelector("button.review-primary").click();
+  const drawer = await waitFor(
+    () => window.document.querySelector('.review-drawer.is-open [data-issue="41"]'),
+    "Scoped drawer did not open"
+  );
+  const dismiss = Array.from(drawer.querySelectorAll("button")).find((button) =>
+    /Close — this wasn’t needed/.test(button.textContent)
+  );
+  assert.ok(dismiss, "Dismiss control missing from scoped drawer");
+  assert.equal(
+    dismiss.getAttribute("title"),
+    "Close this conversation — it wasn’t needed. Removes the on-page mark and attention badge. GitHub keeps the history."
+  );
+  assert.equal(
+    dismiss.getAttribute("aria-description"),
+    "Close this conversation — it wasn’t needed. Removes the on-page mark and attention badge. GitHub keeps the history."
+  );
+  dismiss.click();
+  await waitFor(
+    () => mounted.requests.some((entry) =>
+      entry.action === "close-thread" &&
+      entry.method === "POST" &&
+      entry.body &&
+      entry.body.issueNumber === 41
+    ),
+    "close-thread was not posted"
+  );
+  await waitFor(
+    () => !window.document.querySelector(".review-drawer.is-open"),
+    "Scoped drawer stayed open after dismiss"
+  );
+  await waitFor(
+    () => !window.document.querySelector('mark.review-quote-highlight[data-issue="41"]'),
+    "On-page mark remained after dismiss"
+  );
+  mounted.dom.window.close();
+});
+
+test("click outside the gutter composer dismisses it without closing a thread drawer pattern", async () => {
+  const mounted = await mountAtomReview({ threads: [] });
+  const { window } = mounted;
+  const block = window.document.querySelector('[data-help-block-id="b-change000001"]');
+  assert.ok(block);
+  const text = block.firstChild;
+  const range = window.document.createRange();
+  range.setStart(text, 14);
+  range.setEnd(text, 31);
+  range.getBoundingClientRect = () => ({
+    left: 40,
+    bottom: 80,
+    top: 60,
+    right: 120,
+    width: 80,
+    height: 20,
+  });
+  const selection = window.getSelection();
+  selection.removeAllRanges();
+  selection.addRange(range);
+  window.document.dispatchEvent(new window.Event("selectionchange"));
+  const toolbarButton = await waitFor(
+    () => window.document.querySelector(".review-selection-toolbar button"),
+    "Selection toolbar did not appear"
+  );
+  toolbarButton.click();
+  const composer = await waitFor(
+    () => window.document.querySelector(".review-composer"),
+    "Gutter composer did not open"
+  );
+  composer.querySelector("textarea").value = "Keep typing…";
+  composer.querySelector("textarea").dispatchEvent(
+    new window.MouseEvent("pointerdown", { bubbles: true })
+  );
+  assert.ok(
+    window.document.querySelector(".review-composer"),
+    "Pointer inside composer must not dismiss it"
+  );
+  window.document.getElementById("main").dispatchEvent(
+    new window.MouseEvent("pointerdown", { bubbles: true })
+  );
+  assert.equal(
+    window.document.querySelector(".review-composer"),
+    null,
+    "Pointer outside composer must dismiss it"
+  );
+  assert.equal(
+    window.document.querySelector(".review-selection-toolbar") &&
+      window.document.querySelector(".review-selection-toolbar").hidden,
+    true,
+    "Selection toolbar should hide when compose is cancelled"
+  );
   mounted.dom.window.close();
 });

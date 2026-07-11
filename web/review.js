@@ -77,7 +77,9 @@
     drawerClose: "Close the review conversations panel.",
     sendReply: "Post your reply to this review conversation.",
     resolveThread:
-      "Mark this conversation done. Publishing the Help change stays a separate step.",
+      "Mark this Ready conversation done. Removes the on-page mark and attention badge. Publishing the Help change stays a separate step.",
+    dismissThread:
+      "Close this conversation — it wasn’t needed. Removes the on-page mark and attention badge. GitHub keeps the history.",
     viewOnGithub: "Open this conversation on GitHub in a new tab.",
     compareFullAtom: "Open the full before-and-after comparison for this topic.",
     openUpdatedAtom: "Open the updated Help topic.",
@@ -604,14 +606,27 @@
       actions.appendChild(promote);
     }
     if (thread.state === "open") {
-      const close = el("button", "review-button", "Resolve thread");
+      const ready = thread.stateLabel === "Ready for your review";
+      const close = el(
+        "button",
+        "review-button",
+        ready ? "Resolve thread" : "Close — this wasn’t needed"
+      );
       close.type = "button";
-      setControlHint(close, HINTS.resolveThread);
+      setControlHint(close, ready ? HINTS.resolveThread : HINTS.dismissThread);
       close.addEventListener("click", function () {
-        if (!confirm("Resolve this review thread? Publishing remains a separate action.")) return;
+        close.disabled = true;
+        const wasScoped = state.drawerMode === "scoped";
         api("close-thread", { method: "POST", body: { issueNumber: thread.number } })
-          .then(function () { return refreshThreadContext(thread.number, false); })
-          .catch(showError);
+          .then(function () {
+            if (state.comparison) return openComparison(thread.number);
+            if (wasScoped) closeDrawer();
+            return refresh(wasScoped ? null : thread.number, false);
+          })
+          .catch(function (error) {
+            close.disabled = false;
+            showError(error);
+          });
       });
       actions.appendChild(close);
     }
@@ -1909,6 +1924,15 @@
     document.body.classList.remove("review-composer-open");
   }
 
+  function dismissComposer() {
+    state.composerAnchorRect = null;
+    closeComposer();
+    const toolbar = document.querySelector(".review-selection-toolbar");
+    if (toolbar) toolbar.hidden = true;
+    const selection = getSelection();
+    if (selection && selection.removeAllRanges) selection.removeAllRanges();
+  }
+
   function openComposer(block, selected) {
     const anchorRect = state.composerAnchorRect;
     closeComposer();
@@ -1968,8 +1992,7 @@
     cancel.type = "button";
     setControlHint(cancel, HINTS.composerCancel);
     cancel.addEventListener("click", function () {
-      state.composerAnchorRect = null;
-      closeComposer();
+      dismissComposer();
     });
     const submit = el("button", "review-button review-primary", "Create thread");
     submit.type = "submit";
@@ -2641,6 +2664,22 @@
   }
 
   document.addEventListener("help:mounted", boot, { once: true });
+  document.addEventListener("pointerdown", function (event) {
+    const composer = document.querySelector(".review-composer");
+    if (!composer) return;
+    const target = event.target;
+    if (!(target instanceof Node)) return;
+    if (composer.contains(target)) return;
+    if (
+      typeof target.closest === "function" &&
+      (target.closest(".review-composer-connector") ||
+        target.closest(".review-composer-source"))
+    ) {
+      return;
+    }
+    // Compose rail only — thread drawer stays until explicit close / Escape.
+    dismissComposer();
+  });
   document.addEventListener("keydown", function (event) {
     if (event.key !== "Escape") return;
     if (state.comparison) {
@@ -2648,7 +2687,7 @@
       return;
     }
     if (document.querySelector(".review-composer")) {
-      closeComposer();
+      dismissComposer();
       return;
     }
     if (document.querySelector(".review-comment-preview:not([hidden])")) {
