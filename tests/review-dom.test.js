@@ -700,8 +700,98 @@ test("landing and hub expose preview-only content through the exact comparison l
   hub.dom.window.close();
 });
 
-test("direct preview-only comparison replaces the provisional missing-topic shell", async () => {
+test("new-atom landing hydrates After body without stuck loading shell", async () => {
   const fixture = fixtures.newAtom;
+  const url = "http://127.0.0.1:8767/atom.html?id=navigating-the-app&review=1&issue=16";
+  const dom = new JSDOM(
+    "<!doctype html><html><body><main id=\"main\"></main></body></html>",
+    { url, pretendToBeVisual: true, runScripts: "outside-only" }
+  );
+  const { window } = dom;
+  window.HelpReviewCore = Core;
+  window.CSS ||= {};
+  window.CSS.escape ||= (value) => String(value).replace(/"/g, "\\\"");
+  window.HTMLElement.prototype.scrollIntoView = function () {};
+  const pack = {
+    version: "test",
+    hubs: [{ id: "getting-oriented", title: "Getting oriented", atomIds: [] }],
+    diagrams: [],
+    atoms: [],
+  };
+  const calls = [];
+  window.fetch = async (requestUrl) => {
+    const request = new URL(requestUrl, window.location.href);
+    if (!request.pathname.includes("/api/help-review")) {
+      if (request.pathname.endsWith("latest.json")) {
+        return response({ version: "test", url: "pack.json" });
+      }
+      return response(pack);
+    }
+    const action = request.searchParams.get("action");
+    calls.push(action);
+    if (action === "session") {
+      return response({
+        authenticated: true,
+        csrf: "test",
+        user: { login: "reviewer", association: "owner" },
+      });
+    }
+    if (action === "item") return response({ threads: [], baseline: null });
+    if (action === "dashboard") return response(newAtomDashboard());
+    if (action === "comparison") return response(comparisonResponse(fixture));
+    return response({ error: "Unexpected action " + action }, false);
+  };
+  window.eval(appScript);
+  window.eval(reviewScript);
+  await window.HelpApp.mountAtom();
+  assert.doesNotMatch(window.document.body.textContent, /Topic not found/);
+  const main = await waitFor(
+    () => {
+      const node = window.document.getElementById("main");
+      if (node && /Use the tab bar to move around the app/.test(node.textContent)) {
+        return node;
+      }
+      return null;
+    },
+    "After atom body did not replace the loading shell"
+  );
+  assert.doesNotMatch(main.textContent, /Loading review topic/);
+  assert.match(main.textContent, /Navigating the app/);
+  assert.match(main.textContent, /Move around myClick without losing your place/);
+  assert.ok(calls.includes("comparison"), "durable comparison After must be fetched");
+  const showChanges = await waitFor(
+    () => window.document.querySelector("[data-review-show-changes]"),
+    "Show changes control did not render after After hydration"
+  );
+  assert.equal(window.document.querySelector(".review-comparison"), null);
+  assert.ok(window.document.querySelector(".review-atom-actions"));
+  assert.match(
+    window.document.querySelector(".review-atom-actions").textContent,
+    /Mark reviewed/
+  );
+  assert.match(
+    window.document.querySelector(".review-atom-actions").textContent,
+    /Open comments/
+  );
+  showChanges.click();
+  const overlay = await waitFor(
+    () => window.document.querySelector(".review-comparison"),
+    "Preview-only comparison did not open from Show changes"
+  );
+  assert.equal(overlay.dataset.mode, "updated-only");
+  assert.match(
+    overlay.querySelector(".review-comparison-after").textContent,
+    /Use the tab bar to move around the app/
+  );
+  modeButton(overlay, "side-by-side").click();
+  assert.match(
+    overlay.querySelector(".review-comparison-before").textContent,
+    /Not present in your reviewed version/
+  );
+  dom.window.close();
+});
+
+test("new-atom landing fails loudly when After snapshot is missing", async () => {
   const url = "http://127.0.0.1:8767/atom.html?id=navigating-the-app&review=1&issue=16";
   const dom = new JSDOM(
     "<!doctype html><html><body><main id=\"main\"></main></body></html>",
@@ -736,37 +826,28 @@ test("direct preview-only comparison replaces the provisional missing-topic shel
     }
     if (action === "item") return response({ threads: [], baseline: null });
     if (action === "dashboard") return response(newAtomDashboard());
-    if (action === "comparison") return response(comparisonResponse(fixture));
+    if (action === "comparison") {
+      return response({
+        error: "This Ready-for-review thread has no durable comparison snapshot.",
+      }, false);
+    }
     return response({ error: "Unexpected action " + action }, false);
   };
   window.eval(appScript);
   window.eval(reviewScript);
   await window.HelpApp.mountAtom();
-  assert.match(
-    window.document.body.textContent,
-    /Loading review topic/
+  const main = await waitFor(
+    () => {
+      const node = window.document.getElementById("main");
+      if (node && /durable comparison snapshot|After atom is unavailable|Review request failed/i.test(node.textContent)) {
+        return node;
+      }
+      return null;
+    },
+    "Missing After did not fail loudly in the main pane"
   );
-  assert.doesNotMatch(window.document.body.textContent, /Topic not found/);
-  const showChanges = await waitFor(
-    () => window.document.querySelector("[data-review-show-changes]"),
-    "Show changes control did not render on provisional shell"
-  );
-  assert.equal(window.document.querySelector(".review-comparison"), null);
-  showChanges.click();
-  const overlay = await waitFor(
-    () => window.document.querySelector(".review-comparison"),
-    "Preview-only comparison did not open from Show changes"
-  );
-  assert.equal(overlay.dataset.mode, "updated-only");
-  assert.match(
-    overlay.querySelector(".review-comparison-after").textContent,
-    /Use the tab bar to move around the app/
-  );
-  modeButton(overlay, "side-by-side").click();
-  assert.match(
-    overlay.querySelector(".review-comparison-before").textContent,
-    /Not present in your reviewed version/
-  );
+  assert.doesNotMatch(main.textContent, /Loading review topic/);
+  assert.ok(window.document.querySelector("[data-review-show-changes]"));
   dom.window.close();
 });
 

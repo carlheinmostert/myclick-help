@@ -218,7 +218,7 @@ Ready-for-review entries open the atom at `atom.html?id=<atom>&review=1&issue=<i
 
 If comparison metadata or its durable atom snapshots are missing or invalid, the endpoint returns a clear recovery error. The client must never substitute main or production and label it After.
 
-A direct preview-only link receives a provisional loading shell before authenticated Review Mode initializes. It never renders the ordinary **Topic not found** dead-end. Review Mode off and unauthenticated public pages neither fetch the private dashboard/comparison nor render `targetAtom` metadata. Comparison is never forced open from the URL; the reviewer opens it from **Show changes**.
+A direct preview-only link receives a provisional loading shell before authenticated Review Mode initializes. It never renders the ordinary **Topic not found** dead-end. Once Review Mode is on, the client loads the durable comparison **After** atom (issue snapshot — never an expired Vercel preview pack) into the normal atom reading view so title, summary, diagrams, and body appear WYSIWYG with **Mark reviewed** / **Open comments** / **Show changes**. If After cannot be obtained, the shell is replaced with a clear error — never an infinite loading state. Review Mode off and unauthenticated public pages neither fetch the private dashboard/comparison nor render `targetAtom` metadata. Comparison is never forced open from the URL; the reviewer opens it from **Show changes**.
 
 ## Retention and recovery
 

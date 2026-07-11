@@ -1697,6 +1697,136 @@
     }
   }
 
+  function packHasAtom(atomId) {
+    return Boolean((state.pack.atoms || []).find(function (item) {
+      return item.id === atomId;
+    }));
+  }
+
+  function adoptAfterAtom(atom) {
+    if (!state.pack.atoms) state.pack.atoms = [];
+    if (!state.pack.diagrams) state.pack.diagrams = [];
+    const clone = JSON.parse(JSON.stringify(atom));
+    const diagrams = diagramSnapshotsFor(clone);
+    diagrams.forEach(function (diagram) {
+      if (!state.pack.diagrams.some(function (item) { return item.id === diagram.id; })) {
+        state.pack.diagrams.push(JSON.parse(JSON.stringify(diagram)));
+      }
+    });
+    if (diagrams.length) {
+      if (!clone.diagram) clone.diagram = diagrams[0].id;
+      if (!Array.isArray(clone.diagrams) || !clone.diagrams.length) {
+        clone.diagrams = diagrams.map(function (diagram) { return diagram.id; });
+      }
+    }
+    const index = state.pack.atoms.findIndex(function (item) { return item.id === clone.id; });
+    if (index >= 0) state.pack.atoms[index] = clone;
+    else state.pack.atoms.push(clone);
+  }
+
+  function renderReviewAtomBody(atom) {
+    const main = document.getElementById("main");
+    if (!main) return;
+    main.textContent = "";
+    document.title = atom.title + " — myClick Help";
+    main.appendChild(el("h1", "", atom.title));
+    main.appendChild(el("p", "help-summary", atom.summary || ""));
+    const meta = el("div", "meta-row");
+    meta.id = "meta";
+    (atom.hubs || []).forEach(function (hub) {
+      meta.appendChild(el("span", "", hub));
+    });
+    main.appendChild(meta);
+    const diagramSlot = el("div", "");
+    diagramSlot.id = "diagram-slot";
+    diagramSnapshotsFor(atom).forEach(function (diagram) {
+      diagramSlot.appendChild(renderDurableDiagram(diagram, {
+        onHotspot: function (hs) {
+          location.href = "atom.html?id=" + encodeURIComponent(hs.atomId) +
+            "&from=" + encodeURIComponent("atom:" + atom.id) +
+            "&review=1";
+        },
+      }));
+    });
+    main.appendChild(diagramSlot);
+    const prose = el("div", "help-prose");
+    prose.appendChild(safeAtomFragment(atom));
+    main.appendChild(prose);
+    if (window.HelpApp && window.HelpApp._test &&
+        typeof window.HelpApp._test.bindGlossary === "function") {
+      window.HelpApp._test.bindGlossary(main);
+    }
+    document.querySelectorAll(".review-atom-actions").forEach(function (node) {
+      node.remove();
+    });
+    addBlockControls();
+    addReviewActions();
+  }
+
+  function resolveAfterAtomForMissingPack(issueNumber) {
+    // Durable comparison After is authoritative. Never fetch an expired Vercel
+    // preview pack from the browser; the API already prefers the issue snapshot.
+    return api("comparison", { query: { issue: issueNumber } }).then(function (result) {
+      const after = result && result.comparison && result.comparison.after &&
+        result.comparison.after.atom;
+      if (after && after.id) return after;
+      const thread = result && result.thread;
+      const snapshot = thread && thread.annotation && thread.annotation.atomSnapshot;
+      if (snapshot && snapshot.id && snapshot.bodyHtml) return snapshot;
+      throw new Error(
+        "The After atom is unavailable for this review topic. " +
+        "Re-run help-handle-comments so the durable comparison snapshot is recorded."
+      );
+    });
+  }
+
+  async function ensureReviewAtomBody() {
+    if (state.composition.indexOf("atom:") !== 0) return;
+    const atomId = state.composition.slice(5);
+    if (!atomId || packHasAtom(atomId)) return;
+    const main = document.getElementById("main");
+    if (!main) return;
+    const issueNumber = comparisonIssueForCurrentAtom();
+    if (!issueNumber) {
+      const message =
+        "This review topic is not in the local Help pack and no comparison " +
+        "After snapshot is available.";
+      main.textContent = "";
+      const notice = el("p", "review-error", message);
+      notice.setAttribute("role", "alert");
+      main.appendChild(notice);
+      document.querySelectorAll(".review-atom-actions").forEach(function (node) {
+        node.remove();
+      });
+      addReviewActions();
+      throw new Error(message);
+    }
+    try {
+      const after = await resolveAfterAtomForMissingPack(issueNumber);
+      if (after.id !== atomId) {
+        throw new Error(
+          "Comparison After atom id does not match this topic (" +
+          after.id + " vs " + atomId + ")."
+        );
+      }
+      adoptAfterAtom(after);
+      renderReviewAtomBody(after);
+    } catch (error) {
+      const message = error && error.message
+        ? error.message
+        : "The After atom could not be loaded for this review topic.";
+      main.textContent = "";
+      const notice = el("p", "review-error", message);
+      notice.setAttribute("role", "alert");
+      main.appendChild(notice);
+      document.querySelectorAll(".review-atom-actions").forEach(function (node) {
+        node.remove();
+      });
+      addReviewActions();
+      throw error instanceof Error ? error : new Error(message);
+    }
+  }
+
   async function refresh(focusId, focusReply) {
     const values = await Promise.all([
       api("item", {
@@ -1709,6 +1839,11 @@
     state.threads = value.threads || [];
     state.baseline = value.baseline || null;
     state.rollup = Core.actionableHierarchy(state.pack, state.dashboard);
+    try {
+      await ensureReviewAtomBody();
+    } catch (error) {
+      showError(error);
+    }
     markChanges();
     renderAttentionHierarchy();
     renderDashboard(state.dashboard);
