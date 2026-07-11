@@ -27,7 +27,38 @@
     composerScrollParents: [],
     composerRedrawBound: null,
     atomActions: null,
+    threadCache: Object.create(null),
+    refreshGeneration: 0,
   };
+
+  function timingLog(label, startedAt, extra) {
+    const ms = Math.round(performance.now() - startedAt);
+    const suffix = extra ? " " + extra : "";
+    console.info("[help-review-timing] " + label + " " + ms + "ms" + suffix);
+  }
+
+  function cacheThreads(composition, threads) {
+    if (!composition) return;
+    state.threadCache[composition] = {
+      threads: threads || [],
+      at: Date.now(),
+    };
+  }
+
+  function cachedThreads(composition) {
+    const hit = composition && state.threadCache[composition];
+    if (!hit) return null;
+    // Session-scoped cache — reuse across atom revisits in this tab.
+    return hit.threads;
+  }
+
+  function applyThreads(threads, options) {
+    state.threads = threads || [];
+    cacheThreads(state.composition, state.threads);
+    if (!options || options.paintMarks !== false) {
+      markAnchors();
+    }
+  }
 
   function api(action, options) {
     const init = Object.assign({ credentials: "same-origin", cache: "no-store" }, options || {});
@@ -385,6 +416,43 @@
     }
     renderDrawer(threadId);
     state.drawer.focus();
+    enrichDrawerThreads(threadId).catch(showError);
+  }
+
+  function threadNeedsComments(thread) {
+    return Boolean(thread && thread.commentsLoaded === false);
+  }
+
+  async function enrichDrawerThreads(scopedId) {
+    const started = performance.now();
+    let targets = state.threads || [];
+    if (scopedId) {
+      targets = targets.filter(function (thread) {
+        return Number(thread.number) === Number(scopedId);
+      });
+    } else {
+      // Browse-all: hydrate open threads first so timelines fill in quickly.
+      targets = targets.filter(function (thread) {
+        return thread && thread.state === "open";
+      });
+    }
+    const pending = targets.filter(threadNeedsComments);
+    if (!pending.length) return;
+    await Promise.all(pending.map(function (thread) {
+      return api("thread", { query: { issue: thread.number } }).then(function (result) {
+        if (!result || !result.thread) return;
+        const index = state.threads.findIndex(function (entry) {
+          return Number(entry.number) === Number(result.thread.number);
+        });
+        if (index >= 0) state.threads[index] = result.thread;
+        else state.threads.push(result.thread);
+      });
+    }));
+    cacheThreads(state.composition, state.threads);
+    timingLog("enrichDrawerThreads", started, "count=" + pending.length);
+    if (state.drawer && state.drawer.classList.contains("is-open")) {
+      renderDrawer(scopedId || null);
+    }
   }
 
   function closeDrawer() {
@@ -2614,33 +2682,69 @@
   }
 
   async function refresh(focusId, focusReply) {
+    const started = performance.now();
+    const generation = ++state.refreshGeneration;
     const atomId = currentAtomId();
-    const requests = [
-      api("item", {
-        headers: { "X-Help-Composition": state.composition },
-      }),
-      api("dashboard"),
-    ];
-    if (atomId) {
-      requests.push(api("atom-actions", { query: { atomId: atomId } }));
-    }
-    const values = await Promise.all(requests);
-    const value = values[0];
-    state.dashboard = values[1];
-    state.atomActions = atomId && values[2] ? values[2].actions : null;
-    state.threads = value.threads || [];
-    state.baseline = value.baseline || null;
-    state.rollup = Core.actionableHierarchy(state.pack, state.dashboard);
-    try {
-      await ensureReviewAtomBody();
-    } catch (error) {
-      showError(error);
-    }
-    markChanges();
-    renderAttentionHierarchy();
-    renderDashboard(state.dashboard);
-    renderRollup(state.dashboard);
+    const composition = state.composition;
+
+    // Progressive phase 0: paint chrome shell immediately from whatever we
+    // already have (session-ready). Do not wait on GitHub.
     addReviewActions();
+
+    const cached = cachedThreads(composition);
+    if (cached && cached.length && !(state.threads && state.threads.length)) {
+      applyThreads(cached);
+      timingLog("refresh.cacheHit", started, "threads=" + cached.length);
+    }
+
+    // Phase 1 — item summaries (issue bodies only): enough for marks.
+    // Phase 2 — atom-actions + dashboard: chrome enablement / badges.
+    // Marks must not wait on phase 2 or on comparison snapshots.
+    const itemPromise = api("item", {
+      headers: { "X-Help-Composition": composition },
+    }).then(function (value) {
+      if (generation !== state.refreshGeneration) return value;
+      timingLog(
+        "refresh.item",
+        started,
+        "threads=" + ((value && value.threads) || []).length
+      );
+      state.baseline = value.baseline || null;
+      applyThreads(value.threads || []);
+      markChanges();
+      return value;
+    });
+
+    const actionsPromise = atomId
+      ? api("atom-actions", { query: { atomId: atomId } }).then(function (value) {
+        if (generation !== state.refreshGeneration) return value;
+        timingLog("refresh.atomActions", started, "");
+        state.atomActions = value && value.actions ? value.actions : null;
+        addReviewActions();
+        return value;
+      })
+      : Promise.resolve(null);
+
+    const dashboardPromise = api("dashboard").then(function (value) {
+      if (generation !== state.refreshGeneration) return value;
+      timingLog("refresh.dashboard", started, "");
+      state.dashboard = value;
+      state.rollup = Core.actionableHierarchy(state.pack, state.dashboard);
+      renderAttentionHierarchy();
+      renderDashboard(state.dashboard);
+      renderRollup(state.dashboard);
+      return value;
+    });
+
+    // Body hydration (After snapshot) is independent of marks — never gate
+    // quote highlights on comparison metadata.
+    const bodyPromise = ensureReviewAtomBody().catch(function (error) {
+      showError(error);
+    });
+
+    await itemPromise;
+    if (generation !== state.refreshGeneration) return;
+
     if (state.drawer && state.drawer.classList.contains("is-open")) {
       if (state.drawerMode === "scoped") {
         renderDrawer(focusId || state.activeThread);
@@ -2654,11 +2758,18 @@
         );
         if (reply) reply.focus();
       }
+      enrichDrawerThreads(focusId || state.activeThread).catch(showError);
     }
+
     if (!state.deepLinkApplied) {
       state.deepLinkApplied = true;
       applyDeepLink();
     }
+
+    // Let secondary chrome finish without blocking the caller on the slowest
+    // of dashboard / atom-actions when item already painted marks.
+    await Promise.all([actionsPromise, dashboardPromise, bodyPromise]);
+    timingLog("refresh.complete", started, "generation=" + generation);
   }
 
   function deactivate() {

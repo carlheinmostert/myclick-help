@@ -5,7 +5,9 @@ const {
   authorizeCollaborator,
   createThread,
   createComparisonThread,
+  listThreadSummaries,
   listThreads,
+  getThread,
   comparisonForIssue,
   threadForCreatedIssue,
   replyToThread,
@@ -185,11 +187,27 @@ module.exports = async function handler(req, res) {
     if (action === "item" && req.method === "GET") {
       const composition = String(req.headers["x-help-composition"] || "");
       const atomId = composition.startsWith("atom:") ? composition.slice(5) : "";
+      const detail = String(req.query.detail || "") === "1";
+      const started = Date.now();
       const [threads, baseline] = await Promise.all([
-        listThreads(auth.token, composition),
+        detail
+          ? listThreads(auth.token, composition)
+          : listThreadSummaries(auth.token, composition),
         atomId ? getBaseline(auth.token, atomId) : null,
       ]);
+      console.info(
+        "[help-review-timing] item " +
+          Math.round(Date.now() - started) +
+          "ms detail=" +
+          detail +
+          " threads=" +
+          threads.length
+      );
       return send(res, 200, { threads, baseline });
+    }
+    if (action === "thread" && req.method === "GET") {
+      const issueNumber = Number(req.query.issue);
+      return send(res, 200, { thread: await getThread(auth.token, issueNumber) });
     }
     if (action === "dashboard" && req.method === "GET") {
       return send(res, 200, await dashboard(auth.token));

@@ -1753,3 +1753,122 @@ test("Close API failure keeps the mark and shows an error", async () => {
   );
   mounted.dom.window.close();
 });
+
+test("quote marks paint from item summaries without waiting on dashboard or atom-actions", async () => {
+  const atom = {
+    id: "viewfinder-chip",
+    title: "Viewfinder chip",
+    summary: "After summary.",
+    hubs: ["getting-oriented"],
+    bodyHtml:
+      "<p data-help-block-id=\"b-change000001\" data-help-content-hash=\"new\">" +
+      "The chip shows every active Click.</p>",
+    contentHash: "after",
+    blocks: [
+      { id: "b-change000001", contentHash: "new", snapshot: "The chip shows every active Click." },
+    ],
+  };
+  const thread = {
+    number: 41,
+    state: "open",
+    stateLabel: "Awaiting agent",
+    awaitingAgent: true,
+    awaitingCarl: false,
+    commentsLoaded: false,
+    url: "https://github.com/carlheinmostert/myclick-help/issues/41",
+    createdAt: "2026-07-11T09:00:00Z",
+    author: { login: "carlheinmostert", association: "owner" },
+    annotation: {
+      atomId: "viewfinder-chip",
+      blockId: "b-change000001",
+      type: "fix-this",
+      quote: "every active Click",
+      comment: "Accidental comment — ignore.",
+      originalSnapshot: "The chip shows every active Click.",
+      prefix: "The chip shows ",
+      suffix: ".",
+    },
+    comments: [],
+  };
+  let releaseSlow;
+  const slowGate = new Promise((resolve) => { releaseSlow = resolve; });
+  const requests = [];
+  const url = "http://127.0.0.1:8767/atom.html?id=viewfinder-chip&review=1";
+  const pack = {
+    version: "test",
+    hubs: [{ id: "getting-oriented", title: "Getting oriented", atomIds: [atom.id] }],
+    diagrams: [],
+    atoms: [atom],
+  };
+  const dom = new JSDOM(
+    "<!doctype html><html><head><style>" + reviewCss + "</style></head>" +
+      "<body><main id=\"main\"></main></body></html>",
+    { url, pretendToBeVisual: true, runScripts: "outside-only" }
+  );
+  const { window } = dom;
+  window.HelpReviewCore = Core;
+  window.CSS ||= {};
+  window.CSS.escape ||= (value) => String(value).replace(/"/g, "\\\"");
+  window.HTMLElement.prototype.scrollIntoView = function () {};
+  window.sessionStorage.setItem("helpReviewEnabled", "true");
+  window.fetch = async (requestUrl) => {
+    const request = new URL(requestUrl, window.location.href);
+    if (!request.pathname.includes("/api/help-review")) {
+      if (request.pathname.endsWith("latest.json")) {
+        return response({ version: "test", url: "pack.json" });
+      }
+      return response(pack);
+    }
+    const action = request.searchParams.get("action");
+    requests.push(action);
+    if (action === "session") {
+      return response({
+        authenticated: true,
+        csrf: "test",
+        user: { login: "reviewer", association: "owner" },
+      });
+    }
+    if (action === "item") {
+      return response({ threads: [thread], baseline: null });
+    }
+    if (action === "dashboard" || action === "atom-actions") {
+      await slowGate;
+      if (action === "dashboard") {
+        return response({ baselines: {}, threads: [] });
+      }
+      return response(emptyAtomActions(atom.id));
+    }
+    return response({ error: "Unexpected action " + action }, false);
+  };
+  window.eval(appScript);
+  window.eval(reviewScript);
+  await window.HelpApp.mountAtom();
+  await waitFor(
+    () => window.document.querySelector('mark.review-quote-highlight[data-issue="41"]'),
+    "Mark did not paint before slow dashboard/atom-actions resolved"
+  );
+  assert.ok(
+    window.document.querySelector(".review-atom-actions"),
+    "Review chrome should be visible while secondary fetches are still pending"
+  );
+  assert.ok(
+    !requests.includes("thread"),
+    "Mark hydration must not wait on per-thread comment fetches"
+  );
+  releaseSlow();
+  await waitFor(
+    () => requests.includes("dashboard") && requests.includes("atom-actions"),
+    "Secondary review fetches never completed"
+  );
+  await waitFor(
+    () => window.document.querySelector(".review-atom-actions"),
+    "Secondary chrome did not finish rendering"
+  );
+  // Let the progressive refresh promise settle before tearing down the DOM.
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.ok(
+    window.document.querySelector('mark.review-quote-highlight[data-issue="41"]'),
+    "Mark must remain after secondary chrome finishes"
+  );
+  dom.window.close();
+});

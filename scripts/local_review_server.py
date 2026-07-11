@@ -8,6 +8,7 @@ import json
 import re
 import subprocess
 import sys
+import time
 from http import HTTPStatus
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -559,78 +560,157 @@ def thread_for_created_issue(issue: dict) -> dict:
     }
 
 
-def issue_list(composition: str) -> list[dict]:
+_REVIEW_ISSUES_CACHE: dict[str, object] = {"at": 0.0, "issues": []}
+_REVIEW_ISSUES_TTL_S = 30.0
+
+
+def _timing(label: str, started: float, extra: str = "") -> None:
+    ms = int((time.time() - started) * 1000)
+    suffix = f" {extra}" if extra else ""
+    print(f"[help-review-timing] {label} {ms}ms{suffix}", flush=True)
+
+
+def invalidate_review_caches() -> None:
+    _REVIEW_ISSUES_CACHE["at"] = 0.0
+    _REVIEW_ISSUES_CACHE["issues"] = []
+
+
+def list_review_issues() -> list[dict]:
+    now = time.time()
+    if (
+        _REVIEW_ISSUES_CACHE["issues"]
+        and now - float(_REVIEW_ISSUES_CACHE["at"]) < _REVIEW_ISSUES_TTL_S
+    ):
+        return list(_REVIEW_ISSUES_CACHE["issues"])  # type: ignore[arg-type]
+    started = time.time()
     issues = gh_pages(
         f"/repos/{REPO}/issues?state=all&labels={quote(REVIEW_LABEL)}",
     )
+    _timing("listReviewIssues", started, f"count={len(issues)}")
+    _REVIEW_ISSUES_CACHE["at"] = time.time()
+    _REVIEW_ISSUES_CACHE["issues"] = issues
+    return issues
+
+
+def thread_summary_from_issue(issue: dict) -> dict | None:
+    annotation = parse_annotation(issue.get("body") or "")
+    if not annotation:
+        return None
+    annotation["comment"] = parse_reviewer_note(issue.get("body") or "")
+    ownership = thread_ownership(issue)
+    state_label = (
+        "Resolved"
+        if issue["state"] == "closed"
+        else "Ready for your review"
+        if ownership["awaitingCarl"]
+        else "Awaiting agent"
+        if ownership["awaitingAgent"]
+        else "Open conversation"
+    )
+    return {
+        "number": issue["number"],
+        "state": issue["state"],
+        "stateLabel": state_label,
+        "url": issue["html_url"],
+        "author": {
+            "login": issue["user"]["login"],
+            "displayName": issue["user"].get("name") or issue["user"]["login"],
+            "avatarUrl": issue["user"].get("avatar_url") or "",
+            "association": (issue.get("author_association") or "").lower(),
+        },
+        "createdAt": issue["created_at"],
+        "updatedAt": issue["updated_at"],
+        **ownership,
+        "comparison": None,
+        "annotation": annotation,
+        "comments": [],
+        "commentsLoaded": False,
+    }
+
+
+def hydrate_thread_comments(thread: dict) -> dict:
+    if thread.get("commentsLoaded"):
+        return thread
+    started = time.time()
+    comments = gh_pages(
+        f"/repos/{REPO}/issues/{thread['number']}/comments",
+    )
+    comparisons = [
+        metadata
+        for comment in comments
+        if (metadata := parse_comparison_metadata(comment.get("body") or ""))
+        and metadata["issueNumber"] == thread["number"]
+    ]
+    thread["comparison"] = comparisons[-1] if comparisons else None
+    thread["comments"] = [
+        {
+            "id": comment["id"],
+            "author": {
+                "login": comment["user"]["login"],
+                "displayName": comment["user"].get("name")
+                or comment["user"]["login"],
+                "avatarUrl": comment["user"].get("avatar_url") or "",
+                "association": (
+                    comment.get("author_association") or ""
+                ).lower(),
+            },
+            "body": comment.get("body") or "",
+            "createdAt": comment["created_at"],
+            "updatedAt": comment["updated_at"],
+            "url": comment["html_url"],
+        }
+        for comment in sorted(
+            visible_review_comments(comments),
+            key=lambda item: item.get("created_at") or "",
+        )
+    ]
+    thread["commentsLoaded"] = True
+    _timing("hydrateThreadComments", started, f"issue={thread['number']}")
+    return thread
+
+
+def issue_list_summaries(composition: str) -> list[dict]:
+    started = time.time()
     output = []
-    for issue in issues:
+    for issue in list_review_issues():
         annotation = parse_annotation(issue.get("body") or "")
         if not annotation or annotation.get("compositionId") != composition:
             continue
-        annotation["comment"] = parse_reviewer_note(issue.get("body") or "")
-        comments = gh_pages(
-            f"/repos/{REPO}/issues/{issue['number']}/comments",
-        )
-        comparisons = [
-            metadata
-            for comment in comments
-            if (metadata := parse_comparison_metadata(comment.get("body") or ""))
-            and metadata["issueNumber"] == issue["number"]
-        ]
-        labels = {label["name"] for label in issue.get("labels", [])}
-        ownership = thread_ownership(issue)
-        state_label = (
-            "Resolved"
-            if issue["state"] == "closed"
-            else "Ready for your review"
-            if ownership["awaitingCarl"]
-            else "Awaiting agent"
-            if ownership["awaitingAgent"]
-            else "Open conversation"
-        )
-        output.append(
-            {
-                "number": issue["number"],
-                "state": issue["state"],
-                "stateLabel": state_label,
-                "url": issue["html_url"],
-                "author": {
-                    "login": issue["user"]["login"],
-                    "displayName": issue["user"].get("name") or issue["user"]["login"],
-                    "avatarUrl": issue["user"].get("avatar_url") or "",
-                    "association": (issue.get("author_association") or "").lower(),
-                },
-                "createdAt": issue["created_at"],
-                "updatedAt": issue["updated_at"],
-                **ownership,
-                "comparison": comparisons[-1] if comparisons else None,
-                "annotation": annotation,
-                "comments": [
-                    {
-                        "id": comment["id"],
-                        "author": {
-                            "login": comment["user"]["login"],
-                            "displayName": comment["user"].get("name")
-                            or comment["user"]["login"],
-                            "avatarUrl": comment["user"].get("avatar_url") or "",
-                            "association": (
-                                comment.get("author_association") or ""
-                            ).lower(),
-                        },
-                        "body": comment.get("body") or "",
-                        "createdAt": comment["created_at"],
-                        "updatedAt": comment["updated_at"],
-                        "url": comment["html_url"],
-                    }
-                    for comment in sorted(
-                        visible_review_comments(comments),
-                        key=lambda item: item.get("created_at") or "",
-                    )
-                ],
-            }
-        )
+        summary = thread_summary_from_issue(issue)
+        if summary:
+            output.append(summary)
+    _timing(
+        "listThreadSummaries",
+        started,
+        f"composition={composition} count={len(output)}",
+    )
     return output
+
+
+def issue_list(composition: str, *, include_comments: bool = True) -> list[dict]:
+    output = issue_list_summaries(composition)
+    if not include_comments:
+        return output
+    started = time.time()
+    # Parallelize remaining comment fetches when full detail is requested.
+    from concurrent.futures import ThreadPoolExecutor
+
+    with ThreadPoolExecutor(max_workers=min(8, max(1, len(output)))) as pool:
+        list(pool.map(hydrate_thread_comments, output))
+    _timing(
+        "listThreads.hydrate",
+        started,
+        f"composition={composition} count={len(output)}",
+    )
+    return output
+
+
+def get_thread(number: int) -> dict:
+    issue = require_review_issue(number)
+    thread = thread_summary_from_issue(issue)
+    if not thread:
+        raise ValueError("issue is missing review annotation")
+    return hydrate_thread_comments(thread)
 
 
 def comparison_metadata_for_issue(number: int, atom_id: str) -> dict:
@@ -792,15 +872,32 @@ class Handler(SimpleHTTPRequestHandler):
                 if not ID_RE.fullmatch(composition):
                     raise ValueError("invalid composition")
                 atom = composition[5:] if composition.startswith("atom:") else ""
+                detail = parse_qs(urlparse(self.path).query).get("detail", ["0"])[0] == "1"
+                started = time.time()
+                threads = issue_list(composition, include_comments=detail)
                 data = baseline_data(baseline_issue())
+                _timing(
+                    "item",
+                    started,
+                    f"detail={detail} threads={len(threads)}",
+                )
                 return self.json_response(
                     HTTPStatus.OK,
                     {
-                        "threads": issue_list(composition),
+                        "threads": threads,
                         "baseline": data["atoms"].get(atom),
                     },
                 )
+            if action == "thread":
+                number = int(
+                    parse_qs(urlparse(self.path).query).get("issue", ["0"])[0]
+                )
+                return self.json_response(
+                    HTTPStatus.OK,
+                    {"thread": get_thread(number)},
+                )
             if action == "dashboard":
+                started = time.time()
                 issues = gh(
                     "GET",
                     f"/repos/{REPO}/issues?state=open&labels={quote(REVIEW_LABEL)}&per_page=100",
@@ -813,28 +910,33 @@ class Handler(SimpleHTTPRequestHandler):
                     ownership = thread_ownership(issue)
                     target_atom = None
                     if ownership["awaitingCarl"]:
-                        issue_comments = gh_pages(
-                            f"/repos/{REPO}/issues/{issue['number']}/comments"
-                        )
-                        comparisons = [
-                            metadata
-                            for comment in issue_comments
-                            if (
-                                metadata := parse_comparison_metadata(
-                                    comment.get("body") or ""
-                                )
+                        snapshot = annotation.get("atomSnapshot")
+                        if not snapshot:
+                            # Preview-only Ready threads store After in comparison
+                            # comments — fetch only when the issue body lacks it.
+                            issue_comments = gh_pages(
+                                f"/repos/{REPO}/issues/{issue['number']}/comments"
                             )
-                            and metadata["issueNumber"] == issue["number"]
-                            and metadata["atomId"] == annotation["atomId"]
-                        ]
-                        snapshot = (
-                            comparisons[-1]["after"]["atom"]
-                            if comparisons
-                            else annotation.get("atomSnapshot")
-                        )
+                            comparisons = [
+                                metadata
+                                for comment in issue_comments
+                                if (
+                                    metadata := parse_comparison_metadata(
+                                        comment.get("body") or ""
+                                    )
+                                )
+                                and metadata["issueNumber"] == issue["number"]
+                                and metadata["atomId"] == annotation["atomId"]
+                            ]
+                            snapshot = (
+                                comparisons[-1]["after"]["atom"]
+                                if comparisons
+                                else None
+                            )
                         try:
                             target_atom = review_target_metadata(
-                                snapshot, annotation["atomId"]
+                                snapshot,
+                                annotation["atomId"],
                             )
                         except (TypeError, ValueError):
                             target_atom = None
@@ -854,6 +956,7 @@ class Handler(SimpleHTTPRequestHandler):
                             },
                         }
                     )
+                _timing("dashboard", started, f"open={len(issues)}")
                 return self.json_response(
                     HTTPStatus.OK,
                     {
@@ -893,6 +996,7 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.json_response(HTTPStatus.FORBIDDEN, {"error": "CSRF check failed"})
             action = self.action()
             value = self.read_json()
+            invalidate_review_caches()
             if action == "create-thread":
                 if value.get("comparisonSide") or value.get("parentIssueNumber"):
                     parent = int(value.get("parentIssueNumber") or 0)
