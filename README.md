@@ -64,6 +64,8 @@ Home uses a **Hubs / Reading paths** toggle (one panel). Opening a hub or path l
 
 Optional npm scripts (if you prefer): `npm run validate` / `npm run build` / `npm run preview`.
 
+**Ports:** `:8770` is a static `http.server` of `web/` (layout only — no Review API, so Mark reviewed / Build / Publish will not appear). Taste **two-panel + Review Mode** on `:8767` (`scripts/local_review_server.py`), which launchd points at this worktree.
+
 Authenticated review preview:
 
 ```bash
@@ -71,11 +73,13 @@ gh auth status
 python3 scripts/local_review_server.py --port 8767
 ```
 
-Ready threads open a durable full-atom Before/After comparison from the drawer or notification badge. Direct link shape:
+Flip **Review Mode** on in the top-right (defaults off; `?review=1` alone does not turn it on). Ready threads open a durable full-atom Before/After comparison from the drawer or notification badge. Direct link shape:
 
 ```text
-http://127.0.0.1:8767/atom.html?id=<atom-id>&review=1&issue=<issue-number>
+http://127.0.0.1:8767/atom.html?id=<atom-id>&hub=<hub-id>&review=1
 ```
+
+Issue deep links (`&issue=<number>`) also turn Review Mode on for the tab session.
 
 ## Concept icons
 
