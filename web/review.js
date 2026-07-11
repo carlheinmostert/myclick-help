@@ -24,6 +24,8 @@
     drawerMode: "browse",
     previewHideTimer: null,
     composerAnchorRect: null,
+    composerScrollParents: [],
+    composerRedrawBound: null,
     atomActions: null,
   };
 
@@ -1772,21 +1774,160 @@
     });
   }
 
+  function clearComposerSourcePins() {
+    document.querySelectorAll(".review-composer-source").forEach(function (node) {
+      const parent = node.parentNode;
+      if (!parent) return;
+      while (node.firstChild) parent.insertBefore(node.firstChild, node);
+      parent.removeChild(node);
+      parent.normalize();
+    });
+  }
+
+  function detachComposerConnector() {
+    if (state.composerRedrawBound) {
+      window.removeEventListener("scroll", state.composerRedrawBound, true);
+      window.removeEventListener("resize", state.composerRedrawBound);
+      state.composerScrollParents.forEach(function (node) {
+        node.removeEventListener("scroll", state.composerRedrawBound);
+      });
+      state.composerRedrawBound = null;
+      state.composerScrollParents = [];
+    }
+    document.querySelectorAll(".review-composer-connector").forEach(function (node) {
+      node.remove();
+    });
+    clearComposerSourcePins();
+  }
+
+  function pinComposerSource(rect) {
+    clearComposerSourcePins();
+    const selection = getSelection();
+    if (selection && selection.rangeCount) {
+      try {
+        const range = selection.getRangeAt(0).cloneRange();
+        if (!range.collapsed) {
+          const pin = el("span", "review-composer-source");
+          range.surroundContents(pin);
+          return pin.getBoundingClientRect();
+        }
+      } catch (_error) {
+        // Partial-node selections cannot be wrapped; fall back to a ghost pin.
+      }
+    }
+    if (!rect) return null;
+    const ghost = el("span", "review-composer-source is-ghost");
+    ghost.setAttribute("aria-hidden", "true");
+    ghost.style.position = "fixed";
+    ghost.style.left = rect.left + "px";
+    ghost.style.top = rect.top + "px";
+    ghost.style.width = Math.max(rect.width || 1, 1) + "px";
+    ghost.style.height = Math.max(rect.height || 1, 1) + "px";
+    document.body.appendChild(ghost);
+    return rect;
+  }
+
+  function scrollParentsFor(node) {
+    const parents = [];
+    let current = node && node.parentElement;
+    while (current && current !== document.body) {
+      const style = window.getComputedStyle(current);
+      if (/(auto|scroll|overlay)/.test(style.overflow + style.overflowY + style.overflowX)) {
+        parents.push(current);
+      }
+      current = current.parentElement;
+    }
+    return parents;
+  }
+
+  function redrawComposerConnector() {
+    const composer = document.querySelector(".review-composer");
+    const pin = document.querySelector(".review-composer-source");
+    let svg = document.querySelector(".review-composer-connector");
+    if (!composer || !pin) {
+      if (svg) svg.remove();
+      return;
+    }
+    const from = pin.getBoundingClientRect();
+    const to = composer.getBoundingClientRect();
+    if (!from.width && !from.height) {
+      if (svg) svg.remove();
+      return;
+    }
+    if (!svg) {
+      svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("class", "review-composer-connector");
+      svg.setAttribute("aria-hidden", "true");
+      document.body.appendChild(svg);
+    }
+    const x1 = from.right;
+    const y1 = from.top + from.height / 2;
+    const x2 = to.left;
+    const y2 = Math.min(Math.max(y1, to.top + 24), to.bottom - 24);
+    svg.setAttribute("viewBox", "0 0 " + innerWidth + " " + innerHeight);
+    svg.setAttribute("width", String(innerWidth));
+    svg.setAttribute("height", String(innerHeight));
+    svg.innerHTML = "";
+    const line = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    const midX = x1 + Math.max(24, (x2 - x1) * 0.45);
+    line.setAttribute(
+      "d",
+      "M " + x1 + " " + y1 + " C " + midX + " " + y1 + ", " + midX + " " + y2 + ", " + x2 + " " + y2
+    );
+    line.setAttribute("class", "review-composer-connector-path");
+    svg.appendChild(line);
+  }
+
+  function attachComposerConnector(block, rect) {
+    detachComposerConnector();
+    pinComposerSource(rect);
+    redrawComposerConnector();
+    state.composerRedrawBound = function () {
+      const pin = document.querySelector(".review-composer-source.is-ghost");
+      if (pin && state.composerAnchorRect) {
+        // Ghost pins are viewport-fixed snapshots; drop them on scroll.
+        pin.remove();
+        const svg = document.querySelector(".review-composer-connector");
+        if (svg) svg.remove();
+        return;
+      }
+      redrawComposerConnector();
+    };
+    state.composerScrollParents = scrollParentsFor(block);
+    window.addEventListener("scroll", state.composerRedrawBound, true);
+    window.addEventListener("resize", state.composerRedrawBound);
+    state.composerScrollParents.forEach(function (node) {
+      node.addEventListener("scroll", state.composerRedrawBound);
+    });
+  }
+
   function closeComposer() {
+    detachComposerConnector();
     document.querySelectorAll(".review-composer").forEach(function (node) {
       node.remove();
     });
+    document.body.classList.remove("review-composer-open");
   }
 
   function openComposer(block, selected) {
     const anchorRect = state.composerAnchorRect;
     closeComposer();
     closePreview();
-    const pop = el("div", "review-composer");
+    // Right rail is exclusive: compose OR thread drawer, never both.
+    if (state.drawer && state.drawer.classList.contains("is-open")) {
+      state.drawer.classList.remove("is-open");
+      state.drawer.setAttribute("aria-hidden", "true");
+      state.drawerMode = "browse";
+      state.activeThread = null;
+    }
+    const pop = el("aside", "review-composer");
     pop.setAttribute("role", "dialog");
     pop.setAttribute("aria-label", "New comment");
+    pop.setAttribute("aria-modal", "false");
     const form = el("form");
-    form.appendChild(el("h2", "", "New comment"));
+    const head = el("div", "review-composer-head");
+    head.appendChild(el("h2", "", "New comment"));
+    form.appendChild(head);
     const quoteChip = el(
       "div",
       "review-composer-quote",
@@ -1822,7 +1963,7 @@
     textarea.rows = 5;
     textarea.placeholder = "What should change, or what should we discuss?";
     form.append(bodyLabel, textarea);
-    const actions = el("div", "review-actions");
+    const actions = el("div", "review-actions review-composer-actions");
     const cancel = el("button", "review-button", "Cancel");
     cancel.type = "button";
     setControlHint(cancel, HINTS.composerCancel);
@@ -1914,6 +2055,7 @@
     });
     pop.appendChild(form);
     document.body.appendChild(pop);
+    document.body.classList.add("review-composer-open");
     const selection = getSelection();
     let rect = anchorRect;
     if (!rect && selection && selection.rangeCount) {
@@ -1922,8 +2064,9 @@
     if (!rect || (!rect.width && !rect.height)) {
       rect = block.getBoundingClientRect();
     }
+    state.composerAnchorRect = rect;
     requestAnimationFrame(function () {
-      positionNear(pop, rect, true);
+      attachComposerConnector(block, rect);
       textarea.focus();
     });
   }

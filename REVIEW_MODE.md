@@ -148,7 +148,7 @@ Comments live on the marked text. The primary path is not a global comments dump
 1. Open threads highlight their quoted range on the atom body (Fix and Discuss use distinct mark colours). Inline `#N` pins are off — the issue number appears in the hover preview meta only.
 2. Hover or focus a mark to open an in-context preview card: quote, Fix/Discuss type, one-line summary, author/time, and **Open thread**.
 3. **Open thread** opens the right drawer scoped to that one issue. Clicking a mark never dumps every conversation on the atom.
-4. New comments: select text → **Fix this** / **Discuss this** → an anchored composer popover beside the selection (not a centered modal). After create, the sticky mark appears and the scoped drawer opens for that issue.
+4. New comments: select text → **Fix this** / **Discuss this** → a fixed right-gutter composer (same rail as the thread drawer; always in viewport with Cancel / Create thread reachable without scrolling). The selected quote stays in the panel; a dashed connector may point back to the selection when the pin is reliable. After create, the sticky mark appears and the scoped drawer opens for that issue.
 5. Atom bar **Browse all** is a quiet secondary escape hatch that lists every thread on the topic (orphans / triage). It replaces the old primary **Open comments** control.
 6. Atom bar also exposes **Build**, **Publish**, and **Mark reviewed**. Build queues open Fix this work for this atom; Publish ships the approved batch; Mark reviewed only stamps the baseline.
 

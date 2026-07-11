@@ -1424,10 +1424,26 @@ test("Browse all lists every thread; Create thread leaves a mark and opens scope
   toolbarButton.click();
   const composer = await waitFor(
     () => window.document.querySelector(".review-composer"),
-    "Anchored composer did not open"
+    "Gutter composer did not open"
   );
-  assert.equal(composer.tagName, "DIV", "Composer must be an anchored popover, not a modal dialog");
+  assert.equal(composer.tagName, "ASIDE", "Composer must be a fixed right-gutter panel");
   assert.match(composer.textContent, /New comment/);
+  assert.match(
+    composer.querySelector(".review-composer-quote").textContent,
+    /every active/
+  );
+  assert.equal(
+    window.document.querySelector(".review-drawer.is-open"),
+    null,
+    "Composer and thread drawer must not share the right rail at once"
+  );
+  const style = window.getComputedStyle(composer);
+  assert.equal(style.position, "fixed", "Composer must stay fixed in the viewport");
+  // Gutter panel is right-docked — never a floating box that can scroll off with the selection.
+  assert.ok(
+    !composer.style.top && !composer.style.left,
+    "Composer must not be positioned near the selection via inline top/left"
+  );
   composer.querySelector("textarea").value = "Sticky marker should appear after create.";
   composer.querySelector("form").dispatchEvent(
     new window.Event("submit", { bubbles: true, cancelable: true })
