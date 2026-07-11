@@ -557,6 +557,7 @@ def thread_for_created_issue(issue: dict) -> dict:
         **ownership,
         "annotation": annotation,
         "comments": [],
+        "commentsLoaded": True,
     }
 
 

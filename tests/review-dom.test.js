@@ -1221,10 +1221,27 @@ async function mountAtomReview(options = {}) {
       });
     }
     if (action === "item") {
+      // Simulate GitHub list lag after create: omit the new thread until a
+      // later reconcile (or never, when lagForever is set).
+      if (options.lagItemAfterCreate && createdThread) {
+        return response({ threads: threads.slice(), baseline: null });
+      }
       const live = createdThread ? threads.concat([createdThread]) : threads;
       return response({ threads: live, baseline: null });
     }
     if (action === "dashboard") {
+      if (options.lagItemAfterCreate && createdThread) {
+        return response({
+          baselines: {},
+          threads: threads.map((thread) => ({
+            number: thread.number,
+            state: thread.state,
+            awaitingCarl: thread.awaitingCarl,
+            awaitingAgent: thread.awaitingAgent,
+            annotation: thread.annotation,
+          })),
+        });
+      }
       const live = createdThread ? threads.concat([createdThread]) : threads;
       return response({
         baselines: {},
@@ -1396,7 +1413,7 @@ test("open awaiting-agent comments get in-context marks with scoped Open thread"
 });
 
 test("Browse all lists every thread; Create thread leaves a mark and opens scoped drawer", async () => {
-  const mounted = await mountAtomReview({ threads: [] });
+  const mounted = await mountAtomReview({ threads: [], lagItemAfterCreate: true });
   const { window } = mounted;
   const browse = await waitFor(
     () => {
@@ -1484,6 +1501,75 @@ test("Browse all lists every thread; Create thread leaves a mark and opens scope
     "After create, drawer must stay scoped to the new issue"
   );
   assert.equal(window.document.querySelector(".review-composer"), null);
+
+  // Lagging list refetch must not wipe the optimistic mark (no full page reload).
+  await waitFor(
+    () => mounted.requests.filter((entry) => entry.action === "item").length >= 2,
+    "Post-create item refresh did not run"
+  );
+  await new Promise((resolve) => setTimeout(resolve, 40));
+  assert.ok(
+    window.document.querySelector('mark.review-quote-highlight[data-issue="77"]'),
+    "Optimistic quote mark must survive a lagging threads refetch without reload"
+  );
+  assert.equal(
+    window.document.querySelector("#review-changed-or-removed"),
+    null,
+    "Atom page must not show the Changed or removed dump bar"
+  );
+  assert.equal(
+    window.document.querySelector(".review-change-nav"),
+    null,
+    "Atom page must not show Previous/Next attention strip"
+  );
+  mounted.dom.window.close();
+});
+
+test("Atom review chrome omits the Changed or removed dump bar", async () => {
+  const mounted = await mountAtomReview({
+    threads: [{
+      number: 41,
+      state: "open",
+      stateLabel: "Awaiting agent",
+      awaitingAgent: true,
+      awaitingCarl: false,
+      url: "https://github.com/carlheinmostert/myclick-help/issues/41",
+      createdAt: "2026-07-11T09:00:00Z",
+      author: { login: "carlheinmostert", association: "owner" },
+      annotation: {
+        atomId: "viewfinder-chip",
+        // Anchor no longer on the page — classic orphan / changed-or-removed case.
+        blockId: "b-gone000000001",
+        type: "fix-this",
+        quote: "text that left the atom",
+        comment: "This quote is gone.",
+        originalSnapshot: "text that left the atom",
+        prefix: "",
+        suffix: ".",
+      },
+      comments: [],
+      commentsLoaded: true,
+    }],
+  });
+  const { window } = mounted;
+  await waitFor(
+    () => mounted.requests.some((entry) => entry.action === "dashboard"),
+    "Dashboard did not load"
+  );
+  await new Promise((resolve) => setTimeout(resolve, 40));
+  assert.equal(window.document.querySelector("#review-changed-or-removed"), null);
+  assert.equal(window.document.querySelector(".review-change-nav"), null);
+  assert.equal(window.document.querySelectorAll("mark.review-quote-highlight").length, 0);
+  const browse = Array.from(
+    window.document.querySelectorAll(".review-atom-actions button")
+  ).find((button) => /Browse all/.test(button.textContent));
+  assert.ok(browse, "Browse all must remain as the quiet secondary path");
+  browse.click();
+  const drawer = await waitFor(
+    () => window.document.querySelector(".review-drawer.is-open"),
+    "Browse all did not open"
+  );
+  assert.match(drawer.textContent, /This quote is gone/);
   mounted.dom.window.close();
 });
 

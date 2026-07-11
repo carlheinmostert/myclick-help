@@ -53,11 +53,62 @@
   }
 
   function applyThreads(threads, options) {
-    state.threads = threads || [];
+    const incoming = threads || [];
+    const seen = Object.create(null);
+    incoming.forEach(function (thread) {
+      if (thread && thread.number != null) seen[Number(thread.number)] = true;
+    });
+    // Keep optimistic creates the GitHub list has not echoed yet so marks
+    // and Browse-all stay correct without waiting on a full refetch.
+    const preserved = (state.threads || []).filter(function (thread) {
+      return thread &&
+        thread._optimistic &&
+        thread.number != null &&
+        !seen[Number(thread.number)];
+    });
+    state.threads = incoming.map(function (thread) {
+      if (!thread || typeof thread !== "object") return thread;
+      const copy = Object.assign({}, thread);
+      delete copy._optimistic;
+      return copy;
+    }).concat(preserved);
     cacheThreads(state.composition, state.threads);
     if (!options || options.paintMarks !== false) {
       markAnchors();
     }
+  }
+
+  function upsertLocalThread(thread) {
+    if (!thread || thread.number == null) return null;
+    const local = Object.assign({}, thread, {
+      _optimistic: true,
+      commentsLoaded: thread.commentsLoaded !== false,
+      comments: Array.isArray(thread.comments) ? thread.comments : [],
+    });
+    state.threads = (state.threads || []).filter(function (entry) {
+      return Number(entry.number) !== Number(local.number);
+    });
+    state.threads.unshift(local);
+    cacheThreads(state.composition, state.threads);
+
+    if (state.dashboard) {
+      const summary = {
+        number: local.number,
+        state: local.state,
+        awaitingCarl: local.awaitingCarl,
+        awaitingAgent: local.awaitingAgent,
+        annotation: local.annotation,
+      };
+      state.dashboard.threads = (state.dashboard.threads || []).filter(function (entry) {
+        return Number(entry.number) !== Number(local.number);
+      });
+      state.dashboard.threads.unshift(summary);
+      state.rollup = Core.actionableHierarchy(state.pack, state.dashboard);
+      renderAttentionHierarchy();
+    } else {
+      markAnchors();
+    }
+    return local;
   }
 
   function api(action, options) {
@@ -124,10 +175,6 @@
     previousChange: "Jump to the previous changed block in this comparison.",
     nextChange: "Jump to the next changed block in this comparison.",
     returnToAtom: "Close the comparison and go back to the normal topic view.",
-    previousAttention: "Jump to the previous place that needs your attention on this page.",
-    nextAttention: "Jump to the next place that needs your attention on this page.",
-    changedOrRemoved:
-      "Open conversations whose selected text was changed or removed from this topic.",
     mediaComment: "Leave a review comment on this diagram or media.",
     fixThis: "Start a fix request for the selected text so it can be updated.",
     discussThis: "Start a discussion about the selected text, without asking for a fix yet.",
@@ -1693,34 +1740,11 @@
     }
   }
 
-  function addAttentionNavigation(actions) {
-    if (!actions.length) return;
-    let index = -1;
-    const nav = el("div", "review-change-nav");
-    nav.setAttribute("aria-label", "Review attention navigation");
-    ["Previous attention", "Next attention"].forEach(function (label, direction) {
-      const button = el("button", "review-button", label);
-      button.type = "button";
-      setControlHint(button, direction ? HINTS.nextAttention : HINTS.previousAttention);
-      button.addEventListener("click", function () {
-        index = (index + (direction ? 1 : -1) + actions.length) % actions.length;
-        focusAction(actions[index]);
-      });
-      nav.appendChild(button);
-    });
-    document.body.appendChild(nav);
-  }
-
   function focusAction(action) {
     if (!action) return;
-    if (action.target === "changed-or-removed") {
-      const orphan = document.getElementById("review-changed-or-removed");
-      if (orphan) {
-        orphan.scrollIntoView({ behavior: "smooth", block: "center" });
-        orphan.focus({ preventScroll: true });
-      }
-      return;
-    }
+    // Orphan / "changed-or-removed" dump chrome was removed — Browse all covers
+    // threads whose anchors no longer resolve. Skip those targets here.
+    if (action.target === "changed-or-removed") return;
     const target = document.querySelector(
       '[data-help-block-id="' + CSS.escape(action.blockId || action.target) + '"]'
     );
@@ -1787,32 +1811,9 @@
     }
 
     if (state.composition.indexOf("atom:") === 0) {
-      const atomId = state.composition.slice(5);
-      const atomBucket = state.rollup.atoms[atomId];
-      const orphanBucket = state.rollup.orphans[atomId];
-      if (orphanBucket && orphanBucket.count) {
-        const destination = el("button", "review-changed-or-removed", "");
-        destination.id = "review-changed-or-removed";
-        destination.type = "button";
-        destination.tabIndex = -1;
-        destination.appendChild(el("strong", "", "Changed or removed"));
-        destination.appendChild(alertBadge(
-          orphanBucket.count,
-          Core.badgeValue(orphanBucket.count).label + " with a removed anchor"
-        ));
-        setControlHint(destination, HINTS.changedOrRemoved);
-        destination.addEventListener("click", function () {
-          const threadAction = orphanBucket.actions.find(function (action) {
-            return action.issueNumber;
-          });
-          if (threadAction) openDrawer(threadAction.issueNumber);
-          else openDrawer();
-        });
-        const main = document.getElementById("main");
-        if (main) main.insertBefore(destination, main.firstChild);
-      }
+      // Atom chrome: in-context quote marks + Browse all only.
+      // No top "Changed or removed" dump bar / Previous–Next attention strip.
       markAnchors();
-      addAttentionNavigation(atomBucket ? atomBucket.actions : []);
     }
   }
 
@@ -2178,31 +2179,29 @@
       };
       api("create-thread", { method: "POST", body: payload })
         .then(function (created) {
-          if (created.thread) {
-            // Show the sticky mark immediately — GitHub list endpoints can lag
-            // a beat behind the create response.
-            state.threads = (state.threads || []).filter(function (thread) {
-              return thread.number !== created.thread.number;
-            });
-            state.threads.unshift(created.thread);
-            markAnchors();
-          }
-          if (comparisonAfter && created.thread) {
+          const localThread = created.thread
+            ? upsertLocalThread(created.thread)
+            : null;
+          if (comparisonAfter && localThread) {
             state.pendingThreads = state.pendingThreads.filter(function (thread) {
-              return thread.number !== created.thread.number;
+              return Number(thread.number) !== Number(localThread.number);
             });
-            state.pendingThreads.push(created.thread);
+            state.pendingThreads.push(localThread);
           }
           const issueNumber = created.number ||
-            (created.thread && created.thread.number) ||
+            (localThread && localThread.number) ||
             null;
           state.composerAnchorRect = null;
           closeComposer();
           if (!comparisonAfter) {
+            // Paint + scoped drawer from the create response first. Background
+            // refresh reconciles when GitHub list endpoints catch up — it must
+            // not wipe the optimistic mark if the list still lags.
             if (issueNumber) openDrawer(issueNumber);
-            return refresh(issueNumber).then(function () {
+            refresh(issueNumber).then(function () {
               if (issueNumber) openDrawer(issueNumber);
-            });
+            }).catch(showError);
+            return;
           }
           return refresh().then(function () {
             return openComparison(comparisonAfter.manifest.issueNumber);
