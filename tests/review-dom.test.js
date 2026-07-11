@@ -1403,6 +1403,10 @@ test("open awaiting-agent comments get in-context marks with scoped Open thread"
   );
   assert.match(drawer.textContent, /Make this clearer/);
   assert.match(drawer.textContent, /every active Click/);
+  assert.ok(
+    window.document.body.classList.contains("review-rail-open"),
+    "Open drawer must reserve the review rail so atom text can reflow"
+  );
   assert.equal(
     drawer.querySelectorAll(".review-thread").length,
     1,

@@ -55,6 +55,11 @@
   --help-max-wide: 64rem;
   --help-radius: 0.35rem;
 
+  /* Review right rail (Discuss / Fix drawer + composer) */
+  --review-rail-width: 28rem;
+  /* Clearance so the fixed Review Mode toggle sits above drawer chrome */
+  --review-toggle-clearance: 4.25rem;
+
   /* Focus */
   --help-focus: 2px solid var(--help-accent);
 }
@@ -764,7 +769,7 @@ button:focus-visible {
 }
 
 /* Review Mode is inert and invisible until an authenticated reviewer enables it.
-   Top-right so it stays visible above the two-panel outline and right drawer/composer. */
+   Top-right of the viewport, above/outside drawer chrome (see --review-toggle-clearance). */
 .review-login,
 .review-toggle {
   position: fixed;
@@ -1136,8 +1141,8 @@ mark.review-quote-highlight[data-review-type="discuss"].is-open {
 .review-drawer {
   position: fixed;
   z-index: 100;
-  inset: 0 0 0 auto;
-  width: min(28rem, 100vw);
+  inset: var(--review-toggle-clearance) 0 0 auto;
+  width: min(var(--review-rail-width), 100vw);
   overflow: auto;
   padding: var(--help-space-4);
   border-left: 1px solid var(--help-border-strong);
@@ -1149,6 +1154,29 @@ mark.review-quote-highlight[data-review-type="discuss"].is-open {
 
 .review-drawer.is-open {
   transform: translateX(0);
+}
+
+/* Desktop: true three-column feel — reserve the rail so atom text reflows clear. */
+@media (min-width: 1100px) {
+  body.review-rail-open {
+    padding-right: var(--review-rail-width);
+  }
+
+  body.review-rail-open .review-drawer.is-open,
+  body.review-rail-open .review-composer {
+    width: var(--review-rail-width);
+    inset: var(--review-toggle-clearance) 0 0 auto;
+    box-shadow: none;
+  }
+}
+
+/* Mobile: full-width overlay with close; toggle stays in the top clearance band. */
+@media (max-width: 800px) {
+  .review-drawer,
+  .review-composer {
+    width: 100vw;
+    inset: var(--review-toggle-clearance) 0 0 0;
+  }
 }
 
 .review-drawer-head,
@@ -1322,11 +1350,11 @@ mark.review-quote-highlight[data-review-type="discuss"].is-open {
 .review-composer {
   position: fixed;
   z-index: 112;
-  inset: 0 0 0 auto;
+  inset: var(--review-toggle-clearance) 0 0 auto;
   display: flex;
   flex-direction: column;
-  width: min(28rem, 100vw);
-  max-height: 100vh;
+  width: min(var(--review-rail-width), 100vw);
+  max-height: calc(100vh - var(--review-toggle-clearance));
   overflow: auto;
   padding: var(--help-space-4);
   color: var(--help-ink);

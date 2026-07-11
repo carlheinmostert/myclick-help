@@ -447,6 +447,12 @@
     state.drawer = drawer;
   }
 
+  function syncReviewRailOpen() {
+    const drawerOpen = Boolean(state.drawer && state.drawer.classList.contains("is-open"));
+    const composerOpen = document.body.classList.contains("review-composer-open");
+    document.body.classList.toggle("review-rail-open", drawerOpen || composerOpen);
+  }
+
   function openDrawer(threadId) {
     createDrawer();
     closePreview();
@@ -454,6 +460,7 @@
     state.lastFocus = document.activeElement;
     state.drawer.classList.add("is-open");
     state.drawer.setAttribute("aria-hidden", "false");
+    syncReviewRailOpen();
     if (threadId) {
       state.drawerMode = "scoped";
       state.activeThread = threadId;
@@ -508,6 +515,7 @@
     state.drawer.setAttribute("aria-hidden", "true");
     state.drawerMode = "browse";
     state.activeThread = null;
+    syncReviewRailOpen();
     document.querySelectorAll("mark.review-quote-highlight.is-open").forEach(function (node) {
       node.classList.remove("is-open");
     });
@@ -2102,6 +2110,7 @@
       node.remove();
     });
     document.body.classList.remove("review-composer-open");
+    syncReviewRailOpen();
   }
 
   function dismissComposer() {
@@ -2257,6 +2266,7 @@
     pop.appendChild(form);
     document.body.appendChild(pop);
     document.body.classList.add("review-composer-open");
+    syncReviewRailOpen();
     const selection = getSelection();
     let rect = anchorRect;
     if (!rect && selection && selection.rangeCount) {
