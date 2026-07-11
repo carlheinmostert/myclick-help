@@ -724,10 +724,10 @@ test("synchronized scroll guard prevents feedback loops", () => {
   sync.destroy();
 });
 
-test("comparison deep links preserve review, issue, focus and compare state", () => {
+test("review item deep links preserve review, issue and focus without forcing compare", () => {
   assert.equal(
     Core.comparisonUrl("atom.html?id=one&from=hub%3Astart", 8, "b-111111111111"),
-    "atom.html?id=one&from=hub%3Astart&review=1&compare=1&issue=8&focus=b-111111111111"
+    "atom.html?id=one&from=hub%3Astart&review=1&issue=8&focus=b-111111111111"
   );
 });
 
