@@ -21,6 +21,8 @@ SYSTEM_LABEL = "help-review:system"
 READY_LABEL = "help-review:ready"
 AWAITING_CARL_LABEL = "help-review:awaiting-carl"
 AWAITING_AGENT_LABEL = "help-review:awaiting-agent"
+FIX_LABEL = "help-review:fix-this"
+DISCUSS_LABEL = "help-review:discuss-this"
 BODY_START = "<!-- myclick-help-review:v1\n"
 BODY_END = "\n-->"
 COMPARISON_START = "<!-- myclick-help-review-comparison:v1\n"
@@ -39,6 +41,20 @@ ALLOWED_HUB_IDS = {
     "receiving-streams",
     "school",
 }
+
+
+def workflow_cli(command: str, *args: str) -> dict:
+    result = subprocess.run(
+        ["node", str(ROOT / "scripts" / "review_workflow_cli.js"), command, *args],
+        cwd=str(ROOT),
+        check=False,
+        text=True,
+        capture_output=True,
+    )
+    if result.returncode != 0:
+        message = (result.stderr or result.stdout or "workflow command failed").strip()
+        raise ValueError(message)
+    return json.loads(result.stdout) if result.stdout.strip() else {}
 
 
 def gh(method: str, endpoint: str, fields: dict | None = None) -> object:
@@ -853,6 +869,12 @@ class Handler(SimpleHTTPRequestHandler):
                     HTTPStatus.OK,
                     comparison_for_issue(number),
                 )
+            if action == "atom-actions":
+                atom_id = parse_qs(urlparse(self.path).query).get("atomId", [""])[0]
+                return self.json_response(
+                    HTTPStatus.OK,
+                    workflow_cli("atom-actions", atom_id),
+                )
             self.json_response(HTTPStatus.NOT_FOUND, {"error": "unknown action"})
         except Exception as error:  # noqa: BLE001
             self.json_response(
@@ -918,6 +940,15 @@ class Handler(SimpleHTTPRequestHandler):
                         "labels": [REVIEW_LABEL, type_label, AWAITING_AGENT_LABEL],
                     },
                 )
+                if annotation.get("type") == "discuss-this":
+                    try:
+                        workflow_cli(
+                            "request-discuss",
+                            str(issue["number"]),
+                            str(user.get("login") or "local-reviewer"),
+                        )
+                    except ValueError:
+                        pass
                 return self.json_response(
                     HTTPStatus.CREATED,
                     {
@@ -1015,6 +1046,42 @@ class Handler(SimpleHTTPRequestHandler):
                         },
                     )
                 return self.json_response(HTTPStatus.OK, {"baseline": baseline})
+            if action == "promote-thread":
+                number = int(value.get("issueNumber", 0))
+                return self.json_response(
+                    HTTPStatus.OK,
+                    workflow_cli("promote-thread", str(number)),
+                )
+            if action == "request-build":
+                atom = str(value.get("atomId") or "")
+                return self.json_response(
+                    HTTPStatus.CREATED,
+                    workflow_cli(
+                        "request-build",
+                        atom,
+                        str(user.get("login") or "local-reviewer"),
+                    ),
+                )
+            if action == "request-publish":
+                atom = str(value.get("atomId") or "")
+                return self.json_response(
+                    HTTPStatus.CREATED,
+                    workflow_cli(
+                        "request-publish",
+                        atom,
+                        str(user.get("login") or "local-reviewer"),
+                    ),
+                )
+            if action == "request-discuss":
+                number = int(value.get("issueNumber", 0))
+                return self.json_response(
+                    HTTPStatus.CREATED,
+                    workflow_cli(
+                        "request-discuss",
+                        str(number),
+                        str(user.get("login") or "local-reviewer"),
+                    ),
+                )
             self.json_response(HTTPStatus.NOT_FOUND, {"error": "unknown action"})
         except Exception as error:  # noqa: BLE001
             self.json_response(HTTPStatus.BAD_REQUEST, {"error": str(error)})

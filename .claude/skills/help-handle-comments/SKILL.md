@@ -2,8 +2,10 @@
 name: help-handle-comments
 description: >-
   Handle open myClick Help Review Mode issues. Use when Carl says “handle Help
-  comments”. Discuss discussion threads; batch fix threads into a Help PR and
-  preview, then mark issues ready without merging or publishing.
+  comments”, when Review Mode queues a Build / Discuss request, or when a
+  watching agent picks up a Queued-for-agent workflow request. Discuss discussion
+  threads; batch fix threads into a Help PR and preview, then mark issues ready
+  without merging or publishing.
 ---
 
 # Handle Help comments
@@ -12,9 +14,11 @@ description: >-
 
 1. [Safety boundary](#safety-boundary)
 2. [Discover](#discover)
-3. [Discuss-this](#discuss-this)
-4. [Fix-this batch](#fix-this-batch)
-5. [Reply and hand back](#reply-and-hand-back)
+3. [Frontend triggers](#frontend-triggers)
+4. [Discuss-this](#discuss-this)
+5. [Fix-it promotion](#fix-it-promotion)
+6. [Fix-this batch](#fix-this-batch)
+7. [Reply and hand back](#reply-and-hand-back)
 
 ## Safety boundary
 
@@ -34,9 +38,34 @@ gh issue list --repo carlheinmostert/myclick-help \
   --json number,title,body,labels,url
 ```
 
+Also read the durable Review Mode queue:
+
+```bash
+gh issue list --repo carlheinmostert/myclick-help \
+  --state open --label help-review:system \
+  --json number,title,body
+```
+
+Find the issue titled `[Help review] Workflow requests`. Process `requests[]` with `status: queued` (and reclaim stale `building` if clearly abandoned). Prefer the newest Build/Discuss request Carl just queued from the atom chrome.
+
 Validate `compositionId`, `atomId`, stable `blockId`, quote/context, pack version, content hash, original snapshot, annotation type, and any structured `reviewContext`. Ignore the `help-review:system` baseline issue. Group eligible `fix-this` threads into one coherent batch; do not drag unrelated authoring into it.
 
+When a Build request includes `atomId`, **scope the Fix-this batch to that atom only**. Prefer **one Help PR per atom Build** so Publish “this topic” stays truthful. Do not fold other atoms into the same PR merely because they also have open comments.
+
 When `reviewContext.kind` is `comparison-after`, verify its parent issue, batch id, PR, preview-pack hash, base commit, and head commit against the parent's durable comparison comment. The child belongs to that existing review batch and content PR. Continue work on the recorded PR head/preview branch, update the same PR and rebuild its preview; do not create one PR per child. Never recover this relationship from prose, issue titles, or pasted URLs.
+
+## Frontend triggers
+
+Review Mode atom chrome can queue work without Carl typing a slash command:
+
+| UI control | Effect |
+| --- | --- |
+| **Build** | Durable `kind: build` request for open **Fix this** on that atom → this skill, atom-scoped. Status chip: Queued for agent → Building → Ready. Honest timing ~10–15 min. Does not publish. |
+| **Discuss this** create / discuss queue | Durable `kind: discuss` request → reply in that thread only. Do **not** wait for Build. |
+| **Fix it now** | Promotes Discuss → Fix this (label + metadata). Include it on the next Build for that atom; use the discussion as the brief. |
+| **Publish** | Handled by `help-publish-approved`, not this skill. |
+
+`repository_dispatch` event type `help-review-workflow` and workflow `.github/workflows/help-review-workflow.yml` are queue signals. Update the durable request `status` to `building` when you start, `ready` when Fix-this threads are handed back, or `failed` with a clear message if blocked.
 
 ## Discuss-this
 
@@ -58,10 +87,14 @@ gh label create help-review:awaiting-agent --repo carlheinmostert/myclick-help -
   --color 4f6d9a --description "The next reply or change belongs to the agent"
 ```
 
+## Fix-it promotion
+
+When Carl clicks **Fix it now** (or asks to promote a discussion), the Review API already flips the issue from `discuss-this` to `fix-this` and leaves `help-review:awaiting-agent`. Treat the full discussion timeline as the brief for the next atom-scoped Build. Do not create a second issue for the same annotation.
+
 ## Fix-this batch
 
 1. Fetch `origin/main`.
-2. Create a dedicated `feat/help-review-<batch>` branch in its own worktree.
+2. Create a dedicated `feat/help-review-<batch>` branch in its own worktree. For a frontend Build request, name the batch around the atom id so one PR maps to one atom.
 3. Read the projected facts and acknowledgements for every atom in the batch.
 4. Edit source atoms/assets, never the built pack by hand.
 5. Run:
@@ -98,3 +131,5 @@ The structured comparison comment must already exist before the ownership labels
 If the preview URL later expires, do not replace After with main. The private snapshots and commit identities are durable; rebuild from the recorded head commit and verify the pack SHA-256. A missing or invalid snapshot is a fail-loud recovery task.
 
 Carl can continue the conversation with the drawer's inline reply composer. Treat each new comment as part of the same issue conversation; do not create a replacement issue.
+
+When finishing a frontend Build request, set its durable queue status to `ready` and leave Publish for `help-publish-approved` / the Publish button.

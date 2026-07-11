@@ -50,6 +50,7 @@ jobs:
           cp -R dist/pack/. deploy/help/pack/
           cp review-api/help-review.js deploy/api/
           cp .help-review-server/review_store.js deploy/.help-review-server/
+          cp .help-review-server/review_workflow.js deploy/.help-review-server/
           echo "Assembled deploy/help ($(find deploy/help -type f | wc -l) files)"
           echo "To go live: sync into myClick web/help/ and deploy myclick-web."
 
