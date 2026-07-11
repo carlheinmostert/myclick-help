@@ -530,6 +530,115 @@ test("thread listing fetches chronological comments after issue validation", asy
   }
 });
 
+test("thread summaries paint marks without fetching per-issue comments", async () => {
+  const annotation = Store.validateAnnotation({
+    compositionId: "atom:what-myclick-is",
+    atomId: "what-myclick-is",
+    blockId: "b-123456789abc",
+    quote: "myClick",
+    prefix: "",
+    suffix: "",
+    packVersion: "0.4.0",
+    contentHash: "c".repeat(64),
+    originalSnapshot: "myClick helps.",
+    type: "fix-this",
+    comment: "Please clarify this.",
+    pageUrl: "https://myclick.camera/help/atom.html",
+  });
+  const issue = {
+    number: 42,
+    state: "open",
+    html_url: "https://github.com/carlheinmostert/myclick-help/issues/42",
+    created_at: "2026-07-10T07:00:00Z",
+    updated_at: "2026-07-10T07:10:00Z",
+    author_association: "OWNER",
+    user: { login: "carlheinmostert", avatar_url: "https://avatars.example/carl" },
+    body: Store.issueBody(annotation),
+    labels: [
+      { name: Store.LABELS.review },
+      { name: Store.LABELS.fix },
+      { name: Store.LABELS.awaitingAgent },
+    ],
+  };
+  const originalFetch = global.fetch;
+  const paths = [];
+  global.fetch = async (url) => {
+    paths.push(url);
+    if (String(url).includes("/comments")) {
+      throw new Error("summaries must not fetch comments");
+    }
+    return { ok: true, json: async () => [issue] };
+  };
+  try {
+    Store.invalidateReviewCaches();
+    const threads = await Store.listThreadSummaries("token", "atom:what-myclick-is");
+    assert.equal(threads.length, 1);
+    assert.equal(threads[0].annotation.quote, "myClick");
+    assert.equal(threads[0].annotation.blockId, "b-123456789abc");
+    assert.equal(threads[0].commentsLoaded, false);
+    assert.deepEqual(threads[0].comments, []);
+    assert.equal(threads[0].comparison, null);
+    assert.ok(!paths.some((path) => String(path).includes("/comments")));
+  } finally {
+    global.fetch = originalFetch;
+  }
+});
+
+test("dashboard does not N+1 comment fetches for ready threads", async () => {
+  const annotation = Store.validateAnnotation({
+    compositionId: "atom:what-myclick-is",
+    atomId: "what-myclick-is",
+    blockId: "b-123456789abc",
+    quote: "myClick",
+    prefix: "",
+    suffix: "",
+    packVersion: "0.4.0",
+    contentHash: "c".repeat(64),
+    originalSnapshot: "myClick helps.",
+    type: "fix-this",
+    comment: "Please clarify this.",
+    pageUrl: "https://myclick.camera/help/atom.html",
+    atomSnapshot: atomSnapshot("what-myclick-is", "a".repeat(64), [
+      { id: "b-123456789abc", contentHash: "b".repeat(64), snapshot: "myClick" },
+    ]),
+  });
+  const issue = {
+    number: 42,
+    state: "open",
+    html_url: "https://github.com/carlheinmostert/myclick-help/issues/42",
+    created_at: "2026-07-10T07:00:00Z",
+    updated_at: "2026-07-10T07:10:00Z",
+    author_association: "OWNER",
+    user: { login: "carlheinmostert", avatar_url: "" },
+    body: Store.issueBody(annotation),
+    labels: [
+      { name: Store.LABELS.review },
+      { name: Store.LABELS.fix },
+      { name: Store.LABELS.ready },
+    ],
+  };
+  const originalFetch = global.fetch;
+  const paths = [];
+  global.fetch = async (url) => {
+    paths.push(url);
+    if (String(url).includes("/comments")) {
+      throw new Error("dashboard must not fetch comments");
+    }
+    if (String(url).includes("labels=" + encodeURIComponent(Store.LABELS.system))) {
+      return { ok: true, json: async () => [] };
+    }
+    return { ok: true, json: async () => [issue] };
+  };
+  try {
+    const board = await Store.dashboard("token");
+    assert.equal(board.threads.length, 1);
+    assert.equal(board.threads[0].ready, true);
+    assert.ok(!paths.some((path) => String(path).includes("/comments")));
+  } finally {
+    global.fetch = originalFetch;
+  }
+});
+
 test("thread listing hides parsed comparison metadata but preserves malformed and human comments", async () => {
   const annotation = Store.validateAnnotation({
     compositionId: "atom:what-myclick-is",

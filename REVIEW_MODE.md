@@ -39,7 +39,7 @@ Private GitHub issues are the durable store. The Review drawer renders the origi
 - Authenticated reviewers can post ordinary issue comments from the drawer. The same guarded endpoint is used by local `gh` mode and live OAuth mode.
 - `help-review:ready` means the agent reply/change is ready for the reviewer.
 - `help-review:awaiting-carl` and `help-review:awaiting-agent` explicitly identify who owns the next move. New threads and Carl's Review Mode replies move to `awaiting-agent`; an agent answer/change removes that label and adds `awaiting-carl` plus compatibility label `help-review:ready`.
-- The reviewer closes the issue to resolve that thread.
+- The reviewer closes the issue to resolve or dismiss that thread (**Close — this wasn’t needed**, or **Resolve thread** when Ready). That drops the on-page mark and attention badge; GitHub keeps the issue history.
 - One private system issue named `[Help review] Reviewer baselines`, labelled `help-review:system`, stores a JSON map of atom review baselines.
 - Every Ready-for-review fix batch adds a hidden `myclick-help-review-comparison:v1` issue comment. It records PR and deployment identity plus immutable full-atom Before and After snapshots. This is private review metadata and never enters the public pack.
 - A comment created against a comparison's After snapshot is a new review issue, linked to the parent Ready issue by structured `reviewContext`. The server copies batch, PR, preview-pack, and commit identity from the validated parent metadata; it does not accept repository or preview URLs from the browser.
@@ -148,7 +148,7 @@ Comments live on the marked text. The primary path is not a global comments dump
 1. Open threads highlight their quoted range on the atom body (Fix and Discuss use distinct mark colours). Inline `#N` pins are off — the issue number appears in the hover preview meta only.
 2. Hover or focus a mark to open an in-context preview card: quote, Fix/Discuss type, one-line summary, author/time, and **Open thread**.
 3. **Open thread** opens the right drawer scoped to that one issue. Clicking a mark never dumps every conversation on the atom.
-4. New comments: select text → **Fix this** / **Discuss this** → an anchored composer popover beside the selection (not a centered modal). After create, the sticky mark appears and the scoped drawer opens for that issue.
+4. New comments: select text → **Fix this** / **Discuss this** → a fixed right-gutter composer (same rail as the thread drawer; always in viewport with Cancel / Create thread reachable without scrolling). The selected quote stays in the panel; a dashed connector may point back to the selection when the pin is reliable. Click outside the composer or press Escape cancels compose (thread drawer stays until explicit close). After create, the sticky mark appears and the scoped drawer opens for that issue.
 5. Atom bar **Browse all** is a quiet secondary escape hatch that lists every thread on the topic (orphans / triage). It replaces the old primary **Open comments** control.
 6. Atom bar also exposes **Build**, **Publish**, and **Mark reviewed**. Build queues open Fix this work for this atom; Publish ships the approved batch; Mark reviewed only stamps the baseline.
 

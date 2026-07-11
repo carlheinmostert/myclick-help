@@ -532,6 +532,7 @@ async function ensureLabels(token) {
 }
 
 async function createThread(token, annotation, requester) {
+  invalidateReviewCaches();
   const value = validateAnnotation(annotation);
   await ensureLabels(token);
   const issue = await github(token, "/repos/" + REPO + "/issues", {
@@ -557,6 +558,7 @@ async function createThread(token, annotation, requester) {
 }
 
 async function createComparisonThread(token, input) {
+  invalidateReviewCaches();
   const number = Number(input && input.parentIssueNumber);
   const issue = await requireReviewThread(token, number);
   if (issue.state !== "open" || !threadOwnership(issue).awaitingCarl) {
@@ -622,57 +624,136 @@ function threadForCreatedIssue(issue) {
     awaitingAgent: ownership.awaitingAgent,
     annotation,
     comments: [],
+    commentsLoaded: true,
   };
 }
 
-async function listThreads(token, compositionId) {
-  if (!ID.test(compositionId)) throw new Error("invalid composition id");
+const REVIEW_ISSUES_TTL_MS = 30000;
+const reviewIssuesCache = new Map();
+
+function invalidateReviewCaches() {
+  reviewIssuesCache.clear();
+}
+
+function timingLog(label, startedAt, extra) {
+  const ms = Math.round((Date.now() - startedAt));
+  const suffix = extra ? " " + extra : "";
+  // stderr only — stdout is reserved for review_workflow_cli JSON.
+  console.error("[help-review-timing] " + label + " " + ms + "ms" + suffix);
+}
+
+async function listReviewIssues(token) {
+  const key = String(token || "").slice(0, 16) || "anon";
+  const hit = reviewIssuesCache.get(key);
+  if (hit && Date.now() - hit.at < REVIEW_ISSUES_TTL_MS) {
+    return hit.issues;
+  }
+  const started = Date.now();
   const issues = await githubPages(
     token,
     "/repos/" + REPO + "/issues?state=all&labels=" + encodeURIComponent(LABELS.review)
   );
-  const selected = issues.filter((issue) => {
-    const annotation = parseIssueBody(issue.body);
-    return annotation && annotation.compositionId === compositionId;
-  });
-  return Promise.all(
-    selected.map(async (issue) => {
-      const annotation = parseIssueBody(issue.body);
-      const comments = await githubPages(
-        token,
-        "/repos/" + REPO + "/issues/" + issue.number + "/comments"
-      );
-      annotation.comment = parseReviewerNote(issue.body);
-      const ownership = threadOwnership(issue);
-      const comparison = comments
-        .map((comment) => parseComparisonMetadata(comment.body))
-        .filter((value) => value && value.issueNumber === issue.number)
-        .pop() || null;
-      return {
-        number: issue.number,
-        state: issue.state,
-        stateLabel: stateLabel(issue),
-        url: issue.html_url,
-        author: authorFor(issue.user, issue.author_association),
-        createdAt: issue.created_at,
-        updatedAt: issue.updated_at,
-        awaitingCarl: ownership.awaitingCarl,
-        awaitingAgent: ownership.awaitingAgent,
-        comparison,
-        annotation,
-        comments: visibleReviewComments(comments)
-          .map((comment) => ({
-            id: comment.id,
-            author: authorFor(comment.user, comment.author_association),
-            body: cleanString(comment.body, 16000, false),
-            createdAt: comment.created_at,
-            updatedAt: comment.updated_at,
-            url: comment.html_url,
-          }))
-          .sort((left, right) => String(left.createdAt).localeCompare(String(right.createdAt))),
-      };
-    })
+  timingLog("listReviewIssues", started, "count=" + issues.length);
+  reviewIssuesCache.set(key, { at: Date.now(), issues });
+  return issues;
+}
+
+function threadSummaryFromIssue(issue) {
+  const annotation = parseIssueBody(issue.body);
+  if (!annotation) return null;
+  annotation.comment = parseReviewerNote(issue.body);
+  const ownership = threadOwnership(issue);
+  return {
+    number: issue.number,
+    state: issue.state,
+    stateLabel: stateLabel(issue),
+    url: issue.html_url,
+    author: authorFor(issue.user, issue.author_association),
+    createdAt: issue.created_at,
+    updatedAt: issue.updated_at,
+    awaitingCarl: ownership.awaitingCarl,
+    awaitingAgent: ownership.awaitingAgent,
+    comparison: null,
+    annotation,
+    comments: [],
+    commentsLoaded: false,
+  };
+}
+
+function mapVisibleComments(comments, issueNumber) {
+  const comparison = (comments || [])
+    .map((comment) => parseComparisonMetadata(comment.body))
+    .filter((value) => value && value.issueNumber === issueNumber)
+    .pop() || null;
+  return {
+    comparison,
+    comments: visibleReviewComments(comments)
+      .map((comment) => ({
+        id: comment.id,
+        author: authorFor(comment.user, comment.author_association),
+        body: cleanString(comment.body, 16000, false),
+        createdAt: comment.created_at,
+        updatedAt: comment.updated_at,
+        url: comment.html_url,
+      }))
+      .sort((left, right) => String(left.createdAt).localeCompare(String(right.createdAt))),
+  };
+}
+
+async function hydrateThreadComments(token, thread) {
+  if (!thread || thread.commentsLoaded) return thread;
+  const started = Date.now();
+  const comments = await githubPages(
+    token,
+    "/repos/" + REPO + "/issues/" + thread.number + "/comments"
   );
+  const mapped = mapVisibleComments(comments, thread.number);
+  thread.comparison = mapped.comparison;
+  thread.comments = mapped.comments;
+  thread.commentsLoaded = true;
+  timingLog("hydrateThreadComments", started, "issue=" + thread.number);
+  return thread;
+}
+
+async function listThreadSummaries(token, compositionId) {
+  if (!ID.test(compositionId)) throw new Error("invalid composition id");
+  const started = Date.now();
+  const issues = await listReviewIssues(token);
+  const threads = issues
+    .map((issue) => {
+      const annotation = parseIssueBody(issue.body);
+      if (!annotation || annotation.compositionId !== compositionId) return null;
+      return threadSummaryFromIssue(issue);
+    })
+    .filter(Boolean);
+  timingLog(
+    "listThreadSummaries",
+    started,
+    "composition=" + compositionId + " count=" + threads.length
+  );
+  return threads;
+}
+
+async function listThreads(token, compositionId, options) {
+  const summariesOnly = Boolean(options && options.summariesOnly);
+  const threads = await listThreadSummaries(token, compositionId);
+  if (summariesOnly) return threads;
+  const started = Date.now();
+  const hydrated = await Promise.all(
+    threads.map((thread) => hydrateThreadComments(token, thread))
+  );
+  timingLog(
+    "listThreads.hydrate",
+    started,
+    "composition=" + compositionId + " count=" + hydrated.length
+  );
+  return hydrated;
+}
+
+async function getThread(token, number) {
+  const issue = await requireReviewThread(token, Number(number));
+  const thread = threadSummaryFromIssue(issue);
+  return hydrateThreadComments(token, thread);
 }
 
 async function comparisonForIssue(token, number) {
@@ -755,6 +836,7 @@ async function requireReviewThread(token, number) {
 }
 
 async function replyToThread(token, number, body) {
+  invalidateReviewCaches();
   const issue = await requireReviewThread(token, number);
   const content = cleanString(body, 8000, true);
   await ensureLabels(token);
@@ -778,6 +860,7 @@ async function replyToThread(token, number, body) {
 }
 
 async function closeThread(token, number) {
+  invalidateReviewCaches();
   await requireReviewThread(token, number);
   return github(token, "/repos/" + REPO + "/issues/" + number, {
     method: "PATCH",
@@ -809,6 +892,7 @@ async function getBaseline(token, atomId) {
 }
 
 async function dashboard(token, allowedHubIds) {
+  const started = Date.now();
   const [issues, baselineIssue] = await Promise.all([
     github(
       token,
@@ -816,27 +900,38 @@ async function dashboard(token, allowedHubIds) {
     ),
     findBaselineIssue(token),
   ]);
-  const threads = await Promise.all(issues.map(async (issue) => {
+  // Marks / badges only need issue body + labels. Fetch comments only when a
+  // Ready thread lacks atomSnapshot (preview-only After lives in comparison).
+  const threads = [];
+  for (const issue of issues) {
     const annotation = parseIssueBody(issue.body);
-    if (!annotation || !annotation.atomId) return null;
+    if (!annotation || !annotation.atomId) continue;
     const ownership = threadOwnership(issue);
     let targetAtom = null;
     if (ownership.awaitingCarl) {
-      const comments = await githubPages(
-        token,
-        "/repos/" + REPO + "/issues/" + issue.number + "/comments"
-      );
-      const comparison = comments
-        .map((comment) => parseComparisonMetadata(comment.body))
-        .filter((value) =>
-          value &&
-          value.issueNumber === issue.number &&
-          value.atomId === annotation.atomId
-        )
-        .pop();
+      let snapshot = annotation.atomSnapshot || null;
+      if (!snapshot) {
+        try {
+          const comments = await githubPages(
+            token,
+            "/repos/" + REPO + "/issues/" + issue.number + "/comments"
+          );
+          const comparison = comments
+            .map((comment) => parseComparisonMetadata(comment.body))
+            .filter((value) =>
+              value &&
+              value.issueNumber === issue.number &&
+              value.atomId === annotation.atomId
+            )
+            .pop();
+          snapshot = comparison ? comparison.after.atom : null;
+        } catch (_) {
+          snapshot = null;
+        }
+      }
       try {
         targetAtom = reviewTargetMetadata(
-          comparison ? comparison.after.atom : annotation.atomSnapshot,
+          snapshot,
           annotation.atomId,
           allowedHubIds
         );
@@ -844,7 +939,7 @@ async function dashboard(token, allowedHubIds) {
         targetAtom = null;
       }
     }
-    return {
+    threads.push({
       atomId: annotation.atomId,
       blockId: annotation.blockId,
       number: issue.number,
@@ -858,15 +953,17 @@ async function dashboard(token, allowedHubIds) {
         blockId: annotation.blockId,
         type: annotation.type,
       },
-    };
-  }));
+    });
+  }
+  timingLog("dashboard", started, "open=" + issues.length);
   return {
     baselines: parseBaselines(baselineIssue).atoms,
-    threads: threads.filter(Boolean),
+    threads,
   };
 }
 
 async function markReviewed(token, input, reviewer) {
+  invalidateReviewCaches();
   const baseline = validateBaseline(input);
   await ensureLabels(token);
   const issue = await findBaselineIssue(token);
@@ -986,6 +1083,7 @@ function rewriteIssueBodyType(body, nextType) {
 }
 
 async function promoteDiscussToFix(token, issueNumber) {
+  invalidateReviewCaches();
   const issue = await requireReviewThread(token, Number(issueNumber));
   const annotation = parseIssueBody(issue.body);
   if (!annotation || annotation.type !== "discuss-this") {
@@ -1028,10 +1126,30 @@ async function atomActions(token, atomId) {
   const cleanAtom = cleanString(atomId, 128, true);
   if (!ID.test(cleanAtom)) throw new Error("invalid atomId");
   const compositionId = "atom:" + cleanAtom;
+  const started = Date.now();
   const [threads, loaded] = await Promise.all([
-    listThreads(token, compositionId),
+    listThreadSummaries(token, compositionId),
     loadWorkflowRequests(token),
   ]);
+  // Build enablement needs only labels. Publish needs comparison.pullRequest —
+  // hydrate comments only for closed Fix threads that could form a batch.
+  const publishCandidates = threads.filter((thread) =>
+    thread.state === "closed" &&
+    thread.annotation &&
+    thread.annotation.type === "fix-this" &&
+    thread.annotation.atomId === cleanAtom
+  );
+  if (publishCandidates.length) {
+    await Promise.all(
+      publishCandidates.map((thread) => hydrateThreadComments(token, thread))
+    );
+  }
+  timingLog(
+    "atomActions",
+    started,
+    "atom=" + cleanAtom + " threads=" + threads.length +
+      " publishHydrated=" + publishCandidates.length
+  );
   return {
     actions: Workflow.atomActionsState(threads, loaded.store.requests, cleanAtom),
     requests: loaded.store.requests.filter((request) => request.atomId === cleanAtom),
@@ -1039,11 +1157,12 @@ async function atomActions(token, atomId) {
 }
 
 async function requestBuild(token, atomId, requester) {
+  invalidateReviewCaches();
   const cleanAtom = cleanString(atomId, 128, true);
   if (!ID.test(cleanAtom)) throw new Error("invalid atomId");
   const compositionId = "atom:" + cleanAtom;
   const [threads, loaded] = await Promise.all([
-    listThreads(token, compositionId),
+    listThreadSummaries(token, compositionId),
     loadWorkflowRequests(token),
   ]);
   const state = Workflow.buildActionState(threads, loaded.store.requests, cleanAtom);
@@ -1084,13 +1203,25 @@ async function requestBuild(token, atomId, requester) {
 }
 
 async function requestPublish(token, atomId, requester) {
+  invalidateReviewCaches();
   const cleanAtom = cleanString(atomId, 128, true);
   if (!ID.test(cleanAtom)) throw new Error("invalid atomId");
   const compositionId = "atom:" + cleanAtom;
   const [threads, loaded] = await Promise.all([
-    listThreads(token, compositionId),
+    listThreadSummaries(token, compositionId),
     loadWorkflowRequests(token),
   ]);
+  const publishCandidates = threads.filter((thread) =>
+    thread.state === "closed" &&
+    thread.annotation &&
+    thread.annotation.type === "fix-this" &&
+    thread.annotation.atomId === cleanAtom
+  );
+  if (publishCandidates.length) {
+    await Promise.all(
+      publishCandidates.map((thread) => hydrateThreadComments(token, thread))
+    );
+  }
   const state = Workflow.publishActionState(threads, loaded.store.requests, cleanAtom);
   if (!state.enabled || !state.pullRequest) {
     const error = new Error(state.reason || "Publish is not available for this topic");
@@ -1204,7 +1335,11 @@ module.exports = {
   authorizeCollaborator,
   createThread,
   createComparisonThread,
+  listThreadSummaries,
   listThreads,
+  getThread,
+  hydrateThreadComments,
+  invalidateReviewCaches,
   comparisonForIssue,
   reviewContextMatches,
   requireReviewThread,
