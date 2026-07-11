@@ -1145,7 +1145,13 @@ test("review action controls expose title and aria-description hints", async () 
     .find((button) => button.textContent === "Resolve thread");
   assertHint(
     resolve,
-    "Mark this Ready conversation done. Removes the on-page mark and attention badge. Publishing the Help change stays a separate step."
+    "Accept this Ready fix. Removes the on-page mark and attention badge. Publishing the Help change stays a separate step."
+  );
+  const deleteReady = Array.from(overlay.querySelectorAll(".review-comparison-conversation .review-button"))
+    .find((button) => button.textContent === "Delete");
+  assertHint(
+    deleteReady,
+    "Delete this conversation. Removes the on-page mark and attention badge. GitHub keeps the history."
   );
 
   modeButton(overlay, "side-by-side").click();
@@ -1607,7 +1613,7 @@ test("Atom review chrome omits the Changed or removed dump bar", async () => {
   mounted.dom.window.close();
 });
 
-test("Close — this wasn’t needed dismisses an open thread from the scoped drawer", async () => {
+test("Delete removes an open thread from the scoped drawer", async () => {
   const mounted = await mountAtomReview({
     threads: [{
       number: 41,
@@ -1634,7 +1640,7 @@ test("Close — this wasn’t needed dismisses an open thread from the scoped dr
   const { window } = mounted;
   const mark = await waitFor(
     () => window.document.querySelector('mark.review-quote-highlight[data-issue="41"]'),
-    "In-context mark did not render before dismiss"
+    "In-context mark did not render before delete"
   );
   mark.dispatchEvent(new window.MouseEvent("mouseenter", { bubbles: true }));
   const preview = await waitFor(
@@ -1644,24 +1650,39 @@ test("Close — this wasn’t needed dismisses an open thread from the scoped dr
     },
     "Hover preview did not appear"
   );
+  assert.equal(
+    Array.from(preview.querySelectorAll("button")).some((button) =>
+      button.textContent === "Dismiss"
+    ),
+    false,
+    "Preview must not show Dismiss — click away already hides it"
+  );
+  const previewDelete = Array.from(preview.querySelectorAll("button")).find(
+    (button) => button.textContent === "Delete"
+  );
+  assert.ok(previewDelete, "Delete control missing from hover preview");
+  assert.equal(
+    previewDelete.getAttribute("title"),
+    "Delete this conversation. Removes the on-page mark and attention badge. GitHub keeps the history."
+  );
   preview.querySelector("button.review-primary").click();
   const drawer = await waitFor(
     () => window.document.querySelector('.review-drawer.is-open [data-issue="41"]'),
     "Scoped drawer did not open"
   );
-  const dismiss = Array.from(drawer.querySelectorAll("button")).find((button) =>
-    /Close — this wasn’t needed/.test(button.textContent)
+  const del = Array.from(drawer.querySelectorAll("button")).find(
+    (button) => button.textContent === "Delete"
   );
-  assert.ok(dismiss, "Dismiss control missing from scoped drawer");
+  assert.ok(del, "Delete control missing from scoped drawer");
   assert.equal(
-    dismiss.getAttribute("title"),
-    "Close this conversation — it wasn’t needed. Removes the on-page mark and attention badge. GitHub keeps the history."
+    del.getAttribute("title"),
+    "Delete this conversation. Removes the on-page mark and attention badge. GitHub keeps the history."
   );
   assert.equal(
-    dismiss.getAttribute("aria-description"),
-    "Close this conversation — it wasn’t needed. Removes the on-page mark and attention badge. GitHub keeps the history."
+    del.getAttribute("aria-description"),
+    "Delete this conversation. Removes the on-page mark and attention badge. GitHub keeps the history."
   );
-  dismiss.click();
+  del.click();
   await waitFor(
     () => mounted.requests.some((entry) =>
       entry.action === "close-thread" &&
@@ -1673,11 +1694,74 @@ test("Close — this wasn’t needed dismisses an open thread from the scoped dr
   );
   await waitFor(
     () => !window.document.querySelector(".review-drawer.is-open"),
-    "Scoped drawer stayed open after dismiss"
+    "Scoped drawer stayed open after delete"
   );
   await waitFor(
     () => !window.document.querySelector('mark.review-quote-highlight[data-issue="41"]'),
-    "On-page mark remained after dismiss"
+    "On-page mark remained after delete"
+  );
+  mounted.dom.window.close();
+});
+
+test("Delete from the hover preview closes the thread without opening the drawer", async () => {
+  const mounted = await mountAtomReview({
+    threads: [{
+      number: 42,
+      state: "open",
+      stateLabel: "Awaiting agent",
+      awaitingAgent: true,
+      awaitingCarl: false,
+      url: "https://github.com/carlheinmostert/myclick-help/issues/42",
+      createdAt: "2026-07-11T09:00:00Z",
+      author: { login: "carlheinmostert", association: "owner" },
+      annotation: {
+        atomId: "viewfinder-chip",
+        blockId: "b-change000001",
+        type: "fix-this",
+        quote: "every active Click",
+        comment: "Accidental — delete from preview.",
+        originalSnapshot: "The chip shows every active Click.",
+        prefix: "The chip shows ",
+        suffix: ".",
+      },
+      comments: [],
+    }],
+  });
+  const { window } = mounted;
+  const mark = await waitFor(
+    () => window.document.querySelector('mark.review-quote-highlight[data-issue="42"]'),
+    "In-context mark did not render before preview delete"
+  );
+  mark.dispatchEvent(new window.MouseEvent("mouseenter", { bubbles: true }));
+  const preview = await waitFor(
+    () => {
+      const card = window.document.querySelector(".review-comment-preview");
+      return card && !card.hidden ? card : null;
+    },
+    "Hover preview did not appear"
+  );
+  const del = Array.from(preview.querySelectorAll("button")).find(
+    (button) => button.textContent === "Delete"
+  );
+  assert.ok(del, "Delete control missing from hover preview");
+  del.click();
+  await waitFor(
+    () => mounted.requests.some((entry) =>
+      entry.action === "close-thread" &&
+      entry.method === "POST" &&
+      entry.body &&
+      entry.body.issueNumber === 42
+    ),
+    "close-thread was not posted from preview Delete"
+  );
+  await waitFor(
+    () => !window.document.querySelector('mark.review-quote-highlight[data-issue="42"]'),
+    "On-page mark remained after preview Delete"
+  );
+  assert.equal(
+    window.document.querySelector(".review-drawer.is-open"),
+    null,
+    "Drawer must stay closed when deleting from the preview"
   );
   mounted.dom.window.close();
 });
@@ -1853,14 +1937,14 @@ test("Close API failure keeps the mark and shows an error", async () => {
     () => window.document.querySelector('.review-drawer.is-open [data-issue="41"]'),
     "Scoped drawer did not open"
   );
-  const dismiss = Array.from(drawer.querySelectorAll("button")).find((button) =>
-    /Close — this wasn’t needed/.test(button.textContent)
+  const del = Array.from(drawer.querySelectorAll("button")).find(
+    (button) => button.textContent === "Delete"
   );
-  assert.ok(dismiss);
-  dismiss.click();
+  assert.ok(del);
+  del.click();
   const alert = await waitFor(
     () => window.document.querySelector(".review-error"),
-    "Close failure did not surface an error"
+    "Delete failure did not surface an error"
   );
   assert.match(alert.textContent, /GitHub refused to close the issue/);
   assert.ok(
@@ -1869,7 +1953,7 @@ test("Close API failure keeps the mark and shows an error", async () => {
   );
   assert.ok(
     window.document.querySelector(".review-drawer.is-open"),
-    "Drawer should stay open after a failed close"
+    "Drawer should stay open after a failed delete"
   );
   mounted.dom.window.close();
 });

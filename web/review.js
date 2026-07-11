@@ -159,9 +159,9 @@
     drawerClose: "Close the review conversations panel.",
     sendReply: "Post your reply to this review conversation.",
     resolveThread:
-      "Mark this Ready conversation done. Removes the on-page mark and attention badge. Publishing the Help change stays a separate step.",
-    dismissThread:
-      "Close this conversation — it wasn’t needed. Removes the on-page mark and attention badge. GitHub keeps the history.",
+      "Accept this Ready fix. Removes the on-page mark and attention badge. Publishing the Help change stays a separate step.",
+    deleteThread:
+      "Delete this conversation. Removes the on-page mark and attention badge. GitHub keeps the history.",
     viewOnGithub: "Open this conversation on GitHub in a new tab.",
     compareFullAtom: "Open the full before-and-after comparison for this topic.",
     openUpdatedAtom: "Open the updated Help topic.",
@@ -184,7 +184,6 @@
     browseAll:
       "List every review conversation on this topic. Secondary — prefer the marked text.",
     openThread: "Open this conversation alone in the side panel.",
-    previewDismiss: "Hide this comment preview.",
     showChanges: "Open a comparison of the published topic against the proposed update.",
     build:
       "Handle open Fix this comments on this topic: draft a Help PR + preview so you can Show changes. Does not publish live. Usually ~10–15 minutes — refresh when Ready appears.",
@@ -627,6 +626,35 @@
     return form;
   }
 
+  // Close the GitHub issue and drop local mark/attention chrome.
+  // Used by Delete (discard) and Resolve (accept Ready fix) — same backend.
+  function deleteThread(thread, control) {
+    if (!thread || !control) return;
+    control.disabled = true;
+    const wasScoped = state.drawerMode === "scoped";
+    const closedNumber = thread.number;
+    api("close-thread", { method: "POST", body: { issueNumber: closedNumber } })
+      .then(function () {
+        // Drop locally right away so the mark/attention chrome cannot linger
+        // while GitHub list endpoints catch up.
+        state.threads = (state.threads || []).filter(function (entry) {
+          return Number(entry.number) !== Number(closedNumber);
+        });
+        closePreview();
+        markAnchors();
+        if (state.comparison) return openComparison(closedNumber);
+        if (wasScoped) closeDrawer();
+        else if (state.drawer && state.drawer.classList.contains("is-open")) {
+          renderDrawer(null);
+        }
+        return refresh(wasScoped ? null : closedNumber, false);
+      })
+      .catch(function (error) {
+        control.disabled = false;
+        showError(error);
+      });
+  }
+
   function threadCard(thread) {
     const card = el("article", "review-thread");
     card.dataset.issue = String(thread.number);
@@ -729,39 +757,22 @@
     }
     if (thread.state === "open") {
       const ready = thread.stateLabel === "Ready for your review";
-      const close = el(
-        "button",
-        "review-button",
-        ready ? "Resolve thread" : "Close — this wasn’t needed"
-      );
-      close.type = "button";
-      setControlHint(close, ready ? HINTS.resolveThread : HINTS.dismissThread);
-      close.addEventListener("click", function () {
-        close.disabled = true;
-        const wasScoped = state.drawerMode === "scoped";
-        const closedNumber = thread.number;
-        api("close-thread", { method: "POST", body: { issueNumber: closedNumber } })
-          .then(function () {
-            // Drop locally right away so the mark/attention chrome cannot linger
-            // while GitHub list endpoints catch up.
-            state.threads = (state.threads || []).filter(function (entry) {
-              return Number(entry.number) !== Number(closedNumber);
-            });
-            closePreview();
-            markAnchors();
-            if (state.comparison) return openComparison(closedNumber);
-            if (wasScoped) closeDrawer();
-            else if (state.drawer && state.drawer.classList.contains("is-open")) {
-              renderDrawer(null);
-            }
-            return refresh(wasScoped ? null : closedNumber, false);
-          })
-          .catch(function (error) {
-            close.disabled = false;
-            showError(error);
-          });
+      const del = el("button", "review-button", "Delete");
+      del.type = "button";
+      setControlHint(del, HINTS.deleteThread);
+      del.addEventListener("click", function () {
+        deleteThread(thread, del);
       });
-      actions.appendChild(close);
+      actions.appendChild(del);
+      if (ready) {
+        const resolve = el("button", "review-button", "Resolve thread");
+        resolve.type = "button";
+        setControlHint(resolve, HINTS.resolveThread);
+        resolve.addEventListener("click", function () {
+          deleteThread(thread, resolve);
+        });
+        actions.appendChild(resolve);
+      }
     }
     if (thread.state === "open") card.appendChild(replyComposer(thread, timeline));
     card.appendChild(actions);
@@ -1027,17 +1038,19 @@
     ].filter(Boolean);
     card.appendChild(el("p", "review-preview-meta", metaBits.join(" · ")));
     const row = el("div", "review-preview-row");
-    const dismiss = el("button", "review-button", "Dismiss");
-    dismiss.type = "button";
-    setControlHint(dismiss, HINTS.previewDismiss);
-    dismiss.addEventListener("click", closePreview);
+    const del = el("button", "review-button", "Delete");
+    del.type = "button";
+    setControlHint(del, HINTS.deleteThread);
+    del.addEventListener("click", function () {
+      deleteThread(thread, del);
+    });
     const open = el("button", "review-button review-primary", "Open thread");
     open.type = "button";
     setControlHint(open, HINTS.openThread);
     open.addEventListener("click", function () {
       openDrawer(thread.number);
     });
-    row.append(dismiss, open);
+    row.append(del, open);
     card.appendChild(row);
     document.querySelectorAll(
       "mark.review-quote-highlight.is-open,.review-media-has-comment.is-open"
