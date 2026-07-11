@@ -140,6 +140,16 @@ GitHub issue and comment content is treated as untrusted. The drawer builds text
 
 Rendered semantic blocks carry `data-help-block-id` and a content hash. Threads also retain quote, prefix, suffix, original snapshot, pack version, and hash. The client first resolves the stable id, then quote plus context, then quote alone. Anything unresolved remains in the drawer under **Changed or removed**.
 
+### In-context comments
+
+Comments live on the marked text. The primary path is not a global comments dump.
+
+1. Open threads highlight their quoted range on the atom body (Fix and Discuss use distinct mark colours). Inline `#N` pins are off — the issue number appears in the hover preview meta only.
+2. Hover or focus a mark to open an in-context preview card: quote, Fix/Discuss type, one-line summary, author/time, and **Open thread**.
+3. **Open thread** opens the right drawer scoped to that one issue. Clicking a mark never dumps every conversation on the atom.
+4. New comments: select text → **Fix this** / **Discuss this** → an anchored composer popover beside the selection (not a centered modal). After create, the sticky mark appears and the scoped drawer opens for that issue.
+5. Atom bar **Browse all** is a quiet secondary escape hatch that lists every thread on the topic (orphans / triage). It replaces the old primary **Open comments** control.
+
 ## Review baselines
 
 The unit is an atom. **Mark reviewed** writes the exact atom hash, pack version, reviewer, block snapshots, and full atom snapshot. Merely opening or scrolling does nothing.
@@ -174,7 +184,7 @@ gh auth status
 npm run review
 ```
 
-Open the printed `127.0.0.1` URL inside Cursor. Open a numbered marker or **Open comments** to read the complete conversation, reply, compare, or refresh without leaving Help. A ready-for-review atom URL has `review=1&issue=<number>` and opens the normal atom with review chrome; **Show changes** opens the comparison overlay. Legacy `compare=1` in the URL is ignored for auto-open. For issue #16 locally, use `http://127.0.0.1:8767/index.html?review=1` and `http://127.0.0.1:8767/atom.html?id=navigating-the-app&review=1&issue=16`. The After pane, Updated only, current side of Inline diff, and mobile After toggle all support text selection comments plus contextual diagram/media comments. Before is intentionally read-only. Local and live clients use the same `/api/help-review?action=...` contract and the same issue/baseline schemas.
+Open the printed `127.0.0.1` URL inside Cursor. Hover a marked passage for a summary, then **Open thread** for that conversation alone; use quiet **Browse all** only when you need every thread on the topic. Reply, compare, or refresh without leaving Help. A ready-for-review atom URL has `review=1&issue=<number>` and opens the normal atom with review chrome and the scoped drawer for that issue; **Show changes** opens the comparison overlay. Legacy `compare=1` in the URL is ignored for auto-open. For issue #16 locally, use `http://127.0.0.1:8767/index.html?review=1` and `http://127.0.0.1:8767/atom.html?id=navigating-the-app&review=1&issue=16`. The After pane, Updated only, current side of Inline diff, and mobile After toggle all support text selection comments plus contextual diagram/media comments. Before is intentionally read-only. Local and live clients use the same `/api/help-review?action=...` contract and the same issue/baseline schemas.
 
 ## Actionable notification hierarchy
 
@@ -218,7 +228,7 @@ Ready-for-review entries open the atom at `atom.html?id=<atom>&review=1&issue=<i
 
 If comparison metadata or its durable atom snapshots are missing or invalid, the endpoint returns a clear recovery error. The client must never substitute main or production and label it After.
 
-A direct preview-only link receives a provisional loading shell before authenticated Review Mode initializes. It never renders the ordinary **Topic not found** dead-end. Once Review Mode is on, the client loads the durable comparison **After** atom (issue snapshot — never an expired Vercel preview pack) into the normal atom reading view so title, summary, diagrams, and body appear WYSIWYG with **Mark reviewed** / **Open comments** / **Show changes**. If After cannot be obtained, the shell is replaced with a clear error — never an infinite loading state. Review Mode off and unauthenticated public pages neither fetch the private dashboard/comparison nor render `targetAtom` metadata. Comparison is never forced open from the URL; the reviewer opens it from **Show changes**.
+A direct preview-only link receives a provisional loading shell before authenticated Review Mode initializes. It never renders the ordinary **Topic not found** dead-end. Once Review Mode is on, the client loads the durable comparison **After** atom (issue snapshot — never an expired Vercel preview pack) into the normal atom reading view so title, summary, diagrams, and body appear WYSIWYG with **Mark reviewed** / **Browse all** / **Show changes**. If After cannot be obtained, the shell is replaced with a clear error — never an infinite loading state. Review Mode off and unauthenticated public pages neither fetch the private dashboard/comparison nor render `targetAtom` metadata. Comparison is never forced open from the URL; the reviewer opens it from **Show changes**.
 
 ## Retention and recovery
 

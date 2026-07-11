@@ -771,7 +771,7 @@ test("new-atom landing hydrates After body without stuck loading shell", async (
   );
   assert.match(
     window.document.querySelector(".review-atom-actions").textContent,
-    /Open comments/
+    /Browse all/
   );
   showChanges.click();
   const overlay = await waitFor(
@@ -1035,7 +1035,7 @@ test("review action controls expose title and aria-description hints", async () 
   );
   assertHint(
     doc.querySelector(".review-atom-actions .review-button:not(.review-primary):not([data-review-show-changes])"),
-    "Open the side panel with review conversations for this topic."
+    "List every review conversation on this topic. Secondary — prefer the marked text."
   );
   assertHint(
     doc.querySelector("[data-review-show-changes]"),
@@ -1228,7 +1228,7 @@ async function mountAtomReview(options = {}) {
   return { window, dom, requests, getCreated: () => createdThread };
 }
 
-test("open awaiting-agent comments get sticky on-page markers that open the drawer", async () => {
+test("open awaiting-agent comments get in-context marks with scoped Open thread", async () => {
   const mounted = await mountAtomReview({
     threads: [{
       number: 41,
@@ -1273,23 +1273,35 @@ test("open awaiting-agent comments get sticky on-page markers that open the draw
     }],
   });
   const { window } = mounted;
-  const markers = await waitFor(
+  const marks = await waitFor(
     () => {
-      const nodes = window.document.querySelectorAll(".review-anchor-marker");
+      const nodes = window.document.querySelectorAll("mark.review-quote-highlight");
       return nodes.length >= 2 ? nodes : null;
     },
-    "Sticky review markers did not render for open comments"
+    "In-context review marks did not render for open comments"
   );
-  assert.equal(markers.length, 2);
-  assert.ok(window.document.querySelector('.review-anchor-marker[data-issue="41"]'));
-  assert.ok(window.document.querySelector('.review-anchor-marker[data-issue="42"]'));
-  assert.ok(window.document.querySelector("mark.review-quote-highlight"));
-  assert.ok(
-    window.document.querySelector(".review-anchor-marker.is-awaiting-agent"),
-    "awaiting-agent markers must be visible, not only awaiting-Carl rollup badges"
+  assert.equal(marks.length, 2);
+  assert.ok(window.document.querySelector('mark.review-quote-highlight[data-issue="41"]'));
+  assert.ok(window.document.querySelector('mark.review-quote-highlight[data-issue="42"]'));
+  assert.equal(
+    window.document.querySelectorAll(".review-anchor-marker").length,
+    0,
+    "#N pins must stay off — marks carry the affordance"
   );
 
-  window.document.querySelector('.review-anchor-marker[data-issue="41"]').click();
+  const mark41 = window.document.querySelector('mark.review-quote-highlight[data-issue="41"]');
+  mark41.dispatchEvent(new window.MouseEvent("mouseenter", { bubbles: true }));
+  const preview = await waitFor(
+    () => {
+      const card = window.document.querySelector(".review-comment-preview");
+      return card && !card.hidden ? card : null;
+    },
+    "Hover preview did not appear on marked text"
+  );
+  assert.match(preview.textContent, /Make this clearer/);
+  assert.match(preview.textContent, /Fix this/);
+  assert.match(preview.textContent, /#41/);
+  preview.querySelector("button.review-primary").click();
   const drawer = await waitFor(
     () => {
       const panel = window.document.querySelector(".review-drawer.is-open");
@@ -1297,23 +1309,52 @@ test("open awaiting-agent comments get sticky on-page markers that open the draw
       const card = panel.querySelector('[data-issue="41"]');
       return card ? panel : null;
     },
-    "Marker click did not open the matching thread in the drawer"
+    "Open thread did not open the matching scoped drawer"
   );
   assert.match(drawer.textContent, /Make this clearer/);
   assert.match(drawer.textContent, /every active Click/);
+  assert.equal(
+    drawer.querySelectorAll(".review-thread").length,
+    1,
+    "Scoped drawer must show only the opened issue, not every thread"
+  );
+  assert.doesNotMatch(drawer.textContent, /Do we still need this/);
   mounted.dom.window.close();
 });
 
-test("Create thread posts, opens the drawer, and leaves a sticky marker", async () => {
+test("Browse all lists every thread; Create thread leaves a mark and opens scoped drawer", async () => {
   const mounted = await mountAtomReview({ threads: [] });
   const { window } = mounted;
+  const browse = await waitFor(
+    () => {
+      const buttons = Array.from(
+        window.document.querySelectorAll(".review-atom-actions button")
+      );
+      return buttons.find((button) => /Browse all/.test(button.textContent)) || null;
+    },
+    "Browse all control did not render"
+  );
+  browse.click();
+  const browseDrawer = await waitFor(
+    () => window.document.querySelector(".review-drawer.is-open"),
+    "Browse all did not open the drawer"
+  );
+  assert.match(browseDrawer.textContent, /No review conversations on this item/);
+
   const block = window.document.querySelector('[data-help-block-id="b-change000001"]');
   assert.ok(block);
   const text = block.firstChild;
   const range = window.document.createRange();
   range.setStart(text, 14);
   range.setEnd(text, 31);
-  range.getBoundingClientRect = () => ({ left: 40, bottom: 80 });
+  range.getBoundingClientRect = () => ({
+    left: 40,
+    bottom: 80,
+    top: 60,
+    right: 120,
+    width: 80,
+    height: 20,
+  });
   const selection = window.getSelection();
   selection.removeAllRanges();
   selection.addRange(range);
@@ -1325,8 +1366,10 @@ test("Create thread posts, opens the drawer, and leaves a sticky marker", async 
   toolbarButton.click();
   const composer = await waitFor(
     () => window.document.querySelector(".review-composer"),
-    "Composer did not open"
+    "Anchored composer did not open"
   );
+  assert.equal(composer.tagName, "DIV", "Composer must be an anchored popover, not a modal dialog");
+  assert.match(composer.textContent, /New comment/);
   composer.querySelector("textarea").value = "Sticky marker should appear after create.";
   composer.querySelector("form").dispatchEvent(
     new window.Event("submit", { bubbles: true, cancelable: true })
@@ -1335,16 +1378,22 @@ test("Create thread posts, opens the drawer, and leaves a sticky marker", async 
     () => mounted.requests.some((entry) => entry.action === "create-thread"),
     "Create thread request was not sent"
   );
-  const marker = await waitFor(
-    () => window.document.querySelector('.review-anchor-marker[data-issue="77"]'),
-    "Sticky marker did not appear after Create thread"
+  const mark = await waitFor(
+    () => window.document.querySelector('mark.review-quote-highlight[data-issue="77"]'),
+    "Sticky mark did not appear after Create thread"
   );
-  assert.equal(marker.classList.contains("is-awaiting-agent"), true);
+  assert.ok(mark);
+  assert.equal(window.document.querySelectorAll(".review-anchor-marker").length, 0);
   const drawer = await waitFor(
     () => window.document.querySelector('.review-drawer.is-open [data-issue="77"]'),
     "Drawer did not open on the new thread after Create thread"
   );
   assert.match(drawer.textContent, /Sticky marker should appear after create/);
+  assert.equal(
+    window.document.querySelectorAll(".review-drawer .review-thread").length,
+    1,
+    "After create, drawer must stay scoped to the new issue"
+  );
   assert.equal(window.document.querySelector(".review-composer"), null);
   mounted.dom.window.close();
 });

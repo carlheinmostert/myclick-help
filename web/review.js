@@ -21,6 +21,9 @@
     comparison: null,
     selectionBound: false,
     pendingThreads: [],
+    drawerMode: "browse",
+    previewHideTimer: null,
+    composerAnchorRect: null,
   };
 
   function api(action, options) {
@@ -95,7 +98,10 @@
     composerCancel: "Close this comment box without posting.",
     createThread: "Post this as a new review conversation on GitHub.",
     markReviewed: "Save that you've reviewed this topic as it stands now.",
-    openComments: "Open the side panel with review conversations for this topic.",
+    browseAll:
+      "List every review conversation on this topic. Secondary — prefer the marked text.",
+    openThread: "Open this conversation alone in the side panel.",
+    previewDismiss: "Hide this comment preview.",
     showChanges: "Open a comparison of the published topic against the proposed update.",
     newContentLink: "Open this new Help topic so you can review it.",
     dashboardAtomLink: "Open this Help topic in Review Mode.",
@@ -320,7 +326,10 @@
     drawer.setAttribute("aria-hidden", "true");
     drawer.tabIndex = -1;
     const head = el("div", "review-drawer-head");
-    head.appendChild(el("h2", "", "Review"));
+    const titles = el("div", "review-drawer-titles");
+    titles.appendChild(el("h2", "", "Review"));
+    titles.appendChild(el("p", "review-drawer-sub", ""));
+    head.appendChild(titles);
     const headActions = el("div", "review-actions");
     const reload = el("button", "review-icon-button", "Refresh");
     reload.type = "button";
@@ -351,10 +360,18 @@
 
   function openDrawer(threadId) {
     createDrawer();
+    closePreview();
+    closeComposer();
     state.lastFocus = document.activeElement;
     state.drawer.classList.add("is-open");
     state.drawer.setAttribute("aria-hidden", "false");
-    state.activeThread = threadId || null;
+    if (threadId) {
+      state.drawerMode = "scoped";
+      state.activeThread = threadId;
+    } else {
+      state.drawerMode = "browse";
+      state.activeThread = null;
+    }
     renderDrawer(threadId);
     state.drawer.focus();
   }
@@ -363,6 +380,11 @@
     if (!state.drawer) return;
     state.drawer.classList.remove("is-open");
     state.drawer.setAttribute("aria-hidden", "true");
+    state.drawerMode = "browse";
+    state.activeThread = null;
+    document.querySelectorAll("mark.review-quote-highlight.is-open").forEach(function (node) {
+      node.classList.remove("is-open");
+    });
     if (state.lastFocus && state.lastFocus.focus) state.lastFocus.focus();
   }
 
@@ -568,22 +590,57 @@
   function renderDrawer(focusId) {
     const body = state.drawer.querySelector(".review-drawer-body");
     body.textContent = "";
+    const title = state.drawer.querySelector(".review-drawer-head h2");
+    const subtitle = state.drawer.querySelector(".review-drawer-sub");
+    const nodes = document.querySelectorAll("[data-help-block-id]");
+    const scopedId = state.drawerMode === "scoped"
+      ? (focusId || state.activeThread)
+      : null;
+    let threads = state.threads.slice();
+    if (scopedId) {
+      threads = threads.filter(function (thread) {
+        return Number(thread.number) === Number(scopedId);
+      });
+      state.activeThread = Number(scopedId);
+      const scoped = threads[0];
+      const type = scoped && scoped.annotation && scoped.annotation.type === "discuss-this"
+        ? "Discuss this"
+        : "Fix this";
+      if (title) title.textContent = type + " · #" + scopedId;
+      if (subtitle) {
+        subtitle.textContent = "This issue only — not every comment on the topic";
+      }
+      state.drawer.setAttribute("aria-label", "Review conversation #" + scopedId);
+    } else {
+      state.activeThread = null;
+      if (title) title.textContent = "All conversations";
+      if (subtitle) {
+        subtitle.textContent = "Every review thread on this topic";
+      }
+      state.drawer.setAttribute("aria-label", "All review conversations");
+    }
     const anchored = [];
     const orphaned = [];
-    const nodes = document.querySelectorAll("[data-help-block-id]");
-    state.threads.forEach(function (thread) {
+    threads.forEach(function (thread) {
       if (Core.resolveAnchor(thread.annotation, nodes)) anchored.push(thread);
       else orphaned.push(thread);
     });
-    if (!state.threads.length) body.appendChild(el("p", "", "No review conversations on this item."));
+    if (!threads.length) {
+      body.appendChild(el(
+        "p",
+        "",
+        scopedId
+          ? "That conversation is no longer available."
+          : "No review conversations on this item."
+      ));
+    }
     anchored.forEach(function (thread) { body.appendChild(threadCard(thread)); });
     if (orphaned.length) {
       body.appendChild(el("h3", "", "Changed or removed"));
       orphaned.forEach(function (thread) { body.appendChild(threadCard(thread)); });
     }
-    if (focusId) {
-      state.activeThread = focusId;
-      const target = body.querySelector('[data-issue="' + String(focusId) + '"]');
+    if (scopedId) {
+      const target = body.querySelector('[data-issue="' + String(scopedId) + '"]');
       if (target) target.scrollIntoView({ block: "nearest" });
     }
   }
@@ -596,9 +653,15 @@
       parent.removeChild(mark);
       parent.normalize();
     });
+    document.querySelectorAll(".review-media-has-comment").forEach(function (node) {
+      node.classList.remove("review-media-has-comment");
+      delete node.dataset.issue;
+      delete node.dataset.reviewType;
+      node.removeAttribute("tabindex");
+    });
   }
 
-  function highlightQuote(block, quote, issueNumber) {
+  function highlightQuote(block, quote, issueNumber, type) {
     const needle = Core.normalize(quote || "");
     if (!block || !needle) return null;
     const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT, {
@@ -606,7 +669,7 @@
         const parent = node.parentElement;
         if (!parent) return NodeFilter.FILTER_REJECT;
         if (parent.closest(
-          "mark.review-quote-highlight,.review-anchor-marker,.review-block-comment"
+          "mark.review-quote-highlight,.review-block-comment,.review-comment-preview"
         )) {
           return NodeFilter.FILTER_REJECT;
         }
@@ -631,6 +694,7 @@
         range.setEnd(node, index + length);
         const mark = el("mark", "review-quote-highlight");
         mark.dataset.issue = String(issueNumber);
+        mark.dataset.reviewType = type === "discuss-this" ? "discuss" : "fix";
         range.surroundContents(mark);
         return mark;
       } catch (error) {
@@ -647,12 +711,155 @@
       : block;
   }
 
-  // Sticky per-thread markers for every open comment on this atom — not only
-  // awaiting-Carl rollup actions. Click opens that thread in the drawer.
-  function markAnchors() {
-    document.querySelectorAll(".review-anchor-marker").forEach(function (node) {
-      node.remove();
+  function oneLineSummary(thread) {
+    const raw = (thread && thread.annotation && thread.annotation.comment) || "";
+    const compact = Core.normalize(raw);
+    if (!compact) return "Open conversation";
+    return compact.length > 110 ? compact.slice(0, 107) + "…" : compact;
+  }
+
+  function ensurePreviewCard() {
+    let card = document.querySelector(".review-comment-preview");
+    if (card) return card;
+    card = el("div", "review-comment-preview");
+    card.setAttribute("role", "dialog");
+    card.setAttribute("aria-label", "Comment preview");
+    card.hidden = true;
+    card.addEventListener("mouseenter", function () {
+      clearTimeout(state.previewHideTimer);
     });
+    card.addEventListener("mouseleave", hidePreviewSoon);
+    document.body.appendChild(card);
+    return card;
+  }
+
+  function positionNear(node, rect, preferBelow) {
+    if (!node || !rect) return;
+    const pad = 8;
+    const width = node.offsetWidth || 328;
+    const height = node.offsetHeight || 140;
+    let left = rect.left;
+    let top = preferBelow ? rect.bottom + 8 : rect.top - 8 - height;
+    left = Math.max(pad, Math.min(left, innerWidth - width - pad));
+    top = Math.max(pad, Math.min(top, innerHeight - Math.min(height, 80) - pad));
+    node.style.position = "fixed";
+    node.style.left = left + "px";
+    node.style.top = top + "px";
+  }
+
+  function closePreview() {
+    clearTimeout(state.previewHideTimer);
+    const card = document.querySelector(".review-comment-preview");
+    if (card) card.hidden = true;
+    document.querySelectorAll(
+      "mark.review-quote-highlight.is-open,.review-media-has-comment.is-open"
+    ).forEach(function (node) {
+      node.classList.remove("is-open");
+    });
+  }
+
+  function hidePreviewSoon() {
+    clearTimeout(state.previewHideTimer);
+    state.previewHideTimer = setTimeout(function () {
+      const card = document.querySelector(".review-comment-preview");
+      if (card && card.matches(":hover")) return;
+      closePreview();
+    }, 180);
+  }
+
+  function showPreviewForThread(thread, anchor) {
+    if (!thread || !anchor) return;
+    clearTimeout(state.previewHideTimer);
+    const card = ensurePreviewCard();
+    const typeKey = thread.annotation && thread.annotation.type === "discuss-this"
+      ? "discuss"
+      : "fix";
+    const typeLabel = typeKey === "discuss" ? "Discuss this" : "Fix this";
+    card.textContent = "";
+    const type = el("span", "review-preview-type " + typeKey, typeLabel);
+    card.appendChild(type);
+    card.appendChild(el(
+      "blockquote",
+      "review-preview-quote",
+      thread.annotation.quote || thread.annotation.mediaIdentity || "Whole block"
+    ));
+    card.appendChild(el("p", "review-preview-summary", oneLineSummary(thread)));
+    const metaBits = [
+      authorLabel(thread.author),
+      formatTime(thread.createdAt),
+      "#" + thread.number,
+    ].filter(Boolean);
+    card.appendChild(el("p", "review-preview-meta", metaBits.join(" · ")));
+    const row = el("div", "review-preview-row");
+    const dismiss = el("button", "review-button", "Dismiss");
+    dismiss.type = "button";
+    setControlHint(dismiss, HINTS.previewDismiss);
+    dismiss.addEventListener("click", closePreview);
+    const open = el("button", "review-button review-primary", "Open thread");
+    open.type = "button";
+    setControlHint(open, HINTS.openThread);
+    open.addEventListener("click", function () {
+      openDrawer(thread.number);
+    });
+    row.append(dismiss, open);
+    card.appendChild(row);
+    document.querySelectorAll(
+      "mark.review-quote-highlight.is-open,.review-media-has-comment.is-open"
+    ).forEach(function (node) {
+      node.classList.remove("is-open");
+    });
+    anchor.classList.add("is-open");
+    card.hidden = false;
+    requestAnimationFrame(function () {
+      positionNear(card, anchor.getBoundingClientRect(), true);
+    });
+  }
+
+  function wireCommentAnchor(anchor, thread) {
+    if (!anchor || !thread) return;
+    if (anchor._reviewPreviewAbort) anchor._reviewPreviewAbort.abort();
+    const ac = new AbortController();
+    anchor._reviewPreviewAbort = ac;
+    const signal = ac.signal;
+    if (!anchor.hasAttribute("tabindex")) anchor.tabIndex = 0;
+    const quoteLabel = Core.normalize(
+      (thread.annotation && (thread.annotation.quote || thread.annotation.mediaIdentity)) ||
+      "this block"
+    );
+    const type = thread.annotation && thread.annotation.type === "discuss-this"
+      ? "Discuss"
+      : "Fix";
+    anchor.setAttribute(
+      "aria-label",
+      type + " comment on \u201c" + quoteLabel + "\u201d"
+    );
+    setControlHint(
+      anchor,
+      type + " · " + quoteLabel + ". Hover for summary, then Open thread."
+    );
+    anchor.addEventListener("mouseenter", function () {
+      showPreviewForThread(thread, anchor);
+    }, { signal: signal });
+    anchor.addEventListener("mouseleave", hidePreviewSoon, { signal: signal });
+    anchor.addEventListener("focus", function () {
+      showPreviewForThread(thread, anchor);
+    }, { signal: signal });
+    anchor.addEventListener("click", function (event) {
+      event.preventDefault();
+      showPreviewForThread(thread, anchor);
+    }, { signal: signal });
+    anchor.addEventListener("keydown", function (event) {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      openDrawer(thread.number);
+    }, { signal: signal });
+  }
+
+  // Sticky in-context marks for every open comment on this atom.
+  // Primary path: hover/focus the mark → preview → Open thread (scoped drawer).
+  // No #N pins — issue number lives in the preview meta only.
+  function markAnchors() {
+    closePreview();
     clearQuoteHighlights();
     if (state.composition.indexOf("atom:") !== 0) return;
     const atomId = state.composition.slice(5);
@@ -663,58 +870,28 @@
         thread.annotation &&
         thread.annotation.atomId === atomId;
     });
-    const stackByBlock = {};
     openThreads.forEach(function (thread) {
       const annotation = thread.annotation;
       const resolved = Core.resolveAnchor(annotation, nodes);
       if (!resolved || !resolved.block) return;
       const block = resolved.block;
-      const blockId = block.dataset.helpBlockId || annotation.blockId || "";
-      const stackIndex = stackByBlock[blockId] || 0;
-      stackByBlock[blockId] = stackIndex + 1;
       if (!block.hasAttribute("tabindex")) block.tabIndex = -1;
-      const highlight = highlightQuote(block, annotation.quote, thread.number);
-      const type = annotation.type === "discuss-this" ? "Discuss" : "Fix";
-      const quoteLabel = Core.normalize(annotation.quote || annotation.mediaIdentity || "this block");
-      const button = el("button", "review-anchor-marker", "#" + thread.number);
-      button.type = "button";
-      button.dataset.issue = String(thread.number);
-      button.dataset.reviewTarget = blockId;
-      button.dataset.reviewType = annotation.type || "fix-this";
-      if (thread.awaitingCarl) button.classList.add("is-awaiting-you");
-      else button.classList.add("is-awaiting-agent");
-      button.setAttribute(
-        "aria-label",
-        type + " comment on \u201c" + quoteLabel + "\u201d. Open conversation #" +
-          thread.number + "."
+      const highlight = highlightQuote(
+        block,
+        annotation.quote,
+        thread.number,
+        annotation.type
       );
-      setControlHint(
-        button,
-        type + " · #" + thread.number + " — " + quoteLabel + ". Click to open."
-      );
-      button.style.top = (stackIndex * 1.7) + "rem";
-      button.addEventListener("click", function () {
-        document.querySelectorAll(".review-quote-highlight.is-active").forEach(function (node) {
-          node.classList.remove("is-active");
-        });
-        document.querySelectorAll(".review-anchor-marker.is-active").forEach(function (node) {
-          node.classList.remove("is-active");
-        });
-        button.classList.add("is-active");
-        if (highlight) {
-          highlight.classList.add("is-active");
-          highlight.scrollIntoView({ behavior: "smooth", block: "center" });
-        } else {
-          block.scrollIntoView({ behavior: "smooth", block: "center" });
-        }
-        openDrawer(thread.number);
-      });
-      const host = markerHostFor(block);
-      if (highlight && highlight.parentNode) {
-        highlight.insertAdjacentElement("afterend", button);
-      } else if (host) {
-        host.appendChild(button);
+      if (highlight) {
+        wireCommentAnchor(highlight, thread);
+        return;
       }
+      const host = markerHostFor(block);
+      if (!host) return;
+      host.classList.add("review-media-has-comment");
+      host.dataset.issue = String(thread.number);
+      host.dataset.reviewType = annotation.type === "discuss-this" ? "discuss" : "fix";
+      wireCommentAnchor(host, thread);
     });
   }
 
@@ -1548,6 +1725,7 @@
         button.type = "button";
         setControlHint(button, index ? HINTS.discussThis : HINTS.fixThis);
         button.addEventListener("click", function () {
+          state.composerAnchorRect = toolbar.getBoundingClientRect();
           openComposer(block, Object.assign(anchor, {
             type: index ? "discuss-this" : "fix-this",
           }));
@@ -1559,15 +1737,38 @@
       toolbar.style.position = "fixed";
       toolbar.style.left = Math.max(8, Math.min(innerWidth - 220, range.left)) + "px";
       toolbar.style.top = Math.max(8, Math.min(innerHeight - 56, range.bottom + 8)) + "px";
+      state.composerAnchorRect = range;
+    });
+  }
+
+  function closeComposer() {
+    document.querySelectorAll(".review-composer").forEach(function (node) {
+      node.remove();
     });
   }
 
   function openComposer(block, selected) {
-    const dialog = el("dialog", "review-composer");
+    const anchorRect = state.composerAnchorRect;
+    closeComposer();
+    closePreview();
+    const pop = el("div", "review-composer");
+    pop.setAttribute("role", "dialog");
+    pop.setAttribute("aria-label", "New comment");
     const form = el("form");
-    form.method = "dialog";
-    form.appendChild(el("h2", "", "Add Help comment"));
+    form.appendChild(el("h2", "", "New comment"));
+    const quoteChip = el(
+      "div",
+      "review-composer-quote",
+      (selected && selected.quote) ||
+        block.dataset.helpMediaIdentity ||
+        Core.normalize(block.textContent).slice(0, 120) ||
+        "Selected text"
+    );
+    form.appendChild(quoteChip);
+    const typeLabel = el("label", "", "Type");
+    typeLabel.htmlFor = "review-composer-type";
     const select = el("select");
+    select.id = "review-composer-type";
     [
       ["fix-this", "Fix this"],
       ["discuss-this", "Discuss this"],
@@ -1581,17 +1782,23 @@
       select,
       "Choose Fix this to request an update, or Discuss this to talk it through."
     );
-    form.appendChild(select);
+    form.append(typeLabel, select);
+    const bodyLabel = el("label", "", "Comment");
+    bodyLabel.htmlFor = "review-composer-body";
     const textarea = el("textarea");
+    textarea.id = "review-composer-body";
     textarea.required = true;
     textarea.rows = 5;
     textarea.placeholder = "What should change, or what should we discuss?";
-    form.appendChild(textarea);
+    form.append(bodyLabel, textarea);
     const actions = el("div", "review-actions");
     const cancel = el("button", "review-button", "Cancel");
     cancel.type = "button";
     setControlHint(cancel, HINTS.composerCancel);
-    cancel.addEventListener("click", function () { dialog.close(); });
+    cancel.addEventListener("click", function () {
+      state.composerAnchorRect = null;
+      closeComposer();
+    });
     const submit = el("button", "review-button review-primary", "Create thread");
     submit.type = "submit";
     setControlHint(submit, HINTS.createThread);
@@ -1639,7 +1846,7 @@
       api("create-thread", { method: "POST", body: payload })
         .then(function (created) {
           if (created.thread) {
-            // Show the sticky marker immediately — GitHub list endpoints can lag
+            // Show the sticky mark immediately — GitHub list endpoints can lag
             // a beat behind the create response.
             state.threads = (state.threads || []).filter(function (thread) {
               return thread.number !== created.thread.number;
@@ -1656,8 +1863,8 @@
           const issueNumber = created.number ||
             (created.thread && created.thread.number) ||
             null;
-          dialog.close();
-          dialog.remove();
+          state.composerAnchorRect = null;
+          closeComposer();
           if (!comparisonAfter) {
             if (issueNumber) openDrawer(issueNumber);
             return refresh(issueNumber).then(function () {
@@ -1674,11 +1881,20 @@
           showError(error);
         });
     });
-    dialog.appendChild(form);
-    document.body.appendChild(dialog);
-    dialog.addEventListener("close", function () { dialog.remove(); }, { once: true });
-    dialog.showModal();
-    textarea.focus();
+    pop.appendChild(form);
+    document.body.appendChild(pop);
+    const selection = getSelection();
+    let rect = anchorRect;
+    if (!rect && selection && selection.rangeCount) {
+      rect = selection.getRangeAt(0).getBoundingClientRect();
+    }
+    if (!rect || (!rect.width && !rect.height)) {
+      rect = block.getBoundingClientRect();
+    }
+    requestAnimationFrame(function () {
+      positionNear(pop, rect, true);
+      textarea.focus();
+    });
   }
 
   function addReviewActions() {
@@ -1703,9 +1919,9 @@
         },
       }).then(refresh).catch(showError);
     });
-    const comments = el("button", "review-button", "Open comments");
+    const comments = el("button", "review-button review-secondary", "Browse all");
     comments.type = "button";
-    setControlHint(comments, HINTS.openComments);
+    setControlHint(comments, HINTS.browseAll);
     comments.addEventListener("click", function () { openDrawer(); });
     const showChanges = el("button", "review-button review-open-comparison", "Show changes");
     showChanges.type = "button";
@@ -2054,10 +2270,15 @@
     renderDashboard(state.dashboard);
     renderRollup(state.dashboard);
     if (state.drawer && state.drawer.classList.contains("is-open")) {
-      renderDrawer(focusId || state.activeThread);
-      if (focusReply) {
+      if (state.drawerMode === "scoped") {
+        renderDrawer(focusId || state.activeThread);
+      } else {
+        renderDrawer(null);
+      }
+      if (focusReply && (focusId || state.activeThread)) {
         const reply = state.drawer.querySelector(
-          '[data-issue="' + String(focusId) + '"] .review-reply-composer textarea'
+          '[data-issue="' + String(focusId || state.activeThread) +
+            '"] .review-reply-composer textarea'
         );
         if (reply) reply.focus();
       }
@@ -2072,8 +2293,10 @@
     document.documentElement.classList.remove("review-mode");
     closeDrawer();
     closeComparison();
+    closePreview();
+    closeComposer();
     document.querySelectorAll(
-      ".review-block-comment,.review-anchor-marker,.review-change-banner,.review-change-nav,.review-diff,.review-atom-actions,.review-dashboard,.review-rollup,.review-new-content"
+      ".review-block-comment,.review-comment-preview,.review-change-banner,.review-change-nav,.review-diff,.review-atom-actions,.review-dashboard,.review-rollup,.review-new-content"
     ).forEach(function (node) { node.remove(); });
     clearQuoteHighlights();
     document.querySelectorAll(".review-alert-badge:not(.review-global-count),#review-changed-or-removed")
@@ -2141,11 +2364,20 @@
 
   document.addEventListener("help:mounted", boot, { once: true });
   document.addEventListener("keydown", function (event) {
-    if (event.key === "Escape" && state.comparison) {
+    if (event.key !== "Escape") return;
+    if (state.comparison) {
       closeComparison();
       return;
     }
-    if (event.key === "Escape" && state.drawer && state.drawer.classList.contains("is-open")) {
+    if (document.querySelector(".review-composer")) {
+      closeComposer();
+      return;
+    }
+    if (document.querySelector(".review-comment-preview:not([hidden])")) {
+      closePreview();
+      return;
+    }
+    if (state.drawer && state.drawer.classList.contains("is-open")) {
       closeDrawer();
     }
   });
