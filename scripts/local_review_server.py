@@ -21,8 +21,13 @@ from anchored_replace import (  # noqa: E402
     replace_in_atom_file,
     replace_in_diagram_alt,
 )
-from help_build_id import write_build_id_files  # noqa: E402
+from help_build_id import (  # noqa: E402
+    read_build_id_file,
+    stamp_help_html,
+    write_build_id_files,
+)
 WEB = ROOT / "web"
+NO_STORE_SUFFIXES = (".html", ".js", ".css", ".json", ".txt", ".map")
 REPO = "carlheinmostert/myclick-help"
 REVIEW_LABEL = "help-review"
 SYSTEM_LABEL = "help-review:system"
@@ -996,15 +1001,23 @@ def baseline_data(issue: dict | None) -> dict:
 
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
+        self._cache_control_sent = False
         super().__init__(*args, directory=str(WEB), **kwargs)
 
+    def _should_no_store(self, path: str) -> bool:
+        lower = path.lower()
+        if lower.startswith("/api/"):
+            return True
+        if any(lower.endswith(suffix) for suffix in NO_STORE_SUFFIXES):
+            return True
+        return "/pack/" in lower
+
     def end_headers(self) -> None:  # noqa: D102
-        path = urlparse(self.path).path
-        if path.endswith("/build-id.txt") or path.endswith("/build-id.js") or path in {
-            "/build-id.txt",
-            "/build-id.js",
-        }:
-            self.send_header("Cache-Control", "no-store, private")
+        if not getattr(self, "_cache_control_sent", False):
+            path = urlparse(self.path).path
+            if self._should_no_store(path):
+                self.send_header("Cache-Control", "no-store, private")
+                self._cache_control_sent = True
         super().end_headers()
 
     def json_response(self, status: int, value: object) -> None:
@@ -1014,8 +1027,40 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store, private")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Content-Length", str(len(payload)))
+        self._cache_control_sent = True
         self.end_headers()
         self.wfile.write(payload)
+
+    def _resolve_web_file(self, url_path: str) -> Path | None:
+        rel = urlparse(url_path).path
+        if rel.endswith("/"):
+            rel = rel + "index.html"
+        rel = rel.lstrip("/")
+        if not rel:
+            rel = "index.html"
+        candidate = (WEB / rel).resolve()
+        try:
+            candidate.relative_to(WEB.resolve())
+        except ValueError:
+            return None
+        return candidate if candidate.is_file() else None
+
+    def _serve_stamped_html(self) -> bool:
+        file_path = self._resolve_web_file(self.path)
+        if file_path is None or file_path.suffix.lower() != ".html":
+            return False
+        bid = read_build_id_file()
+        body = stamp_help_html(
+            file_path.read_text(encoding="utf-8"),
+            bid,
+        ).encode("utf-8")
+        self.send_response(HTTPStatus.OK)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("X-Help-Build", bid)
+        self.end_headers()
+        self.wfile.write(body)
+        return True
 
     def action(self) -> str:
         return parse_qs(urlparse(self.path).query).get("action", ["session"])[0]
@@ -1031,6 +1076,8 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_GET(self) -> None:  # noqa: N802
         if urlparse(self.path).path != "/api/help-review":
+            if self._serve_stamped_html():
+                return
             return super().do_GET()
         try:
             user = current_user()
