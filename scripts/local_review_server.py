@@ -1775,6 +1775,28 @@ class Handler(SimpleHTTPRequestHandler):
                     except ValueError:
                         pass
                 return self.json_response(HTTPStatus.CREATED, result)
+            if action == "cancel-build":
+                atom = str(value.get("atomId") or "")
+                result = workflow_cli(
+                    "cancel-build",
+                    atom,
+                    str(user.get("login") or "local-reviewer"),
+                )
+                lifecycle = None
+                if atom and ID_RE.fullmatch(atom):
+                    try:
+                        lifecycle = upsert_atom_lifecycle(
+                            atom,
+                            {"status": "in-review", "turn": "your-turn"},
+                            user,
+                        )
+                    except ValueError:
+                        pass
+                if isinstance(result, dict):
+                    if lifecycle is not None:
+                        result = dict(result)
+                        result["lifecycle"] = lifecycle
+                return self.json_response(HTTPStatus.OK, result)
             if action == "request-publish":
                 atom = str(value.get("atomId") or "")
                 return self.json_response(

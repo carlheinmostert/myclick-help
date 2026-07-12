@@ -35,6 +35,9 @@ function emptyAtomActions(atomId) {
         requestId: null,
         timing: "Usually ~10–15 minutes — refresh when Ready appears. Not a five-minute guarantee.",
         hint: "Handle open Fix this comments on this topic: draft a Help PR + preview so you can Show changes. Does not publish live. Usually ~10–15 minutes — refresh when Ready appears.",
+        cancelEnabled: false,
+        cancelHint:
+          "Cancel the queued or in-progress Build for this topic and take the turn back. Open Fix this threads stay In review.",
       },
       publish: {
         enabled: false,
@@ -1487,6 +1490,7 @@ async function mountAtomReview(options = {}) {
   };
   const threads = options.threads || [];
   let createdThread = null;
+  let buildCancelled = false;
   const requests = [];
   const url = "http://127.0.0.1:8767/atom.html?id=" + encodeURIComponent(atom.id) + "&review=1";
   const dom = new JSDOM(
@@ -1546,9 +1550,16 @@ async function mountAtomReview(options = {}) {
       return response({ threads: live, baseline: null });
     }
     if (action === "dashboard") {
+      const baselines = Object.assign({}, options.baselines || {});
+      if (buildCancelled && baselines[atom.id]) {
+        baselines[atom.id] = Object.assign({}, baselines[atom.id], {
+          status: "in-review",
+          turn: "your-turn",
+        });
+      }
       if (options.lagItemAfterCreate && createdThread) {
         return response({
-          baselines: {},
+          baselines: baselines,
           threads: threads.map((thread) => ({
             number: thread.number,
             state: thread.state,
@@ -1560,7 +1571,7 @@ async function mountAtomReview(options = {}) {
       }
       const live = createdThread ? threads.concat([createdThread]) : threads;
       return response({
-        baselines: {},
+        baselines: baselines,
         threads: live.map((thread) => ({
           number: thread.number,
           state: thread.state,
@@ -1671,7 +1682,32 @@ async function mountAtomReview(options = {}) {
       }
       return response({ ok: true });
     }
-    if (action === "atom-actions") return response(emptyAtomActions(atom.id));
+    if (action === "atom-actions") {
+      if (buildCancelled) {
+        const cancelledActions = emptyAtomActions(atom.id);
+        cancelledActions.actions.build.enabled = true;
+        cancelledActions.actions.build.reason = null;
+        cancelledActions.actions.build.cancelEnabled = false;
+        return response(cancelledActions);
+      }
+      return response(options.atomActions || emptyAtomActions(atom.id));
+    }
+    if (action === "cancel-build" && init.method === "POST") {
+      buildCancelled = true;
+      const cancelledActions = emptyAtomActions(atom.id);
+      cancelledActions.actions.build.enabled = true;
+      cancelledActions.actions.build.reason = null;
+      cancelledActions.actions.build.cancelEnabled = false;
+      return response({
+        cancelled: [{ id: "build-test", status: "cancelled" }],
+        lifecycle: {
+          status: "in-review",
+          turn: "your-turn",
+          atomId: atom.id,
+        },
+        actions: cancelledActions.actions,
+      });
+    }
     return response({ error: "Unexpected action " + action }, false);
   };
   window.eval(appScript);
@@ -1688,6 +1724,82 @@ async function mountAtomReview(options = {}) {
   );
   return { window, dom, requests, getCreated: () => createdThread };
 }
+
+test("Cancel Build appears while Waiting for agent and returns Your turn", async () => {
+  const queuedActions = emptyAtomActions("viewfinder-chip");
+  queuedActions.actions.build.enabled = false;
+  queuedActions.actions.build.reason = "A Build for this topic is already queued.";
+  queuedActions.actions.build.status = "queued";
+  queuedActions.actions.build.statusLabel = "Queued for agent";
+  queuedActions.actions.build.cancelEnabled = true;
+  queuedActions.actions.build.requestId = "build-test";
+  queuedActions.actions.build.issueNumbers = [41];
+
+  const mounted = await mountAtomReview({
+    baselines: {
+      "viewfinder-chip": {
+        atomId: "viewfinder-chip",
+        status: "in-review",
+        turn: "waiting-for-agent",
+        contentHash: "after",
+      },
+    },
+    atomActions: queuedActions,
+    threads: [{
+      number: 41,
+      state: "open",
+      stateLabel: "Awaiting agent",
+      awaitingAgent: true,
+      awaitingCarl: false,
+      url: "https://github.com/carlheinmostert/myclick-help/issues/41",
+      createdAt: "2026-07-11T09:00:00Z",
+      author: { login: "carlheinmostert", association: "owner" },
+      annotation: {
+        atomId: "viewfinder-chip",
+        blockId: "b-change000001",
+        type: "fix-this",
+        quote: "every active Click",
+        comment: "Make this clearer.",
+        originalSnapshot: "The chip shows every active Click.",
+      },
+      comments: [],
+    }],
+  });
+  const cancel = await waitFor(
+    () => mounted.window.document.querySelector("[data-review-cancel-build]"),
+    "Cancel Build did not render while Waiting for agent"
+  );
+  assert.equal(cancel.textContent, "Cancel Build");
+  assert.equal(
+    cancel.getAttribute("title"),
+    "Cancel the queued or in-progress Build for this topic and take the turn back. Open Fix this threads stay In review."
+  );
+  assert.ok(
+    mounted.window.document.querySelector('.review-eye-status[data-phase="waiting-agent"]') ||
+      mounted.window.document.querySelector('.review-atom-status[data-phase="waiting-agent"]'),
+    "Atom chrome should show Waiting for agent before Cancel Build"
+  );
+  cancel.click();
+  await waitFor(
+    () => mounted.requests.some((entry) => entry.action === "cancel-build"),
+    "cancel-build API was not called"
+  );
+  const cancelCall = mounted.requests.find((entry) => entry.action === "cancel-build");
+  assert.equal(cancelCall.method, "POST");
+  assert.equal(cancelCall.body.atomId, "viewfinder-chip");
+  await waitFor(
+    () => !mounted.window.document.querySelector("[data-review-cancel-build]"),
+    "Cancel Build should hide after returning to Your turn"
+  );
+  await waitFor(
+    () => {
+      const toast = mounted.window.document.querySelector(".review-toast, [role='status']");
+      return toast && /Build cancelled — your turn/i.test(toast.textContent);
+    },
+    "Cancel Build toast did not appear"
+  );
+  mounted.dom.window.close();
+});
 
 test("open awaiting-agent comments get in-context marks with scoped Open thread", async () => {
   const mounted = await mountAtomReview({

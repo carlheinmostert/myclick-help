@@ -154,7 +154,7 @@ Comments live on the marked text. The primary path is not a global comments dump
 3. **Open thread** opens the right drawer scoped to that one issue. Clicking a mark never dumps every conversation on the atom.
 4. New comments: select text → **Fix this** / **Discuss this** / **Replace this** → a fixed right-gutter composer (same rail as the thread drawer; always in viewport with Cancel / Create thread reachable without scrolling). The selected quote stays in the panel; a dashed connector may point back to the selection when the pin is reliable. Click outside the composer or press Escape cancels compose (thread drawer stays until explicit close). After Fix/Discuss create, the sticky mark appears and the scoped drawer opens for that issue. **Replace this** shows the original quote read-only plus an editable replacement field; on submit it updates the visible atom body immediately (optimistic), writes the change into the atom markdown source on local Review (`:8767`), rebuilds the pack so refresh keeps it, and files a closed `replace-this` audit issue. Anchored replace fails loud if the quote is missing or the block hash drifted. Production/OAuth Review still records the audit issue but does not edit the live published pack — shipping that edit still goes through the normal Help Publish / branch merge path. Replace this is not offered on comparison After panes.
 5. Atom bar **Browse all** is a quiet secondary escape hatch that lists every thread on the topic (orphans / triage). It replaces the old primary **Open comments** control.
-6. Atom bar exposes **Start review** / **Approve**, **Build**, and **Show changes**. **Publish** lives on Help home while Review Mode is on (ships Approved-but-unpublished). **Mark reviewed** is removed.
+6. Atom bar exposes **Start review** / **Approve**, **Build**, **Cancel Build** (while Waiting for agent or Build is queued/building), and **Show changes**. **Publish** lives on Help home while Review Mode is on (ships Approved-but-unpublished). **Mark reviewed** is removed.
 
 ## Atom review lifecycle
 
@@ -178,6 +178,7 @@ stateDiagram-v2
     [*] --> YourTurn
     YourTurn --> WaitingForAgent: Build
     WaitingForAgent --> YourTurn: system: Ready
+    WaitingForAgent --> YourTurn: Cancel Build
     YourTurn --> YourTurn: Fix this
     YourTurn --> YourTurn: Discuss this
     YourTurn --> YourTurn: Replace this
@@ -201,6 +202,7 @@ stateDiagram-v2
 | **Start review** | Atom | → In review (Your turn) from Approved or Require review |
 | **Fix this** / **Discuss this** / **Replace this** | Atom | Enter In review (Your turn) if not already; stay In review once inside |
 | **Build** | Atom | → Waiting for agent (still In review) |
+| **Cancel Build** | Atom (while Waiting for agent / Build queued or building) | Drop durable Build queue for this atom (`cancelled`); → Your turn; stay In review; open Fix this stays |
 | system **Ready** | — | Waiting for agent → Your turn |
 | **Approve** | Atom | → Approved; blocked while open Fix this or Ready remain; Discuss may remain |
 | **Publish** | **Home** (Review Mode on) | Ship Approved-but-unpublished batches to live Help |
@@ -220,7 +222,7 @@ The dashboard still surfaces attention leaves (Ready threads, changed blocks vs 
 1. New atoms start in **Require review**. Live pack atoms start **Approved** until an agent content change knocks them to Require review.
 2. **Start review**, or the first **Fix this** / **Discuss this** / **Replace this**, places the atom **In review** (Your turn). Global Review Mode alone does not.
 3. **Discuss this** is answered in-thread (queued for the agent immediately — it does not wait for Build). After the answer, the reviewer can **Fix it now** to promote that discussion into a `Fix this` brief.
-4. **Build** (atom chrome) queues atom-scoped `help-handle-comments` for open **Fix this** only on this atom → Help PR + preview → Ready. Turn flips to **Waiting for agent**. Build does **not** publish.
+4. **Build** (atom chrome) queues atom-scoped `help-handle-comments` for open **Fix this** only on this atom → Help PR + preview → Ready. Turn flips to **Waiting for agent**. Build does **not** publish. **Cancel Build** drops that durable Build queue (`status: cancelled`), returns the turn to **Your turn**, and leaves open Fix this threads in place — the escape when Build was pressed too soon or Waiting is stuck.
 5. When the agent marks work Ready, turn flips back to **Your turn**. Reviewer opens **Show changes**, accepts by resolving Ready threads.
 6. **Approve** ends the session → **Approved**, only when no open Fix this / Ready remain (Discuss may remain).
 7. **Publish** on Help home (Review Mode on) queues `help-publish-approved` for Approved-but-unpublished batches → live Help. Honest timing: usually ~3–8 minutes.

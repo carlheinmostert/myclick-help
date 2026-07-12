@@ -194,6 +194,8 @@
     showChanges: "Open a comparison of the published topic against the proposed update.",
     build:
       "Handle open Fix this comments on this topic: draft a Help PR + preview so you can Show changes. Does not publish live. Usually ~10–15 minutes — refresh when Ready appears.",
+    cancelBuild:
+      "Cancel the queued or in-progress Build for this topic and take the turn back. Open Fix this threads stay In review.",
     publish:
       "Ship Approved-but-unpublished Help batches to live Help. Lives on home while Review Mode is on. Usually ~3–8 minutes.",
     fixItNow:
@@ -3218,6 +3220,46 @@
           showError(error);
         });
     });
+    const showCancelBuild =
+      life.phase === "waiting-agent" ||
+      buildState.cancelEnabled === true ||
+      buildState.status === "queued" ||
+      buildState.status === "building";
+    let cancelBuild = null;
+    if (showCancelBuild) {
+      cancelBuild = el("button", "review-button", "Cancel Build");
+      cancelBuild.type = "button";
+      cancelBuild.dataset.reviewCancelBuild = "1";
+      setControlHint(cancelBuild, buildState.cancelHint || HINTS.cancelBuild);
+      cancelBuild.addEventListener("click", function () {
+        if (cancelBuild.disabled) return;
+        cancelBuild.disabled = true;
+        cancelBuild.textContent = "Cancelling…";
+        api("cancel-build", {
+          method: "POST",
+          body: { atomId: currentAtomId() },
+        })
+          .then(function (result) {
+            state.atomActions = result.actions || state.atomActions;
+            applyLifecycleLocally(
+              atomId,
+              result.lifecycle || {
+                status: "in-review",
+                turn: "your-turn",
+              }
+            );
+            showToast("Build cancelled — your turn");
+            renderAttentionHierarchy();
+            addReviewActions();
+            return refresh();
+          })
+          .catch(function (error) {
+            cancelBuild.disabled = false;
+            cancelBuild.textContent = "Cancel Build";
+            showError(error);
+          });
+      });
+    }
     const comments = el("button", "review-button review-secondary", "Browse all");
     comments.type = "button";
     setControlHint(comments, HINTS.browseAll);
@@ -3234,7 +3276,11 @@
       }
       openComparison(issueNumber).catch(showError);
     });
-    primary.append(build, comments, showChanges);
+    if (cancelBuild) {
+      primary.append(build, cancelBuild, comments, showChanges);
+    } else {
+      primary.append(build, comments, showChanges);
+    }
     bar.appendChild(primary);
     renderAtomWorkflowStatus(bar, state.atomActions);
     main.appendChild(bar);

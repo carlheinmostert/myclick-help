@@ -1328,6 +1328,20 @@ test("atom lifecycle: Build waits; Ready returns Your turn; Approve blocked by F
   }, { buildStatus: "queued" });
   assert.equal(waiting.phase, "waiting-agent");
 
+  const cancelled = Core.resolveAtomLifecycle("one", pack, {
+    baselines: {
+      one: { status: "in-review", turn: "your-turn", contentHash: "1".repeat(64) },
+    },
+    threads: [{
+      atomId: "one",
+      state: "open",
+      awaitingAgent: true,
+      annotation: { atomId: "one", type: "fix-this" },
+    }],
+  }, { buildStatus: "cancelled" });
+  assert.equal(cancelled.status, "in-review");
+  assert.equal(cancelled.phase, "your-turn");
+
   const ready = Core.resolveAtomLifecycle("one", pack, {
     baselines: {
       one: { status: "in-review", turn: "waiting-for-agent", contentHash: "1".repeat(64) },

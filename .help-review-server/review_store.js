@@ -1384,6 +1384,62 @@ async function requestBuild(token, atomId, requester) {
   };
 }
 
+async function cancelBuild(token, atomId, requester) {
+  invalidateReviewCaches();
+  const cleanAtom = cleanString(atomId, 128, true);
+  if (!ID.test(cleanAtom)) throw new Error("invalid atomId");
+  const loaded = await loadWorkflowRequests(token);
+  const result = Workflow.cancelActiveBuildRequests(
+    loaded.store.requests,
+    cleanAtom,
+    {
+      message: "Build cancelled — your turn",
+      updatedAt: new Date().toISOString(),
+    }
+  );
+  if (result.cancelled.length) {
+    loaded.store.requests = result.requests;
+    await saveWorkflowRequests(token, loaded.store, loaded.issue);
+    const commented = new Set();
+    for (const request of result.cancelled) {
+      for (const number of request.issueNumbers || []) {
+        if (commented.has(number)) continue;
+        commented.add(number);
+        await github(token, "/repos/" + REPO + "/issues/" + number + "/comments", {
+          method: "POST",
+          body: {
+            body:
+              "Build cancelled from Review Mode for atom `" +
+              cleanAtom +
+              "` (request `" +
+              request.id +
+              "`). Status: Cancelled. Turn returns to the reviewer; open Fix this threads stay.",
+          },
+        }).catch(() => null);
+      }
+    }
+  }
+  let lifecycle = null;
+  try {
+    lifecycle = await upsertAtomLifecycle(token, cleanAtom, {
+      status: "in-review",
+      turn: "your-turn",
+    }, requester);
+  } catch (_) {
+    // Cancelled queue still stands if lifecycle write fails.
+  }
+  const refreshed = await atomActions(token, cleanAtom);
+  return {
+    cancelled: result.cancelled,
+    lifecycle: lifecycle || {
+      status: "in-review",
+      turn: "your-turn",
+      atomId: cleanAtom,
+    },
+    actions: refreshed.actions,
+  };
+}
+
 async function requestPublish(token, atomId, requester) {
   invalidateReviewCaches();
   const cleanAtom = cleanString(atomId, 128, true);
@@ -1542,6 +1598,7 @@ module.exports = {
   promoteDiscussToFix,
   atomActions,
   requestBuild,
+  cancelBuild,
   requestPublish,
   requestDiscussReply,
   sealSession,

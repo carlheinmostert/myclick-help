@@ -19,6 +19,7 @@ const {
   approveAtom,
   atomActions,
   requestBuild,
+  cancelBuild,
   requestPublish,
   requestDiscussReply,
   promoteDiscussToFix,
@@ -269,6 +270,10 @@ module.exports = async function handler(req, res) {
     if (action === "request-build" && req.method === "POST") {
       const input = body(req);
       return send(res, 201, await requestBuild(auth.token, input.atomId, auth.user));
+    }
+    if (action === "cancel-build" && req.method === "POST") {
+      const input = body(req);
+      return send(res, 200, await cancelBuild(auth.token, input.atomId, auth.user));
     }
     if (action === "request-publish" && req.method === "POST") {
       const input = body(req);

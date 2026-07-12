@@ -27,6 +27,8 @@ async function main() {
     result = await Store.atomActions(authToken, args[0]);
   } else if (command === "request-build") {
     result = await Store.requestBuild(authToken, args[0], userFromLogin(args[1]));
+  } else if (command === "cancel-build") {
+    result = await Store.cancelBuild(authToken, args[0], userFromLogin(args[1]));
   } else if (command === "request-publish") {
     result = await Store.requestPublish(authToken, args[0], userFromLogin(args[1]));
   } else if (command === "request-discuss") {
