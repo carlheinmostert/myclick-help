@@ -1873,22 +1873,22 @@
     ],
     "atom:viewfinder-chip": [
       {
-        "id": "b-92abfd04406c",
+        "id": "b-65282667c85c",
         "tag": "p",
-        "snapshot": "While you are in the myClick camera, a viewfinder chip surfaces which Clicks are currently contributing to the recognition set.",
-        "contentHash": "b485f3c179acdcc18732e8850ca18da517592e213f04f663db2d12ad56d57e5e"
+        "snapshot": "My Clicks lives on the floating toolbar on every main surface (Camera, Stream, and Light Table). Tap it to open the My Clicks hub — your people, Clicks, and anything waiting on you — and to see which Clicks are currently contributing to the recognition set.",
+        "contentHash": "4cf85e6e061699f4ef39319af550a8dca188975313fbcc0ad9981300e21975ca"
       },
       {
         "id": "b-3bf3bdfb3099",
         "tag": "p",
-        "snapshot": "Use it as a sanity check:",
-        "contentHash": "0fe352c6c4319da301a50cbd5cf6b51ff8383252a9db9a5d277ab8650f4f50ac"
+        "snapshot": "Use it as a sanity check before you shoot or import:",
+        "contentHash": "633d977d27cce429f043bc1a316c906b78669ec73bdbd438e791266b7fc4d95d"
       },
       {
         "id": "b-b3379fae4df7",
         "tag": "li",
-        "snapshot": "Wrong Click active? Fix membership, premises, or which Clicks you are capturing under before you fill a roll.",
-        "contentHash": "c36cb48bcfd72dd8f2ef76c9b518df8effe646ea6a39c5411ca9e007d3ef95c0"
+        "snapshot": "Wrong Click in play? Fix membership, premises, or which Clicks you are capturing under before you fill a roll.",
+        "contentHash": "efaa521035798b8e6efe48323317c753c157d83feadb65bd45bb6f26a4a06ec1"
       },
       {
         "id": "b-21c0cb48db14",
@@ -1905,8 +1905,8 @@
       {
         "id": "b-213561cc09e8",
         "tag": "p",
-        "snapshot": "The chip is orientation, not a deep settings panel. For premises and ACL changes, go to the Click.",
-        "contentHash": "2e9438cc917835e41b752616c9c81a507910e61a2c30fb735245ec8b0b5e8615"
+        "snapshot": "My Clicks is orientation and a door into the hub — not a deep settings panel. For premises and ACL changes, open the Click itself from the hub.",
+        "contentHash": "d3eaa8bfd224f6f9e2fea4bf175a5de66b5cdd4bcc52990089eaa4c729641b60"
       }
     ],
     "atom:vs-airdrop-albums": [
