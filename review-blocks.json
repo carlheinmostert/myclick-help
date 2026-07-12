@@ -2087,6 +2087,18 @@
         "contentHash": "39dd8e12863f81a433dc0005732d9e1b09d386930f524b2e7ee6e6de8fca284c"
       },
       {
+        "id": "b-e25ca033c7ff",
+        "tag": "li",
+        "snapshot": "Brand and domain details may still be settling; product behaviour in Help tracks what the app actually does.",
+        "contentHash": "0fef0fdffd293dba5cb202d30621b5615c49cee1c030048e71aca613a55ddb4c"
+      },
+      {
+        "id": "b-ce9626280d96",
+        "tag": "p",
+        "snapshot": "These next points are hard limits of how myClick works — not objectives we are aiming for later:",
+        "contentHash": "12ce6a448a0e367f4575087faa239fb5fb179da21d9b13b5772084d4967a5813"
+      },
+      {
         "id": "b-eba6e1f36790",
         "tag": "li",
         "snapshot": "No retroactive scrub of photos already in someone else&#x27;s Photos library.",
@@ -2095,20 +2107,8 @@
       {
         "id": "b-1670be9219fb",
         "tag": "li",
-        "snapshot": "No cloud face recognition service (no &quot;send the school album to a vendor API&quot;).",
-        "contentHash": "b8f61de1b18887b8493c6132ea9796d35ecb57e5b5032d4c91f4c1f7fd457b79"
-      },
-      {
-        "id": "b-e25ca033c7ff",
-        "tag": "li",
-        "snapshot": "Brand and domain details may still be settling; product behaviour in Help tracks what the app actually does.",
-        "contentHash": "0fef0fdffd293dba5cb202d30621b5615c49cee1c030048e71aca613a55ddb4c"
-      },
-      {
-        "id": "b-10e46deae513",
-        "tag": "p",
-        "snapshot": "If something appears in a pitch deck but not in the app yet, Help will not invent the UI. We would rather say &quot;not in this build&quot; than describe a button that is not there.",
-        "contentHash": "084192c6da0da5017b85fe5733b89321aa60f10e7b8492135f73ea087708063f"
+        "snapshot": "No cloud face recognition service (we do not send a school album to a vendor API). Matching stays on-device.",
+        "contentHash": "c40afb582709fbf82268dcee28505095aa680844a7081c8cb3117292abe9e111"
       }
     ],
     "atom:what-myclick-is-not-for-schools": [
