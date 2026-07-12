@@ -924,6 +924,29 @@ def comparison_for_issue(number: int) -> dict:
     }
 
 
+def after_atom_for_issue(number: int) -> dict:
+    """Lean After payload for missing-pack hydration (no thread list)."""
+    issue = require_review_issue(number)
+    annotation = parse_annotation(issue.get("body") or "") or {}
+    atom_id = annotation.get("atomId")
+    if not atom_id:
+        raise ValueError("review issue is missing atomId")
+    comparison = comparison_metadata_for_issue(number, atom_id)
+    after = comparison.get("after") if isinstance(comparison.get("after"), dict) else {}
+    atom = after.get("atom") if isinstance(after, dict) else None
+    if not isinstance(atom, dict) or atom.get("id") != atom_id:
+        raise RuntimeError(
+            "This Ready-for-review thread has no durable comparison After atom. "
+            "Re-run help-handle-comments."
+        )
+    return {
+        "atom": atom,
+        "issueNumber": number,
+        "atomId": atom_id,
+        "source": "comparison-after",
+    }
+
+
 def review_context_matches(context: object, comparison: dict) -> bool:
     if not isinstance(context, dict):
         return False
@@ -1199,6 +1222,14 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.json_response(
                     HTTPStatus.OK,
                     comparison_for_issue(number),
+                )
+            if action == "after-atom":
+                number = int(
+                    parse_qs(urlparse(self.path).query).get("issue", ["0"])[0]
+                )
+                return self.json_response(
+                    HTTPStatus.OK,
+                    after_atom_for_issue(number),
                 )
             if action == "atom-actions":
                 atom_id = parse_qs(urlparse(self.path).query).get("atomId", [""])[0]

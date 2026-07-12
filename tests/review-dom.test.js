@@ -98,6 +98,16 @@ function comparisonResponse(fixture, afterOverride) {
   };
 }
 
+function afterAtomResponse(fixture, afterOverride) {
+  const after = arguments.length > 1 ? afterOverride : fixture.after;
+  return {
+    atom: after,
+    issueNumber: fixture.issueNumber,
+    atomId: fixture.atomId,
+    source: "comparison-after",
+  };
+}
+
 function newAtomDashboard() {
   return {
     baselines: {},
@@ -803,6 +813,7 @@ test("new-atom landing hydrates After body without stuck loading shell", async (
     }
     if (action === "item") return response({ threads: [], baseline: null });
     if (action === "dashboard") return response(newAtomDashboard());
+    if (action === "after-atom") return response(afterAtomResponse(fixture));
     if (action === "comparison") return response(comparisonResponse(fixture));
     if (action === "atom-actions") return response(emptyAtomActions(fixture.atomId));
     return response({ error: "Unexpected action " + action }, false);
@@ -824,7 +835,8 @@ test("new-atom landing hydrates After body without stuck loading shell", async (
   assert.doesNotMatch(main.textContent, /Loading review topic/);
   assert.match(main.textContent, /Navigating the app/);
   assert.match(main.textContent, /Move around myClick without losing your place/);
-  assert.ok(calls.includes("comparison"), "durable comparison After must be fetched");
+  assert.ok(calls.includes("after-atom"), "lean After hydration must be fetched");
+  assert.equal(calls.includes("comparison"), false, "full comparison is deferred until Show changes");
   const showChanges = await waitFor(
     () => window.document.querySelector("[data-review-show-changes]"),
     "Show changes control did not render after After hydration"
@@ -896,6 +908,11 @@ test("new-atom landing fails loudly when After snapshot is missing", async () =>
     }
     if (action === "item") return response({ threads: [], baseline: null });
     if (action === "dashboard") return response(newAtomDashboard());
+    if (action === "after-atom") {
+      return response({
+        error: "This Ready-for-review thread has no durable comparison After atom.",
+      }, false);
+    }
     if (action === "comparison") {
       return response({
         error: "This Ready-for-review thread has no durable comparison snapshot.",
@@ -1015,6 +1032,74 @@ test("compare deep link enables Review Mode when preference is unset", async () 
   assert.ok(mounted.overlay);
   assert.equal(mounted.overlay.dataset.mode, "updated-only");
   mounted.dom.window.close();
+});
+
+test("issue deep link re-enables Review Mode and hydrates After even when preference was off", async () => {
+  const fixture = fixtures.newAtom;
+  const url = "http://127.0.0.1:8767/atom.html?id=navigating-the-app&review=1&issue=16";
+  const dom = new JSDOM(
+    "<!doctype html><html><body><main id=\"main\"></main></body></html>",
+    { url, pretendToBeVisual: true, runScripts: "outside-only" }
+  );
+  const { window } = dom;
+  window.HelpReviewCore = Core;
+  window.CSS ||= {};
+  window.CSS.escape ||= (value) => String(value).replace(/"/g, "\\\"");
+  window.HTMLElement.prototype.scrollIntoView = function () {};
+  window.sessionStorage.setItem("helpReviewEnabled", "false");
+  const pack = {
+    version: "test",
+    hubs: [{ id: "getting-oriented", title: "Getting oriented", atomIds: [] }],
+    diagrams: [],
+    atoms: [],
+  };
+  const calls = [];
+  window.fetch = async (requestUrl) => {
+    const request = new URL(requestUrl, window.location.href);
+    if (!request.pathname.includes("/api/help-review")) {
+      if (request.pathname.endsWith("latest.json")) {
+        return response({ version: "test", url: "pack.json" });
+      }
+      return response(pack);
+    }
+    const action = request.searchParams.get("action");
+    calls.push(action);
+    if (action === "session") {
+      return response({
+        authenticated: true,
+        csrf: "test",
+        user: { login: "reviewer", association: "owner" },
+      });
+    }
+    if (action === "item") return response({ threads: [], baseline: null });
+    if (action === "dashboard") return response(newAtomDashboard());
+    if (action === "after-atom") return response(afterAtomResponse(fixture));
+    if (action === "comparison") return response(comparisonResponse(fixture));
+    if (action === "atom-actions") return response(emptyAtomActions(fixture.atomId));
+    return response({ error: "Unexpected action " + action }, false);
+  };
+  window.eval(appScript);
+  window.eval(reviewScript);
+  await window.HelpApp.mountAtom();
+  const main = await waitFor(
+    () => {
+      const node = window.document.getElementById("main");
+      if (node && /Use the tab bar to move around the app/.test(node.textContent)) {
+        return node;
+      }
+      return null;
+    },
+    "issue= deep link did not hydrate After when preference was previously off"
+  );
+  assert.equal(window.sessionStorage.getItem("helpReviewEnabled"), "true");
+  assert.equal(
+    window.document.querySelector(".review-toggle button").textContent,
+    "Review Mode on"
+  );
+  assert.doesNotMatch(main.textContent, /Loading review topic/);
+  assert.doesNotMatch(main.textContent, /Not present in your reviewed version/);
+  assert.ok(calls.includes("after-atom"));
+  dom.window.close();
 });
 
 test("review item links land on the atom without opening comparison", async () => {

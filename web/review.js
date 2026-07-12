@@ -3021,20 +3021,41 @@
     addReviewActions();
   }
 
+  function isUsableAfterAtom(atom, expectedId) {
+    if (!atom || !atom.id) return false;
+    if (expectedId && atom.id !== expectedId) return false;
+    const body = String(atom.bodyHtml || "");
+    // Ready-issue bodies often keep the Before placeholder for new atoms
+    // ("Not present in your reviewed version"). That is not paint-able After.
+    if (!body || /Not present in your reviewed version/i.test(body)) return false;
+    const blocks = Array.isArray(atom.blocks) ? atom.blocks.length : 0;
+    const diagrams = diagramSnapshotsFor(atom).length;
+    return body.length >= 80 || blocks > 0 || diagrams > 0;
+  }
+
   function resolveAfterAtomForMissingPack(issueNumber) {
-    // Durable comparison After is authoritative. Never fetch an expired Vercel
-    // preview pack from the browser; the API already prefers the issue snapshot.
-    return api("comparison", { query: { issue: issueNumber } }).then(function (result) {
-      const after = result && result.comparison && result.comparison.after &&
-        result.comparison.after.atom;
-      if (after && after.id) return after;
-      const thread = result && result.thread;
-      const snapshot = thread && thread.annotation && thread.annotation.atomSnapshot;
-      if (snapshot && snapshot.id && snapshot.bodyHtml) return snapshot;
-      throw new Error(
-        "The After atom is unavailable for this review topic. " +
-        "Re-run help-handle-comments so the durable comparison snapshot is recorded."
-      );
+    // Durable comparison After is authoritative. Prefer the lean after-atom
+    // endpoint (skips thread hydration) so missing-pack topics paint quickly.
+    const expectedId = state.composition.indexOf("atom:") === 0
+      ? state.composition.slice(5)
+      : "";
+    return api("after-atom", { query: { issue: issueNumber } }).then(function (result) {
+      if (isUsableAfterAtom(result && result.atom, expectedId)) return result.atom;
+      return null;
+    }, function () {
+      return null;
+    }).then(function (atom) {
+      if (atom) return atom;
+      // Older servers / fallback: full comparison payload.
+      return api("comparison", { query: { issue: issueNumber } }).then(function (full) {
+        const after = full && full.comparison && full.comparison.after &&
+          full.comparison.after.atom;
+        if (isUsableAfterAtom(after, expectedId)) return after;
+        throw new Error(
+          "The After atom is unavailable for this review topic. " +
+          "Re-run help-handle-comments so the durable comparison snapshot is recorded."
+        );
+      });
     });
   }
 
@@ -3237,17 +3258,18 @@
     if (state.enabled) activate();
   }
 
-  // Unset preference defaults to off. Explicit "true"/"false" is preserved.
-  // An issue deep link is intent to enter Review Mode (comparison stays opt-in).
+  // Unset preference defaults to off. Explicit "true"/"false" is preserved,
+  // except an issue= deep link always wins: that URL is intent to enter Review
+  // Mode and hydrate missing-pack After content (comparison overlay stays opt-in).
   function readEnabledPreference() {
-    const stored = sessionStorage.getItem("helpReviewEnabled");
-    if (stored === "true") return true;
-    if (stored === "false") return false;
     const params = new URLSearchParams(location.search);
     if (params.get("issue")) {
       sessionStorage.setItem("helpReviewEnabled", "true");
       return true;
     }
+    const stored = sessionStorage.getItem("helpReviewEnabled");
+    if (stored === "true") return true;
+    if (stored === "false") return false;
     return false;
   }
 
