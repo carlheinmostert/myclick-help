@@ -56,6 +56,10 @@ ALLOWED_HUB_IDS = {
     "receiving-streams",
     "school",
 }
+ALLOWED_ARTICLE_IDS = {
+    "getting-started",
+    "school-walkthrough",
+}
 
 
 def workflow_cli(command: str, *args: str) -> dict:
@@ -496,6 +500,12 @@ def validate_atom_snapshot(value: dict, expected_id: str | None = None) -> dict:
         "contentHash": content_hash,
         "blocks": clean_blocks,
     }
+    if isinstance(value.get("articles"), list):
+        clean["articles"] = [
+            str(article_id)[:128]
+            for article_id in value["articles"]
+            if ID_RE.fullmatch(str(article_id))
+        ]
     raw_diagrams = value.get("diagramSnapshots")
     if isinstance(raw_diagrams, list):
         source_diagrams = raw_diagrams
@@ -553,9 +563,13 @@ def visible_review_comments(comments: list[dict]) -> list[dict]:
 
 
 def review_target_metadata(
-    value: dict, expected_id: str, allowed_hubs: set[str] | None = None
+    value: dict,
+    expected_id: str,
+    allowed_hubs: set[str] | None = None,
+    allowed_articles: set[str] | None = None,
 ) -> dict:
     allowed = allowed_hubs or ALLOWED_HUB_IDS
+    allowed_article_ids = allowed_articles or ALLOWED_ARTICLE_IDS
     raw_hubs = value.get("hubs") if isinstance(value, dict) else None
     if (
         not isinstance(raw_hubs, list)
@@ -570,7 +584,23 @@ def review_target_metadata(
         raise ValueError("review target must name only current Help hubs")
     atom = validate_atom_snapshot(value, expected_id)
     hubs = list(dict.fromkeys(atom["hubs"]))
-    return {"id": atom["id"], "title": atom["title"], "hubs": hubs}
+    raw_articles = value.get("articles") if isinstance(value, dict) else None
+    if raw_articles is None:
+        raw_articles = []
+    if not isinstance(raw_articles, list) or any(
+        not isinstance(article_id, str)
+        or not ID_RE.fullmatch(article_id)
+        or article_id not in allowed_article_ids
+        for article_id in raw_articles
+    ):
+        raise ValueError("review target must name only current Help reading paths")
+    articles = list(dict.fromkeys(raw_articles))
+    return {
+        "id": atom["id"],
+        "title": atom["title"],
+        "hubs": hubs,
+        "articles": articles,
+    }
 
 
 def preview_url_allowed(value: str, pack_only: bool = False) -> bool:
@@ -1160,9 +1190,9 @@ class Handler(SimpleHTTPRequestHandler):
                         continue
                     ownership = thread_ownership(issue)
                     target_atom = None
-                    if ownership["awaitingCarl"]:
+                    if ownership["awaitingCarl"] or ownership["awaitingAgent"]:
                         snapshot = annotation.get("atomSnapshot")
-                        if not snapshot:
+                        if not snapshot and ownership["awaitingCarl"]:
                             # Preview-only Ready threads store After in comparison
                             # comments — fetch only when the issue body lacks it.
                             issue_comments = gh_pages(

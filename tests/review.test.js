@@ -212,6 +212,7 @@ test("preview-only atom rolls up once through its trusted target hub", () => {
         id: "navigating-the-app",
         title: "Navigating the app",
         hubs: ["start"],
+        articles: ["path-start"],
       },
       annotation: {
         atomId: "navigating-the-app",
@@ -223,9 +224,11 @@ test("preview-only atom rolls up once through its trusted target hub", () => {
   const rollup = Core.actionableHierarchy(pack, data);
   assert.equal(rollup.total, 1);
   assert.equal(rollup.hubs.start.count, 1);
+  assert.equal(rollup.articles["path-start"].count, 1);
   assert.equal(rollup.atoms["navigating-the-app"].count, 1);
   assert.equal(rollup.newContent["navigating-the-app"].count, 1);
   assert.equal(rollup.newContent["navigating-the-app"].title, "Navigating the app");
+  assert.deepEqual(rollup.newContent["navigating-the-app"].articles, ["path-start"]);
   assert.equal(rollup.newContent["navigating-the-app"].actions[0].issueNumber, 16);
   assert.equal(rollup.orphans["navigating-the-app"], undefined);
 });
@@ -1149,6 +1152,7 @@ test("review target metadata keeps only current manifest hubs and rejects malfor
     id: "one",
     title: "Before title",
     hubs: ["start"],
+    articles: [],
   });
   assert.throws(
     () => Store.reviewTargetMetadata({
@@ -1245,6 +1249,7 @@ test("dashboard derives preview-only target metadata from the durable After snap
       id: "navigating-the-app",
       title: "Navigating the app",
       hubs: ["getting-oriented"],
+      articles: [],
     });
   } finally {
     global.fetch = originalFetch;

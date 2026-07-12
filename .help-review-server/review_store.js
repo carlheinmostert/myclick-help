@@ -32,6 +32,10 @@ const ALLOWED_HUB_IDS = new Set([
   "receiving-streams",
   "school",
 ]);
+const ALLOWED_ARTICLE_IDS = new Set([
+  "getting-started",
+  "school-walkthrough",
+]);
 
 function cleanString(value, max, required) {
   const text = String(value == null ? "" : value).replace(/\u0000/g, "").trim();
@@ -254,6 +258,11 @@ function validateAtomSnapshot(input, expectedId) {
       };
     }),
   };
+  if (Array.isArray(input.articles)) {
+    atom.articles = input.articles
+      .map((articleId) => cleanString(articleId, 128, true))
+      .filter((articleId) => ID.test(articleId));
+  }
   const rawDiagrams = Array.isArray(input.diagramSnapshots)
     ? input.diagramSnapshots
     : input.diagramSnapshot
@@ -302,8 +311,11 @@ function visibleReviewComments(comments) {
   });
 }
 
-function reviewTargetMetadata(input, expectedId, allowedHubIds) {
+function reviewTargetMetadata(input, expectedId, allowedHubIds, allowedArticleIds) {
   const allowed = allowedHubIds instanceof Set ? allowedHubIds : ALLOWED_HUB_IDS;
+  const allowedArticles = allowedArticleIds instanceof Set
+    ? allowedArticleIds
+    : ALLOWED_ARTICLE_IDS;
   const rawHubs = input && input.hubs;
   if (
     !Array.isArray(rawHubs) ||
@@ -315,10 +327,17 @@ function reviewTargetMetadata(input, expectedId, allowedHubIds) {
   ) throw new Error("review target must name only current Help hubs");
   const atom = validateAtomSnapshot(input, expectedId);
   const hubs = Array.from(new Set(atom.hubs));
+  const rawArticles = Array.isArray(input && input.articles) ? input.articles : [];
+  if (rawArticles.some((articleId) => {
+    const clean = cleanString(articleId, 128, true);
+    return !ID.test(clean) || clean !== articleId || !allowedArticles.has(clean);
+  })) throw new Error("review target must name only current Help reading paths");
+  const articles = Array.from(new Set(rawArticles));
   return {
     id: atom.id,
     title: atom.title,
     hubs,
+    articles,
   };
 }
 
@@ -957,9 +976,11 @@ async function dashboard(token, allowedHubIds) {
     if (!annotation || !annotation.atomId) continue;
     const ownership = threadOwnership(issue);
     let targetAtom = null;
-    if (ownership.awaitingCarl) {
+    if (ownership.awaitingCarl || ownership.awaitingAgent) {
       let snapshot = annotation.atomSnapshot || null;
-      if (!snapshot) {
+      // Ready threads may store After only in comparison comments. Awaiting-agent
+      // threads reuse the issue-body snapshot when present (no extra comment fetch).
+      if (!snapshot && ownership.awaitingCarl) {
         try {
           const comments = await githubPages(
             token,
@@ -1360,6 +1381,8 @@ module.exports = {
   LABELS,
   WORKFLOW_ISSUE_TITLE,
   WORKFLOW_EVENT,
+  ALLOWED_HUB_IDS,
+  ALLOWED_ARTICLE_IDS,
   validateAnnotation,
   comparisonChildAnnotation,
   validateBaseline,

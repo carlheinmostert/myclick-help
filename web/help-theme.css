@@ -470,7 +470,10 @@ button:focus-visible {
 }
 
 .help-outline a {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
   position: relative;
   padding: 0.45rem 0.5rem;
   margin: 0.1rem 0;
@@ -1153,6 +1156,19 @@ mark.review-quote-highlight[data-review-type="discuss"].is-open {
   background: var(--help-accent-soft);
 }
 
+.help-outline a .review-eye-status {
+  margin-left: auto;
+  order: 2;
+}
+
+.help-outline a > .review-alert-badge {
+  order: 3;
+  position: static;
+  top: auto;
+  right: auto;
+  margin-left: 0.2rem;
+}
+
 .review-eye-status {
   display: inline-flex;
   align-items: center;
@@ -1163,12 +1179,22 @@ mark.review-quote-highlight[data-review-type="discuss"].is-open {
   flex: 0 0 auto;
 }
 
-.review-eye-status[data-reviewed="true"] {
+.review-eye-status[data-reviewed="true"],
+.review-eye-status[data-phase="reviewed"] {
   color: var(--help-accent);
 }
 
-.review-eye-status[data-reviewed="false"] {
+.review-eye-status[data-reviewed="false"],
+.review-eye-status[data-phase="not-reviewed"] {
   color: var(--help-ink-faint);
+}
+
+.review-eye-status[data-phase="needs-review"] {
+  color: #b42318;
+}
+
+.review-eye-status[data-phase="waiting-agent"] {
+  color: #4f6d9a;
 }
 
 .review-eye-status svg {
@@ -1182,6 +1208,21 @@ mark.review-quote-highlight[data-review-type="discuss"].is-open {
   align-items: center;
   gap: 0.4rem;
   margin-right: 0.25rem;
+}
+
+.review-status-label {
+  color: var(--help-ink-soft);
+  font-size: var(--help-size-small);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.review-atom-status .review-eye-status[data-phase="waiting-agent"] + .review-status-label {
+  color: #4f6d9a;
+}
+
+.review-atom-status .review-eye-status[data-phase="needs-review"] + .review-status-label {
+  color: #b42318;
 }
 
 .review-diff {

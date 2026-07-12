@@ -541,6 +541,7 @@
         newBucket.actions.push(action);
         newBucket.title = atom.title;
         newBucket.hubs = (atom.hubs || []).slice();
+        newBucket.articles = (atom.articles || []).slice();
       } else if (action.blockId) {
         if (!result.blocks[action.atomId]) result.blocks[action.atomId] = {};
         const blockBucket = actionBucket(result.blocks[action.atomId], action.blockId);
@@ -560,9 +561,14 @@
         hubBucket.count += 1;
         hubBucket.actions.push(action);
       });
+      const articleMemberships = new Set(atom.articles || []);
       articles.forEach((article) => {
-        if (!(article.atomIds || []).includes(action.atomId)) return;
-        const articleBucket = actionBucket(result.articles, article.id);
+        if ((article.atomIds || []).includes(action.atomId)) {
+          articleMemberships.add(article.id);
+        }
+      });
+      articleMemberships.forEach((articleId) => {
+        const articleBucket = actionBucket(result.articles, articleId);
         articleBucket.count += 1;
         articleBucket.actions.push(action);
       });

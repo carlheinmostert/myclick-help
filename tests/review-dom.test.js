@@ -123,6 +123,7 @@ function newAtomDashboard() {
         id: "navigating-the-app",
         title: "Navigating the app",
         hubs: ["getting-oriented"],
+        articles: ["getting-started"],
       },
       annotation: {
         atomId: "navigating-the-app",
@@ -133,7 +134,7 @@ function newAtomDashboard() {
   };
 }
 
-async function mountReviewHierarchy(url, html, enabled = true) {
+async function mountReviewHierarchy(url, html, enabled = true, dashboard = null) {
   const dom = new JSDOM("<!doctype html><html><body>" + html + "</body></html>", {
     url,
     pretendToBeVisual: true,
@@ -162,7 +163,7 @@ async function mountReviewHierarchy(url, html, enabled = true) {
       });
     }
     if (action === "item") return response({ threads: [], baseline: null });
-    if (action === "dashboard") return response(newAtomDashboard());
+    if (action === "dashboard") return response(dashboard || newAtomDashboard());
     if (action === "atom-actions") return response(emptyAtomActions());
     return response({ error: "Unexpected action " + action }, false);
   };
@@ -172,18 +173,28 @@ async function mountReviewHierarchy(url, html, enabled = true) {
     hubs: [{
       id: "getting-oriented",
       title: "Getting oriented",
-      atomIds: [],
+      atomIds: ["first-open", "joining-a-click"],
+    }],
+    articles: [{
+      id: "getting-started",
+      title: "Getting started",
+      atomIds: ["first-open", "joining-a-click"],
     }],
     diagrams: [],
-    atoms: [],
+    atoms: [
+      { id: "first-open", title: "First open", hubs: ["getting-oriented"], contentHash: "a".repeat(64) },
+      { id: "joining-a-click", title: "Joining a Click", hubs: ["getting-oriented"], contentHash: "b".repeat(64) },
+    ],
   };
   window.document.dispatchEvent(
     new window.CustomEvent("help:mounted", { detail: { pack } })
   );
   if (enabled) {
     await waitFor(
-      () => window.document.querySelector(".review-new-content"),
-      "New-content hierarchy did not render"
+      () => window.document.querySelector(
+        ".review-new-content, .review-new-content-item, .review-eye-status, .review-alert-badge"
+      ),
+      "Review hierarchy did not render"
     );
   } else {
     await waitFor(() => calls.includes("session"), "Session check did not complete");
@@ -773,6 +784,112 @@ test("landing and hub expose preview-only content through the exact comparison l
     "atom.html?id=navigating-the-app&review=1&issue=16"
   );
   hub.dom.window.close();
+});
+
+test("two-panel hub and path outlines inject new topics with review-state icons", async () => {
+  const hubAtom = await mountReviewHierarchy(
+    "http://127.0.0.1:8767/atom.html?id=first-open&hub=getting-oriented&review=1",
+    [
+      '<div id="help-shell" class="help-shell has-outline">',
+      '<aside id="outline-rail">',
+      '<ul class="help-outline">',
+      '<li><a href="atom.html?id=first-open&hub=getting-oriented">First open</a></li>',
+      '<li><a href="atom.html?id=joining-a-click&hub=getting-oriented">Joining a Click</a></li>',
+      "</ul></aside>",
+      '<main id="main"><h1>First open</h1></main>',
+      "</div>",
+    ].join("")
+  );
+  const hubLink = await waitFor(
+    () => hubAtom.window.document.querySelector(
+      '.help-outline a.review-new-content-item[href*="navigating-the-app"]'
+    ),
+    "New topic missing from hub outline"
+  );
+  assert.match(hubLink.textContent, /Navigating the app/);
+  assert.ok(
+    hubLink.querySelector('.review-eye-status[data-phase="needs-review"]'),
+    "Needs-review icon missing on injected hub outline row"
+  );
+  assert.ok(
+    hubAtom.window.document.querySelector(
+      '.help-outline a[href*="first-open"] .review-eye-status'
+    ),
+    "Existing hub outline rows need review-state icons"
+  );
+  hubAtom.dom.window.close();
+
+  const pathAtom = await mountReviewHierarchy(
+    "http://127.0.0.1:8767/atom.html?id=first-open&article=getting-started&review=1",
+    [
+      '<div id="help-shell" class="help-shell has-outline is-path">',
+      '<aside id="outline-rail">',
+      '<ul class="help-outline">',
+      '<li><a href="atom.html?id=first-open&article=getting-started"><span class="step">4.</span>First open</a></li>',
+      '<li><a href="atom.html?id=joining-a-click&article=getting-started"><span class="step">5.</span>Joining a Click</a></li>',
+      "</ul></aside>",
+      '<main id="main"><h1>First open</h1></main>',
+      "</div>",
+    ].join("")
+  );
+  const pathLink = await waitFor(
+    () => pathAtom.window.document.querySelector(
+      '.help-outline a.review-new-content-item[href*="navigating-the-app"]'
+    ),
+    "New topic missing from reading-path outline"
+  );
+  assert.match(pathLink.getAttribute("href") || "", /article=getting-started/);
+  assert.ok(
+    pathLink.querySelector('.review-eye-status[data-phase="needs-review"]')
+  );
+  pathAtom.dom.window.close();
+});
+
+test("waiting-for-agent preview atom stays in hub outline without Ready badge", async () => {
+  const waitingDashboard = {
+    baselines: {},
+    threads: [{
+      atomId: "navigating-the-app",
+      blockId: "b-123456789abc",
+      number: 54,
+      state: "open",
+      ready: false,
+      awaitingCarl: false,
+      awaitingAgent: true,
+      targetAtom: {
+        id: "navigating-the-app",
+        title: "Navigating the app",
+        hubs: ["getting-oriented"],
+        articles: ["getting-started"],
+      },
+      annotation: {
+        atomId: "navigating-the-app",
+        blockId: "b-123456789abc",
+        type: "fix-this",
+      },
+    }],
+  };
+  const mounted = await mountReviewHierarchy(
+    "http://127.0.0.1:8767/atom.html?id=first-open&hub=getting-oriented&review=1",
+    [
+      '<div id="help-shell" class="help-shell has-outline">',
+      '<aside id="outline-rail"><ul class="help-outline">',
+      '<li><a href="atom.html?id=first-open&hub=getting-oriented">First open</a></li>',
+      "</ul></aside>",
+      '<main id="main"><h1>First open</h1></main></div>',
+    ].join(""),
+    true,
+    waitingDashboard
+  );
+  const link = await waitFor(
+    () => mounted.window.document.querySelector(
+      '.help-outline a.review-new-content-item[href*="navigating-the-app"]'
+    ),
+    "Waiting preview atom missing from hub outline"
+  );
+  assert.ok(link.querySelector('.review-eye-status[data-phase="waiting-agent"]'));
+  assert.equal(link.querySelector(".review-alert-badge"), null);
+  mounted.dom.window.close();
 });
 
 test("new-atom landing hydrates After body without stuck loading shell", async () => {
