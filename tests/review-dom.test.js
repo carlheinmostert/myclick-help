@@ -2534,3 +2534,127 @@ test("atom page diagram figcaption selection opens Fix/Discuss/Replace toolbar",
 
   mounted.dom.window.close();
 });
+
+test("caption toolbar click survives mouseup refresh without rebuilding buttons", async () => {
+  const atom = {
+    id: "navigating-the-app",
+    title: "Navigating the app",
+    summary: "Ring navigation.",
+    hubs: ["getting-oriented"],
+    diagram: "app-navigation-ring",
+    bodyHtml:
+      '<p data-help-block-id="b-body00000001" data-help-content-hash="x">' +
+      "Stream, Camera, and Light Table form a ring.</p>",
+    contentHash: "nav1",
+    blocks: [{ id: "b-body00000001", contentHash: "x" }],
+  };
+  const diagram = {
+    id: "app-navigation-ring",
+    alt: "Stream, Camera, and Light Table form a ring. Camera is home.",
+    reviewBlockId: "b-diagram000001",
+    contentHash: "d".repeat(64),
+    svg:
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10">' +
+      "<title>App navigation</title><text x=\"1\" y=\"5\">Camera</text></svg>",
+    hotspots: [],
+  };
+  const mounted = await mountAtomReview({
+    threads: [],
+    atom,
+    packExtras: { diagrams: [diagram] },
+  });
+  const { window } = mounted;
+  await waitFor(
+    () => window.document.documentElement.classList.contains("review-mode"),
+    "Review Mode did not enable"
+  );
+  const caption = window.document.querySelector(".diagram-caption");
+  assert.ok(caption, "diagram caption must render");
+  const captionText = caption.firstChild;
+  const range = window.document.createRange();
+  range.setStart(captionText, 0);
+  range.setEnd(captionText, "Stream, Camera".length);
+  range.getBoundingClientRect = () => ({
+    left: 40, bottom: 120, top: 100, right: 200, width: 160, height: 20,
+  });
+  const selection = window.getSelection();
+  selection.removeAllRanges();
+  selection.addRange(range);
+  window.document.dispatchEvent(new window.Event("selectionchange"));
+  const toolbar = await waitFor(
+    () => {
+      const node = window.document.querySelector(".review-selection-toolbar");
+      return node && !node.hidden ? node : null;
+    },
+    "Caption selection did not open the toolbar"
+  );
+  const fixBefore = Array.from(toolbar.querySelectorAll("button"))
+    .find((button) => button.textContent === "Fix this");
+  assert.ok(fixBefore, "Fix this button missing");
+
+  // Real browsers: pointerdown → mouseup refresh → click. Rebuilding the
+  // toolbar on mouseup destroys the mousedown target and cancels click.
+  fixBefore.dispatchEvent(new window.PointerEvent("pointerdown", { bubbles: true }));
+  assert.equal(toolbar.dataset.interacting, "1");
+  window.document.dispatchEvent(new window.MouseEvent("mouseup", { bubbles: true }));
+  assert.equal(
+    toolbar.contains(fixBefore),
+    true,
+    "mouseup must not replace toolbar buttons while interacting"
+  );
+  fixBefore.click();
+  const composer = await waitFor(
+    () => window.document.querySelector(".review-composer"),
+    "Caption Fix this did not open the composer"
+  );
+  assert.equal(
+    composer.querySelector("#review-composer-type").value,
+    "fix-this"
+  );
+
+  composer.querySelector("button[type='button']").click();
+  await waitFor(
+    () => !window.document.querySelector(".review-composer"),
+    "Composer did not dismiss"
+  );
+
+  selection.removeAllRanges();
+  selection.addRange(range);
+  window.document.dispatchEvent(new window.Event("selectionchange"));
+  const discuss = Array.from(
+    window.document.querySelectorAll(".review-selection-toolbar button")
+  ).find((button) => button.textContent === "Discuss this");
+  discuss.dispatchEvent(new window.PointerEvent("pointerdown", { bubbles: true }));
+  window.document.dispatchEvent(new window.MouseEvent("mouseup", { bubbles: true }));
+  discuss.click();
+  const discussComposer = await waitFor(
+    () => window.document.querySelector(".review-composer"),
+    "Caption Discuss this did not open the composer"
+  );
+  assert.equal(
+    discussComposer.querySelector("#review-composer-type").value,
+    "discuss-this"
+  );
+  discussComposer.querySelector("button[type='button']").click();
+  await waitFor(
+    () => !window.document.querySelector(".review-composer"),
+    "Discuss composer did not dismiss"
+  );
+
+  selection.removeAllRanges();
+  selection.addRange(range);
+  window.document.dispatchEvent(new window.Event("selectionchange"));
+  const replace = Array.from(
+    window.document.querySelectorAll(".review-selection-toolbar button")
+  ).find((button) => button.textContent === "Replace this");
+  replace.dispatchEvent(new window.PointerEvent("pointerdown", { bubbles: true }));
+  window.document.dispatchEvent(new window.MouseEvent("mouseup", { bubbles: true }));
+  replace.click();
+  const replaceComposer = await waitFor(
+    () => window.document.querySelector(".review-composer"),
+    "Caption Replace this did not open the composer"
+  );
+  assert.match(replaceComposer.textContent, /Replace this/);
+
+  mounted.dom.window.close();
+});

@@ -2147,9 +2147,18 @@
     if (!toolbar) {
       toolbar = el("div", "review-selection-toolbar");
       toolbar.hidden = true;
-      toolbar.addEventListener("pointerdown", function () {
+      // pointerdown on a toolbar button must not rebuild the toolbar on the
+      // following mouseup — replacing the button destroys the click target
+      // (caption selections often keep a live Range through the press).
+      toolbar.addEventListener("pointerdown", function (event) {
+        event.preventDefault();
         toolbar.dataset.interacting = "1";
+      });
+      toolbar.addEventListener("pointerup", function () {
         setTimeout(function () { delete toolbar.dataset.interacting; }, 0);
+      });
+      toolbar.addEventListener("pointercancel", function () {
+        delete toolbar.dataset.interacting;
       });
       document.body.appendChild(toolbar);
     }
@@ -2168,6 +2177,8 @@
         toolbar.textContent = "";
         return;
       }
+      // Keep existing buttons mounted for the full press→click sequence.
+      if (toolbar.dataset.interacting === "1") return;
       const selection = getSelection();
       let origin = selection && selection.anchorNode &&
         (selection.anchorNode.nodeType === Node.ELEMENT_NODE
@@ -2177,6 +2188,13 @@
       // fall back to the event target so picture-label drags still resolve.
       if (event && event.type === "mouseup") {
         const eventOrigin = nodeFromEventTarget(event.target);
+        if (
+          eventOrigin &&
+          typeof eventOrigin.closest === "function" &&
+          eventOrigin.closest(".review-selection-toolbar")
+        ) {
+          return;
+        }
         const eventTarget = reviewTargetFromOrigin(eventOrigin);
         const selectionTarget = reviewTargetFromOrigin(origin);
         if (eventTarget.block && (
@@ -2228,7 +2246,6 @@
       if (!anchor && trusted && snapshot && mediaSelection) {
         anchor = Core.captureQuote(snapshot, snapshot);
       }
-      if (!anchor && toolbar.dataset.interacting === "1") return;
       toolbar.textContent = "";
       toolbar.hidden = !anchor;
       if (!anchor) return;
