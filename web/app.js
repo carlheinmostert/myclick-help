@@ -640,16 +640,20 @@
   function renderDiagramSnapshot(diagram, options) {
     if (!diagram || !diagram.id) return document.createDocumentFragment();
     const opts = options || {};
-    const wrap = document.createElement("div");
-    wrap.className = "diagram-wrap";
-    wrap.setAttribute("role", "group");
-    wrap.setAttribute("aria-label", diagram.alt || diagram.id);
-    wrap.setAttribute("data-help-block-id", diagram.reviewBlockId || "");
-    wrap.setAttribute("data-help-content-hash", diagram.contentHash || "");
-    wrap.setAttribute("data-help-media-identity", "diagram:" + diagram.id);
+    // Figure owns the review block id so the HTML caption is inside the
+    // annotatable host. SVG whiteboard labels stay visual-only (not selectable).
+    const figure = document.createElement("figure");
+    figure.className = "diagram-figure";
+    figure.setAttribute("role", "group");
+    figure.setAttribute("aria-label", diagram.alt || diagram.id);
+    figure.setAttribute("data-help-block-id", diagram.reviewBlockId || "");
+    figure.setAttribute("data-help-content-hash", diagram.contentHash || "");
+    figure.setAttribute("data-help-media-identity", "diagram:" + diagram.id);
     const captionText =
       diagram.alt || "Interactive diagram — tap a region for a related topic.";
-    wrap.setAttribute("data-review-snapshot", captionText);
+    figure.setAttribute("data-review-snapshot", captionText);
+    const wrap = document.createElement("div");
+    wrap.className = "diagram-wrap";
     const svg = sanitizeSvgMarkup(diagram.svg);
     if (svg) wrap.appendChild(svg);
     (diagram.hotspots || []).forEach(function (hs) {
@@ -671,14 +675,13 @@
       });
       wrap.appendChild(btn);
     });
-    const cap = document.createElement("p");
+    const cap = document.createElement("figcaption");
     cap.className = "diagram-caption";
     cap.setAttribute("data-help-media-caption", "1");
     cap.textContent = captionText;
-    const frag = document.createDocumentFragment();
-    frag.appendChild(wrap);
-    frag.appendChild(cap);
-    return frag;
+    figure.appendChild(wrap);
+    figure.appendChild(cap);
+    return figure;
   }
 
   function renderDiagram(pack, diagramId) {

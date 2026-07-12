@@ -715,9 +715,15 @@ button:focus-visible {
   border-radius: 0.2rem;
 }
 
+.diagram-figure {
+  margin: var(--help-space-5) 0;
+  padding: 0;
+  border: 0;
+}
+
 .diagram-wrap {
   position: relative;
-  margin: var(--help-space-5) 0;
+  margin: 0;
   /* Teaching whiteboard — keep light even on monochrome chrome */
   background: #f7f4ec;
   border: 1px solid rgba(42, 42, 40, 0.18);
@@ -730,6 +736,15 @@ button:focus-visible {
   display: block;
   width: 100%;
   height: auto;
+}
+
+/* Whiteboard SVG labels are not reliable Selection targets — caption is. */
+.diagram-figure svg,
+.diagram-figure svg *,
+.diagram-wrap svg,
+.diagram-wrap svg * {
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .diagram-hotspot {
@@ -751,6 +766,9 @@ button:focus-visible {
   font-size: var(--help-size-small);
   color: var(--help-ink-soft);
   margin: var(--help-space-2) 0 0;
+  -webkit-user-select: text;
+  user-select: text;
+  cursor: text;
 }
 
 .help-footer {
@@ -1376,7 +1394,7 @@ mark.review-quote-highlight[data-review-type="discuss"].is-open {
 
 .review-selection-toolbar {
   position: fixed;
-  z-index: 90;
+  z-index: 140;
   display: flex;
   gap: var(--help-space-1);
   padding: var(--help-space-1);
@@ -1754,6 +1772,8 @@ mark.review-quote-highlight[data-review-type="discuss"].is-open {
 
 .diagram-wrap:hover > .review-media-comment,
 .diagram-wrap:focus-within > .review-media-comment,
+.diagram-figure:hover > .review-media-comment,
+.diagram-figure:focus-within > .review-media-comment,
 [data-help-media-identity]:hover > .review-media-comment,
 [data-help-media-identity]:focus-within > .review-media-comment,
 .review-media-comment:focus,

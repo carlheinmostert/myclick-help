@@ -568,7 +568,12 @@ test("plain text is selection-first while durable diagrams keep contextual comme
 
   const caption = after.querySelector(".diagram-caption");
   assert.ok(caption, "diagram caption must render");
+  assert.equal(caption.tagName, "FIGCAPTION");
   assert.equal(caption.textContent.trim(), "App navigation ring");
+  assert.ok(
+    caption.closest("[data-help-block-id][data-help-media-identity]"),
+    "caption must live inside the durable media review host"
+  );
   const captionText = caption.firstChild;
   const captionRange = window.document.createRange();
   captionRange.setStart(captionText, 0);
@@ -1228,12 +1233,16 @@ async function mountAtomReview(options = {}) {
     this.dispatchEvent(new window.Event("close"));
   };
   window.sessionStorage.setItem("helpReviewEnabled", "true");
-  const pack = {
-    version: "test",
-    hubs: [{ id: "getting-oriented", title: "Getting oriented", atomIds: [atom.id] }],
-    diagrams: [],
-    atoms: [atom],
-  };
+  const pack = Object.assign(
+    {
+      version: "test",
+      hubs: [{ id: "getting-oriented", title: "Getting oriented", atomIds: [atom.id] }],
+      diagrams: [],
+      atoms: [atom],
+    },
+    options.packExtras || {},
+    { atoms: [atom] }
+  );
   window.fetch = async (requestUrl, init = {}) => {
     const request = new URL(requestUrl, window.location.href);
     if (!request.pathname.includes("/api/help-review")) {
@@ -2315,5 +2324,91 @@ test("thread drawer body scrolls so footer actions stay reachable", async () => 
     body.scrollHeight >= body.clientHeight,
     "Drawer body must be the scroll container for long threads"
   );
+  mounted.dom.window.close();
+});
+
+test("atom page diagram figcaption selection opens Fix/Discuss/Replace toolbar", async () => {
+  const atom = {
+    id: "what-is-a-click",
+    title: "What is a Click?",
+    summary: "A private circle.",
+    hubs: ["getting-oriented"],
+    diagram: "what-is-a-click",
+    bodyHtml:
+      '<p data-help-block-id="b-c8445f46737a" data-help-content-hash="x">' +
+      "A Click is the universal grouping primitive.</p>",
+    contentHash: "ec94",
+    blocks: [{ id: "b-c8445f46737a", contentHash: "x" }],
+  };
+  const diagram = {
+    id: "what-is-a-click",
+    alt: "A Click groups people, an optional premises map, and a recognition roster of faces kept clear.",
+    reviewBlockId: "b-36d70cc0e2c8",
+    contentHash: "95afc7877f7f7da9c894e4c4cde330042c3983df924d20cb80f8c8ead0b7ed50",
+    svg:
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10">' +
+      "<title>What is a Click?</title>" +
+      '<text x="1" y="5">Click</text>' +
+      '<text x="1" y="8">(optional map)</text>' +
+      "</svg>",
+    hotspots: [],
+  };
+  const mounted = await mountAtomReview({
+    threads: [],
+    atom,
+    packExtras: { diagrams: [diagram] },
+  });
+  const { window } = mounted;
+  await waitFor(
+    () => window.document.documentElement.classList.contains("review-mode"),
+    "Review Mode did not enable"
+  );
+  const figure = window.document.querySelector(
+    '[data-help-media-identity="diagram:what-is-a-click"]'
+  );
+  assert.ok(figure, "diagram figure host must render");
+  assert.equal(figure.tagName, "FIGURE");
+  assert.equal(figure.dataset.helpReviewControl, "1");
+  const caption = figure.querySelector(".diagram-caption");
+  assert.ok(caption, "HTML figcaption must render under the whiteboard");
+  assert.equal(caption.tagName, "FIGCAPTION");
+  assert.equal(
+    caption.textContent.trim(),
+    "A Click groups people, an optional premises map, and a recognition roster of faces kept clear."
+  );
+  assert.equal(
+    figure.contains(caption),
+    true,
+    "caption must be inside the data-help-block-id host"
+  );
+
+  const captionText = caption.firstChild;
+  const range = window.document.createRange();
+  range.setStart(captionText, 0);
+  range.setEnd(captionText, "A Click groups".length);
+  range.getBoundingClientRect = () => ({
+    left: 40, bottom: 120, top: 100, right: 200, width: 160, height: 20,
+  });
+  const selection = window.getSelection();
+  selection.removeAllRanges();
+  selection.addRange(range);
+  window.document.dispatchEvent(new window.Event("selectionchange"));
+  const toolbar = await waitFor(
+    () => {
+      const node = window.document.querySelector(".review-selection-toolbar");
+      return node && !node.hidden ? node : null;
+    },
+    "Caption selection did not open the toolbar"
+  );
+  assert.deepEqual(
+    Array.from(toolbar.querySelectorAll("button")).map((button) => button.textContent),
+    ["Fix this", "Discuss this", "Replace this"]
+  );
+
+  // mouseup backup path (Safari under-fires selectionchange)
+  toolbar.hidden = true;
+  window.document.dispatchEvent(new window.MouseEvent("mouseup", { bubbles: true }));
+  assert.equal(toolbar.hidden, false, "mouseup must refresh the selection toolbar");
+
   mounted.dom.window.close();
 });

@@ -316,12 +316,13 @@
       return window.HelpApp.renderDiagramSnapshot(diagram, options);
     }
     if (!diagram || !diagram.id) return document.createDocumentFragment();
+    const figure = el("figure", "diagram-figure");
+    figure.setAttribute("role", "group");
+    figure.setAttribute("aria-label", diagram.alt || diagram.id);
+    figure.dataset.helpBlockId = diagram.reviewBlockId || "";
+    figure.dataset.helpContentHash = diagram.contentHash || "";
+    figure.dataset.helpMediaIdentity = "diagram:" + diagram.id;
     const wrap = el("div", "diagram-wrap");
-    wrap.setAttribute("role", "group");
-    wrap.setAttribute("aria-label", diagram.alt || diagram.id);
-    wrap.dataset.helpBlockId = diagram.reviewBlockId || "";
-    wrap.dataset.helpContentHash = diagram.contentHash || "";
-    wrap.dataset.helpMediaIdentity = "diagram:" + diagram.id;
     const svg = sanitizeComparisonSvg(diagram.svg);
     if (svg) wrap.appendChild(svg);
     (diagram.hotspots || []).forEach(function (hs) {
@@ -345,13 +346,14 @@
     });
     const captionText = diagram.alt ||
       "Interactive diagram — tap a region for a related topic.";
-    wrap.dataset.reviewSnapshot = Core.normalize(captionText);
-    const caption = el("p", "diagram-caption", captionText);
+    figure.dataset.reviewSnapshot = Core.normalize(captionText);
+    const caption = document.createElement("figcaption");
+    caption.className = "diagram-caption";
     caption.setAttribute("data-help-media-caption", "1");
-    const frag = document.createDocumentFragment();
-    frag.appendChild(wrap);
-    frag.appendChild(caption);
-    return frag;
+    caption.textContent = captionText;
+    figure.appendChild(wrap);
+    figure.appendChild(caption);
+    return figure;
   }
 
   function loginPrompt() {
@@ -1253,12 +1255,12 @@
     });
     if (diagrams.length) article.appendChild(diagramSlot);
     if (label === "After") {
-      diagramSlot.querySelectorAll(".diagram-wrap").forEach(function (wrap) {
+      diagramSlot.querySelectorAll("[data-help-media-identity^='diagram:']").forEach(function (host) {
         const diagram = diagrams.find(function (item) {
-          return "diagram:" + item.id === wrap.dataset.helpMediaIdentity;
+          return "diagram:" + item.id === host.dataset.helpMediaIdentity;
         });
         if (!diagram) return;
-        setTrustedReviewTarget(wrap, {
+        setTrustedReviewTarget(host, {
           id: diagram.reviewBlockId,
           contentHash: diagram.contentHash,
           snapshot: diagram.alt || diagram.id,
@@ -1369,12 +1371,12 @@
           },
         }));
       });
-      diagramHost.querySelectorAll(".diagram-wrap").forEach(function (wrap) {
+      diagramHost.querySelectorAll("[data-help-media-identity^='diagram:']").forEach(function (hostNode) {
         const diagram = afterDiagrams.find(function (item) {
-          return "diagram:" + item.id === wrap.dataset.helpMediaIdentity;
+          return "diagram:" + item.id === hostNode.dataset.helpMediaIdentity;
         });
         if (!diagram) return;
-        setTrustedReviewTarget(wrap, {
+        setTrustedReviewTarget(hostNode, {
           id: diagram.reviewBlockId,
           contentHash: diagram.contentHash,
           snapshot: diagram.alt || diagram.id,
@@ -2055,8 +2057,8 @@
     }
   }
 
-  // Captions sit beside media hosts (not inside [data-help-block-id]).
-  // Resolve them to the same durable media block used by Fix/Discuss/Replace.
+  // Captions are HTML figcaption/p.diagram-caption (selectable). SVG whiteboard
+  // labels are not reliable selection targets in browsers — keep them visual-only.
   function mediaCaptionSelector() {
     return [
       ".diagram-caption",
@@ -2073,9 +2075,11 @@
     }
     const caption = origin.closest(mediaCaptionSelector());
     if (caption) {
-      let host = null;
-      const prev = caption.previousElementSibling;
-      if (prev && prev.hasAttribute("data-help-block-id")) host = prev;
+      let host = caption.closest("[data-help-block-id][data-help-media-identity]");
+      if (!host) {
+        const prev = caption.previousElementSibling;
+        if (prev && prev.hasAttribute("data-help-block-id")) host = prev;
+      }
       if (!host && caption.parentElement) {
         host = caption.parentElement.querySelector(
           "[data-help-block-id][data-help-media-identity]"
@@ -2083,6 +2087,15 @@
       }
       if (!host) host = caption.closest("[data-help-block-id]");
       return { block: host, caption: caption };
+    }
+    const mediaHost = origin.closest(
+      "[data-help-block-id][data-help-media-identity], .diagram-figure, .diagram-wrap"
+    );
+    if (mediaHost) {
+      const host = mediaHost.closest("[data-help-block-id]") || mediaHost;
+      const hostCaption = host.querySelector(mediaCaptionSelector()) ||
+        (host.parentElement && host.parentElement.querySelector(mediaCaptionSelector()));
+      return { block: host, caption: hostCaption };
     }
     return {
       block: origin.closest("[data-help-block-id]"),
@@ -2100,6 +2113,7 @@
       block.dataset.helpReviewControl = "1";
       const mediaIdentity = block.dataset.helpMediaIdentity || "";
       const isMedia = Boolean(mediaIdentity) ||
+        block.classList.contains("diagram-figure") ||
         block.classList.contains("diagram-wrap") ||
         block.classList.contains("concept-icon");
       if (!isMedia) return;
@@ -2141,7 +2155,8 @@
     }
     if (state.selectionBound) return;
     state.selectionBound = true;
-    document.addEventListener("selectionchange", function () {
+
+    function refreshToolbar() {
       if (!state.enabled) return;
       const selection = getSelection();
       const origin = selection && selection.anchorNode &&
@@ -2159,7 +2174,14 @@
         block.dataset.reviewSnapshot ||
         Core.normalize(block.textContent)
       );
-      const anchor = trusted && Core.captureQuote(selection.toString(), snapshot);
+      let anchor = trusted && Core.captureQuote(selection.toString(), snapshot);
+      // SVG whiteboard labels often select text that is not a substring of the
+      // HTML caption snapshot. Fall back to the full caption so the toolbar
+      // still opens for Fix/Discuss/Replace against the durable caption.
+      if (!anchor && trusted && snapshot && selection && !selection.isCollapsed &&
+          (caption || block.dataset.helpMediaIdentity)) {
+        anchor = Core.captureQuote(snapshot, snapshot);
+      }
       if (!anchor && toolbar.dataset.interacting === "1") return;
       toolbar.textContent = "";
       toolbar.hidden = !anchor;
@@ -2198,12 +2220,19 @@
         });
         toolbar.appendChild(button);
       });
-      const range = selection.getRangeAt(0).getBoundingClientRect();
+      const range = selection.rangeCount
+        ? selection.getRangeAt(0).getBoundingClientRect()
+        : { left: 8, bottom: 48 };
       toolbar.style.position = "fixed";
-      toolbar.style.left = Math.max(8, Math.min(innerWidth - 320, range.left)) + "px";
-      toolbar.style.top = Math.max(8, Math.min(innerHeight - 56, range.bottom + 8)) + "px";
+      toolbar.style.left = Math.max(8, Math.min(innerWidth - 320, range.left || 8)) + "px";
+      toolbar.style.top = Math.max(8, Math.min(innerHeight - 56, (range.bottom || 40) + 8)) + "px";
       state.composerAnchorRect = range;
-    });
+    }
+
+    document.addEventListener("selectionchange", refreshToolbar);
+    // Safari / some WebKit builds under-fire selectionchange for figcaption.
+    document.addEventListener("mouseup", refreshToolbar);
+    document.addEventListener("keyup", refreshToolbar);
   }
 
   function clearComposerSourcePins() {
