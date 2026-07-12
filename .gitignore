@@ -6,6 +6,9 @@ web/build-id.js
 deploy/
 node_modules/
 
+# Local Review Mode Replace this overlays for preview-only After atoms
+.help-review-server/after-edits/
+
 # OS / editor
 .DS_Store
 *.swp

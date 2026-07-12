@@ -1620,6 +1620,26 @@ mark.review-quote-highlight[data-review-type="discuss"].is-open {
   transform: translateX(-50%);
 }
 
+.review-toast {
+  position: fixed;
+  z-index: 125;
+  left: 50%;
+  bottom: var(--help-space-3);
+  max-width: min(28rem, calc(100vw - 1.5rem));
+  padding: var(--help-space-3) var(--help-space-4);
+  transform: translateX(-50%);
+  border: 1px solid var(--help-border-strong);
+  border-left: 4px solid var(--help-accent);
+  background: var(--help-surface);
+  color: var(--help-ink);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  font-size: 0.95rem;
+}
+
+.review-toast-error {
+  border-left-color: var(--help-warn);
+}
+
 .review-comparison {
   position: fixed;
   z-index: 110;

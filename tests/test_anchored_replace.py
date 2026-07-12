@@ -36,6 +36,20 @@ class AnchoredReplaceTests(unittest.TestCase):
         )
         self.assertEqual(out, "Click once. Later Tap again.")
 
+    def test_replace_in_after_atom_html_updates_hash(self) -> None:
+        html = (
+            '<p data-help-block-id="b-abc" data-help-content-hash="x">'
+            "Use the tab bar to move around the app.</p>"
+        )
+        body, plain, digest = anchored_replace.replace_in_after_atom_html(
+            html, "b-abc", "the app", "the application"
+        )
+        self.assertIn("the application", body)
+        self.assertNotIn("around the app.<", body)
+        self.assertEqual(plain, "Use the tab bar to move around the application.")
+        self.assertEqual(len(digest), 64)
+        self.assertIn(digest, body)
+
     def test_missing_quote_fails_loud(self) -> None:
         with self.assertRaisesRegex(ValueError, "not found"):
             anchored_replace.apply_anchored_replace("Hello world", "goodbye", "x")

@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from anchored_replace import (  # noqa: E402
     normalize as normalize_text,
+    replace_in_after_atom_html,
     replace_in_atom_file,
     replace_in_diagram_alt,
 )
@@ -26,7 +27,9 @@ from help_build_id import (  # noqa: E402
     stamp_help_html,
     write_build_id_files,
 )
+from review_blocks import content_hash  # noqa: E402
 WEB = ROOT / "web"
+AFTER_EDITS_DIR = ROOT / ".help-review-server" / "after-edits"
 NO_STORE_SUFFIXES = (".html", ".js", ".css", ".json", ".txt", ".map")
 REPO = "carlheinmostert/myclick-help"
 REVIEW_LABEL = "help-review"
@@ -145,14 +148,20 @@ def parse_reviewer_note(body: str) -> str:
 
 
 def validate_annotation(value: dict) -> dict:
-    required = (
+    annotation_type = value.get("type", "fix-this")
+    if annotation_type not in ANNOTATION_TYPES:
+        raise ValueError("invalid annotation type")
+    # Replace this auto-fills the audit comment — do not require it up front
+    # (empty comment was rolling back optimistic UI on every Replace).
+    required = [
         "compositionId",
         "blockId",
         "packVersion",
         "contentHash",
         "originalSnapshot",
-        "comment",
-    )
+    ]
+    if annotation_type != "replace-this":
+        required.append("comment")
     for key in required:
         if not isinstance(value.get(key), str) or not value[key].strip():
             raise ValueError(f"{key} is required")
@@ -162,9 +171,6 @@ def validate_annotation(value: dict) -> dict:
         raise ValueError("invalid blockId")
     if not HASH_RE.fullmatch(value["contentHash"]):
         raise ValueError("invalid contentHash")
-    annotation_type = value.get("type", "fix-this")
-    if annotation_type not in ANNOTATION_TYPES:
-        raise ValueError("invalid annotation type")
     replacement = str(value.get("replacement") or "").replace("\0", "").strip()
     if annotation_type == "replace-this":
         if not replacement:
@@ -275,11 +281,151 @@ def rebuild_local_pack() -> dict:
     return load_local_pack()
 
 
+def after_edit_path(atom_id: str) -> Path:
+    AFTER_EDITS_DIR.mkdir(parents=True, exist_ok=True)
+    return AFTER_EDITS_DIR / f"{atom_id}.json"
+
+
+def load_after_edit(atom_id: str) -> dict | None:
+    path = after_edit_path(atom_id)
+    if not path.is_file():
+        return None
+    try:
+        value = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    atom = value.get("atom") if isinstance(value, dict) else None
+    if not isinstance(atom, dict) or atom.get("id") != atom_id:
+        return None
+    return value
+
+
+def save_after_edit(atom_id: str, issue_number: int | None, atom: dict) -> None:
+    path = after_edit_path(atom_id)
+    payload = {
+        "atomId": atom_id,
+        "issueNumber": issue_number,
+        "updatedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "atom": atom,
+    }
+    path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def apply_replace_to_after_atom(
+    atom: dict,
+    annotation: dict,
+    issue_number: int | None = None,
+) -> dict:
+    """Persist Replace this on a preview-only After atom (not in local pack)."""
+    block_id = annotation["blockId"]
+    body_html = str(atom.get("bodyHtml") or "")
+    if not body_html:
+        raise ValueError("After atom has no bodyHtml to replace")
+    content_hash_before = annotation["contentHash"]
+    blocks = list(atom.get("blocks") or [])
+    block = next((item for item in blocks if item.get("id") == block_id), None)
+    if not block:
+        raise ValueError("block is not present in the After atom")
+    if block.get("contentHash") != content_hash_before:
+        raise ValueError(
+            "block content hash has drifted — refresh the page and try Replace this again"
+        )
+    updated_body, plain, block_hash = replace_in_after_atom_html(
+        body_html,
+        block_id,
+        annotation["quote"],
+        annotation["replacement"],
+        annotation.get("prefix") or "",
+        annotation.get("suffix") or "",
+    )
+    updated_blocks = []
+    for item in blocks:
+        if item.get("id") != block_id:
+            updated_blocks.append(item)
+            continue
+        updated_blocks.append(
+            {
+                **item,
+                "snapshot": plain,
+                "contentHash": block_hash,
+            }
+        )
+    atom_hash = content_hash(updated_body)
+    updated_atom = {
+        **atom,
+        "bodyHtml": updated_body,
+        "blocks": updated_blocks,
+        "contentHash": atom_hash,
+    }
+    save_after_edit(annotation["atomId"], issue_number, updated_atom)
+    return {
+        "annotation": annotation,
+        "packVersion": str(atom.get("packVersion") or annotation.get("packVersion") or ""),
+        "atom": {
+            "id": updated_atom["id"],
+            "contentHash": atom_hash,
+            "title": updated_atom.get("title"),
+            "bodyHtml": updated_body,
+            "blocks": updated_blocks,
+            "hubs": updated_atom.get("hubs") or [],
+            "articles": updated_atom.get("articles") or [],
+            "summary": updated_atom.get("summary") or "",
+            "diagram": updated_atom.get("diagram"),
+            "diagrams": updated_atom.get("diagrams"),
+        },
+        "block": {
+            "id": block_id,
+            "contentHash": block_hash,
+            "snapshot": plain,
+        },
+        "beforeQuote": normalize_text(annotation["quote"]),
+        "afterQuote": normalize_text(annotation["replacement"]),
+        "appliedLocally": True,
+        "afterEdit": True,
+    }
+
+
 def apply_local_replace(value: dict) -> dict:
     annotation = validate_annotation({**value, "type": "replace-this"})
     atom_id = annotation.get("atomId") or ""
     if not atom_id:
         raise ValueError("Replace this requires an atomId")
+    pack = load_local_pack()
+    pack_atom = next(
+        (item for item in pack.get("atoms", []) if item.get("id") == atom_id),
+        None,
+    )
+    if not pack_atom:
+        # Preview-only / missing-pack atoms: edit the durable After snapshot
+        # overlay so refresh keeps the replacement.
+        issue_number = None
+        try:
+            issue_number = int(
+                (value.get("pageUrl") or "").split("issue=")[-1].split("&")[0]
+            )
+        except (TypeError, ValueError):
+            issue_number = None
+        if not issue_number or issue_number < 1:
+            # Fall back to comparisonIssue from atomSnapshot provenance later.
+            issue_number = None
+        overlay = load_after_edit(atom_id)
+        if overlay and isinstance(overlay.get("atom"), dict):
+            atom = overlay["atom"]
+            if issue_number is None:
+                issue_number = overlay.get("issueNumber")
+        else:
+            snap = annotation.get("atomSnapshot")
+            if isinstance(snap, dict) and snap.get("id") == atom_id and snap.get("bodyHtml"):
+                atom = snap
+            elif issue_number:
+                atom = after_atom_for_issue(issue_number)["atom"]
+            else:
+                raise ValueError(
+                    f"atom not found in local pack: {atom_id}. "
+                    "Open the topic with its comparison issue= link, then try Replace this again."
+                )
+        return apply_replace_to_after_atom(atom, annotation, issue_number)
+
     verified = verify_block_hash(
         atom_id, annotation["blockId"], annotation["contentHash"]
     )
@@ -969,6 +1115,12 @@ def after_atom_for_issue(number: int) -> dict:
             "This Ready-for-review thread has no durable comparison After atom. "
             "Re-run help-handle-comments."
         )
+    # Local Replace this overlays win so refresh keeps in-place edits.
+    overlay = load_after_edit(atom_id)
+    if overlay and isinstance(overlay.get("atom"), dict):
+        overlay_atom = overlay["atom"]
+        if overlay_atom.get("id") == atom_id and overlay_atom.get("bodyHtml"):
+            atom = overlay_atom
     return {
         "atom": atom,
         "issueNumber": number,
@@ -1396,11 +1548,17 @@ class Handler(SimpleHTTPRequestHandler):
                         "url": issue["html_url"],
                         "thread": thread_for_created_issue(issue),
                         "appliedLocally": True,
+                        "afterEdit": bool(applied.get("afterEdit")),
                         "packVersion": applied["packVersion"],
                         "atom": applied["atom"],
                         "block": applied["block"],
                         "beforeQuote": applied["beforeQuote"],
                         "afterQuote": applied["afterQuote"],
+                        **(
+                            {"diagram": applied["diagram"]}
+                            if applied.get("diagram")
+                            else {}
+                        ),
                     },
                 )
             if action == "close-thread":

@@ -1840,15 +1840,20 @@
   }
 
   function atomIsReviewed(atomId) {
-    const atom = (state.pack.atoms || []).find(function (item) {
-      return item.id === atomId;
-    });
     const baseline = state.dashboard && state.dashboard.baselines
       ? state.dashboard.baselines[atomId]
       : null;
-    return Boolean(
-      atom && baseline && baseline.contentHash && baseline.contentHash === atom.contentHash
-    );
+    if (!baseline || !baseline.contentHash) return false;
+    const atom = (state.pack.atoms || []).find(function (item) {
+      return item.id === atomId;
+    });
+    // Hydrated / pack atoms: require the baseline to match this version.
+    if (atom && atom.contentHash) {
+      return baseline.contentHash === atom.contentHash;
+    }
+    // Outline rows for preview-only topics: baseline presence is the reviewed
+    // flag until the atom is hydrated for a strict hash check.
+    return true;
   }
 
   function atomHasAwaitingAgent(atomId) {
@@ -1870,10 +1875,22 @@
   }
 
   function atomReviewPhase(atomId) {
+    const reviewed = atomIsReviewed(atomId);
     const bucket = state.rollup && state.rollup.atoms && state.rollup.atoms[atomId];
+    if (reviewed) {
+      // Mark reviewed + open Fix this → Waiting for agent (not Needs review),
+      // even while a parent Ready / new-content thread is still awaiting Carl.
+      if (atomHasAwaitingAgent(atomId)) return "waiting-agent";
+      if (bucket && bucket.count > 0) {
+        const onlyNewContent = (bucket.actions || []).every(function (action) {
+          return action.kind === "new-content";
+        });
+        if (!onlyNewContent) return "needs-review";
+      }
+      return "reviewed";
+    }
     if (bucket && bucket.count > 0) return "needs-review";
     if (atomHasAwaitingAgent(atomId)) return "waiting-agent";
-    if (atomIsReviewed(atomId)) return "reviewed";
     return "not-reviewed";
   }
 
@@ -1921,7 +1938,20 @@
     Object.values((state.rollup && state.rollup.newContent) || {}).forEach(function (bucket) {
       const action = bucket.actions && bucket.actions[0];
       if (!action) return;
-      seen.add(action.atomId);
+      const atomId = action.atomId;
+      seen.add(atomId);
+      // After Mark reviewed, demote Ready/new-content to Waiting for agent when
+      // Fix this are still open — do not keep Needs review.
+      if (atomIsReviewed(atomId)) {
+        if (atomHasAwaitingAgent(atomId)) {
+          buckets.push(Object.assign({}, bucket, {
+            articles: bucketArticleIds(bucket),
+            count: 0,
+            phase: "waiting-agent",
+          }));
+        }
+        return;
+      }
       buckets.push(Object.assign({}, bucket, {
         articles: bucketArticleIds(bucket),
         phase: "needs-review",
@@ -2793,17 +2823,30 @@
                 contentHash: result.atom.contentHash,
                 bodyHtml: result.atom.bodyHtml,
                 blocks: result.atom.blocks,
+                title: result.atom.title || state.pack.atoms[index].title,
+                summary: result.atom.summary || state.pack.atoms[index].summary,
+                hubs: result.atom.hubs || state.pack.atoms[index].hubs,
+                articles: result.atom.articles || state.pack.atoms[index].articles,
               });
+            } else if (result.atom.bodyHtml) {
+              adoptAfterAtom(result.atom);
             }
             if (result.packVersion) state.pack.version = result.packVersion;
+            // Sync DOM from server body when After-only overlay applied so
+            // hashes/snapshots match what refresh will hydrate.
+            if (result.afterEdit && result.atom.bodyHtml) {
+              renderReviewAtomBody(
+                (state.pack.atoms || []).find(function (item) {
+                  return item.id === result.atom.id;
+                }) || result.atom
+              );
+            }
           }
           if (window.HelpApp && typeof window.HelpApp.invalidatePackCache === "function") {
             window.HelpApp.invalidatePackCache();
           }
-          if (state.liveRegion) {
-            state.liveRegion.textContent = "Replaced in place.";
-          }
           dismissComposer();
+          showToast("Replaced");
         })
         .catch(function (error) {
           submit.disabled = false;
@@ -2917,6 +2960,7 @@
       const quote = selected && selected.quote ? selected.quote : snapshot;
       const comparisonAfter = block.dataset.reviewComparisonSide === "after" &&
         state.comparison;
+      const threadType = select.value;
       const payload = comparisonAfter ? {
         parentIssueNumber: state.comparison.manifest.issueNumber,
         comparisonSide: "after",
@@ -2927,7 +2971,7 @@
         suffix: (selected && selected.suffix) || "",
         mediaIdentity,
         originalSnapshot: snapshot,
-        type: select.value,
+        type: threadType,
         comment: textarea.value,
       } : {
         compositionId: state.composition,
@@ -2941,10 +2985,16 @@
         mediaIdentity,
         originalSnapshot: snapshot,
         atomSnapshot: currentAtomSnapshot(),
-        type: select.value,
+        type: threadType,
         comment: textarea.value,
         pageUrl: location.href,
       };
+      // Close immediately — do not freeze the reading UI on GitHub create.
+      state.composerAnchorRect = null;
+      closeComposer();
+      showToast(
+        threadType === "discuss-this" ? "Starting discussion…" : "Creating comment…"
+      );
       api("create-thread", { method: "POST", body: payload })
         .then(function (created) {
           const localThread = created.thread
@@ -2956,19 +3006,12 @@
             });
             state.pendingThreads.push(localThread);
           }
-          const issueNumber = created.number ||
-            (localThread && localThread.number) ||
-            null;
-          state.composerAnchorRect = null;
-          closeComposer();
+          showToast(
+            threadType === "discuss-this" ? "Discussion started" : "Comment created"
+          );
           if (!comparisonAfter) {
-            // Paint + scoped drawer from the create response first. Background
-            // refresh reconciles when GitHub list endpoints catch up — it must
-            // not wipe the optimistic mark if the list still lags.
-            if (issueNumber) openDrawer(issueNumber);
-            refresh(issueNumber).then(function () {
-              if (issueNumber) openDrawer(issueNumber);
-            }).catch(showError);
+            // Background reconcile — keep the side panel closed.
+            refresh().catch(showError);
             return;
           }
           return refresh().then(function () {
@@ -2976,8 +3019,7 @@
           });
         })
         .catch(function (error) {
-          submit.disabled = false;
-          submit.textContent = originalLabel;
+          showToast(error.message || "Could not create comment", "error");
           showError(error);
         });
     });
@@ -3052,18 +3094,52 @@
       willWait ? HINTS.markReviewedWaiting : HINTS.markReviewed
     );
     reviewed.addEventListener("click", function () {
+      const atomId = state.composition.slice(5);
+      const contentHash = (state.pack.atoms.find(function (a) {
+        return a.id === atomId;
+      }) || {}).contentHash || "";
+      reviewed.disabled = true;
+      const originalLabel = reviewed.textContent;
+      reviewed.textContent = "Saving…";
       api("mark-reviewed", {
         method: "POST",
         body: {
-          atomId: state.composition.slice(5),
+          atomId: atomId,
           packVersion: state.pack.version,
-          contentHash: (state.pack.atoms.find(function (a) {
-            return a.id === state.composition.slice(5);
-          }) || {}).contentHash || "",
+          contentHash: contentHash,
           blocks: currentBlocks(),
           atomSnapshot: currentAtomSnapshot(),
         },
-      }).then(refresh).catch(showError);
+      }).then(function (result) {
+        const baseline = (result && result.baseline) || result;
+        if (!state.dashboard) {
+          state.dashboard = { baselines: {}, threads: [] };
+        }
+        if (!state.dashboard.baselines) state.dashboard.baselines = {};
+        if (baseline && baseline.contentHash) {
+          state.dashboard.baselines[atomId] = baseline;
+        } else if (contentHash) {
+          state.dashboard.baselines[atomId] = {
+            atomId: atomId,
+            contentHash: contentHash,
+            packVersion: state.pack.version,
+            blocks: currentBlocks(),
+          };
+        }
+        state.rollup = Core.actionableHierarchy(state.pack, state.dashboard);
+        renderAttentionHierarchy();
+        addReviewActions();
+        showToast(
+          atomHasAwaitingAgent(atomId)
+            ? "Marked reviewed — Waiting for agent"
+            : "Marked reviewed"
+        );
+        return refresh();
+      }).catch(function (error) {
+        reviewed.disabled = false;
+        reviewed.textContent = originalLabel;
+        showError(error);
+      });
     });
     const buildState = (state.atomActions && state.atomActions.build) || {};
     const publishState = (state.atomActions && state.atomActions.publish) || {};
@@ -3450,6 +3526,23 @@
     notice.setAttribute("role", "alert");
     document.body.appendChild(notice);
     setTimeout(function () { notice.remove(); }, 8000);
+  }
+
+  function showToast(message, kind) {
+    document.querySelectorAll(".review-toast").forEach(function (node) {
+      node.remove();
+    });
+    const notice = el(
+      "div",
+      "review-toast" + (kind === "error" ? " review-toast-error" : ""),
+      message
+    );
+    notice.setAttribute("role", kind === "error" ? "alert" : "status");
+    document.body.appendChild(notice);
+    if (state.liveRegion) state.liveRegion.textContent = message;
+    setTimeout(function () {
+      if (notice.parentNode) notice.remove();
+    }, 4200);
   }
 
   async function boot(event) {

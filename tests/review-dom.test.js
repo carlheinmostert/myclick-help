@@ -892,6 +892,89 @@ test("waiting-for-agent preview atom stays in hub outline without Ready badge", 
   mounted.dom.window.close();
 });
 
+test("Mark reviewed on new atom with open Fix this shows Waiting for agent", async () => {
+  const reviewedDashboard = {
+    baselines: {
+      "navigating-the-app": {
+        atomId: "navigating-the-app",
+        contentHash: "a".repeat(64),
+        blocks: [],
+      },
+    },
+    threads: [
+      {
+        atomId: "navigating-the-app",
+        blockId: "b-123456789abc",
+        number: 16,
+        state: "open",
+        ready: true,
+        awaitingCarl: true,
+        awaitingAgent: false,
+        targetAtom: {
+          id: "navigating-the-app",
+          title: "Navigating the app",
+          hubs: ["getting-oriented"],
+          articles: ["getting-started"],
+          contentHash: "a".repeat(64),
+        },
+        annotation: {
+          atomId: "navigating-the-app",
+          blockId: "b-123456789abc",
+          type: "fix-this",
+        },
+      },
+      {
+        atomId: "navigating-the-app",
+        blockId: "b-123456789abc",
+        number: 54,
+        state: "open",
+        ready: false,
+        awaitingCarl: false,
+        awaitingAgent: true,
+        targetAtom: {
+          id: "navigating-the-app",
+          title: "Navigating the app",
+          hubs: ["getting-oriented"],
+          articles: ["getting-started"],
+        },
+        annotation: {
+          atomId: "navigating-the-app",
+          blockId: "b-123456789abc",
+          type: "fix-this",
+        },
+      },
+    ],
+  };
+  const mounted = await mountReviewHierarchy(
+    "http://127.0.0.1:8767/atom.html?id=first-open&hub=getting-oriented&review=1",
+    [
+      '<div id="help-shell" class="help-shell has-outline">',
+      '<aside id="outline-rail"><ul class="help-outline">',
+      '<li><a href="atom.html?id=first-open&hub=getting-oriented">First open</a></li>',
+      "</ul></aside>",
+      '<main id="main"><h1>First open</h1></main></div>',
+    ].join(""),
+    true,
+    reviewedDashboard
+  );
+  const link = await waitFor(
+    () => mounted.window.document.querySelector(
+      '.help-outline a.review-new-content-item[href*="navigating-the-app"]'
+    ),
+    "Reviewed+waiting atom missing from hub outline"
+  );
+  assert.ok(
+    link.querySelector('.review-eye-status[data-phase="waiting-agent"]'),
+    "After Mark reviewed, outline must show Waiting for agent while Fix this are open"
+  );
+  assert.equal(
+    link.querySelector('.review-eye-status[data-phase="needs-review"]'),
+    null
+  );
+  assert.equal(link.querySelector(".review-alert-badge"), null);
+  mounted.dom.window.close();
+});
+
 test("new-atom landing hydrates After body without stuck loading shell", async () => {
   const fixture = fixtures.newAtom;
   const url = "http://127.0.0.1:8767/atom.html?id=navigating-the-app&review=1&issue=16";
@@ -1735,7 +1818,7 @@ test("open awaiting-agent comments get in-context marks with scoped Open thread"
   mounted.dom.window.close();
 });
 
-test("Browse all lists every thread; Create thread leaves a mark and opens scoped drawer", async () => {
+test("Browse all lists every thread; Create thread leaves a mark and closes composer with toast", async () => {
   const mounted = await mountAtomReview({ threads: [], lagItemAfterCreate: true });
   const { window } = mounted;
   const browse = await waitFor(
@@ -1804,6 +1887,10 @@ test("Browse all lists every thread; Create thread leaves a mark and opens scope
     new window.Event("submit", { bubbles: true, cancelable: true })
   );
   await waitFor(
+    () => window.document.querySelector(".review-composer") === null,
+    "Composer did not close immediately on create"
+  );
+  await waitFor(
     () => mounted.requests.some((entry) => entry.action === "create-thread"),
     "Create thread request was not sent"
   );
@@ -1813,16 +1900,16 @@ test("Browse all lists every thread; Create thread leaves a mark and opens scope
   );
   assert.ok(mark);
   assert.equal(window.document.querySelectorAll(".review-anchor-marker").length, 0);
-  const drawer = await waitFor(
-    () => window.document.querySelector('.review-drawer.is-open [data-issue="77"]'),
-    "Drawer did not open on the new thread after Create thread"
-  );
-  assert.match(drawer.textContent, /Sticky marker should appear after create/);
   assert.equal(
-    window.document.querySelectorAll(".review-drawer .review-thread").length,
-    1,
-    "After create, drawer must stay scoped to the new issue"
+    window.document.querySelector(".review-drawer.is-open"),
+    null,
+    "Create thread must not open the side panel"
   );
+  const toast = await waitFor(
+    () => window.document.querySelector(".review-toast"),
+    "Create toast did not appear"
+  );
+  assert.match(toast.textContent, /Comment created|Creating comment/);
   assert.equal(window.document.querySelector(".review-composer"), null);
 
   // Lagging list refetch must not wipe the optimistic mark (no full page reload).
@@ -1833,7 +1920,7 @@ test("Browse all lists every thread; Create thread leaves a mark and opens scope
   await new Promise((resolve) => setTimeout(resolve, 40));
   assert.ok(
     window.document.querySelector('mark.review-quote-highlight[data-issue="77"]'),
-    "Optimistic quote mark must survive a lagging threads refetch without reload"
+    "Optimistic mark must survive a lagging item list refresh"
   );
   assert.equal(
     window.document.querySelector("#review-changed-or-removed"),
@@ -2422,6 +2509,11 @@ test("selection toolbar offers Replace this and applies optimistic text", async 
     "Replace composer did not close after success"
   );
   assert.equal(block.dataset.helpContentHash, "replaced-hash");
+  const toast = await waitFor(
+    () => window.document.querySelector(".review-toast"),
+    "Replace toast did not appear"
+  );
+  assert.match(toast.textContent, /Replaced/);
   mounted.dom.window.close();
 });
 

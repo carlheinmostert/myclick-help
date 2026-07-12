@@ -457,6 +457,21 @@
         targetAtom.hubs.length > 0;
       if (!atoms.has(atomId) && !isNewContent) return;
       if (isNewContent) {
+        const baseline = baselines[atomId];
+        const packAtom = atoms.get(atomId);
+        // Carl marked this After version reviewed — do not keep Needs review
+        // solely from the parent Ready / new-content thread.
+        if (
+          baseline &&
+          baseline.contentHash &&
+          (
+            (packAtom && packAtom.contentHash === baseline.contentHash) ||
+            (targetAtom && targetAtom.contentHash === baseline.contentHash) ||
+            !packAtom
+          )
+        ) {
+          return;
+        }
         actionsById.set("thread:" + thread.number + ":awaiting-carl", {
           id: "thread:" + thread.number + ":awaiting-carl",
           kind: "new-content",
