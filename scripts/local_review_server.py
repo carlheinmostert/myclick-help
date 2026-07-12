@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from anchored_replace import (  # noqa: E402
     normalize as normalize_text,
     replace_in_atom_file,
+    replace_in_diagram_alt,
 )
 WEB = ROOT / "web"
 REPO = "carlheinmostert/myclick-help"
@@ -226,13 +227,37 @@ def verify_block_hash(atom_id: str, block_id: str, content_hash: str) -> dict:
         (item for item in atom.get("blocks", []) if item.get("id") == block_id),
         None,
     )
-    if not block:
-        raise ValueError("block is not present in the current Help pack")
-    if block.get("contentHash") != content_hash:
-        raise ValueError(
-            "block content hash has drifted — refresh the page and try Replace this again"
-        )
-    return {"pack": pack, "atom": atom, "block": block}
+    if block:
+        if block.get("contentHash") != content_hash:
+            raise ValueError(
+                "block content hash has drifted — refresh the page and try Replace this again"
+            )
+        return {"pack": pack, "atom": atom, "block": block, "kind": "text"}
+    diagram = next(
+        (
+            item
+            for item in pack.get("diagrams", [])
+            if item.get("reviewBlockId") == block_id
+        ),
+        None,
+    )
+    if diagram:
+        if diagram.get("contentHash") != content_hash:
+            raise ValueError(
+                "block content hash has drifted — refresh the page and try Replace this again"
+            )
+        return {
+            "pack": pack,
+            "atom": atom,
+            "block": {
+                "id": block_id,
+                "contentHash": diagram.get("contentHash"),
+                "snapshot": diagram.get("alt") or diagram.get("id"),
+            },
+            "kind": "diagram",
+            "diagram": diagram,
+        }
+    raise ValueError("block is not present in the current Help pack")
 
 
 def rebuild_local_pack() -> dict:
@@ -248,14 +273,23 @@ def apply_local_replace(value: dict) -> dict:
     verified = verify_block_hash(
         atom_id, annotation["blockId"], annotation["contentHash"]
     )
-    del verified  # hash check is the gate; quote match happens in replace_in_atom_file
-    replace_in_atom_file(
-        atom_id,
-        annotation["quote"],
-        annotation["replacement"],
-        annotation.get("prefix") or "",
-        annotation.get("suffix") or "",
-    )
+    if verified.get("kind") == "diagram":
+        diagram = verified["diagram"]
+        replace_in_diagram_alt(
+            diagram["id"],
+            annotation["quote"],
+            annotation["replacement"],
+            annotation.get("prefix") or "",
+            annotation.get("suffix") or "",
+        )
+    else:
+        replace_in_atom_file(
+            atom_id,
+            annotation["quote"],
+            annotation["replacement"],
+            annotation.get("prefix") or "",
+            annotation.get("suffix") or "",
+        )
     pack = rebuild_local_pack()
     atom = next((item for item in pack.get("atoms", []) if item.get("id") == atom_id), None)
     if not atom:
@@ -264,8 +298,24 @@ def apply_local_replace(value: dict) -> dict:
         (item for item in atom.get("blocks", []) if item.get("id") == annotation["blockId"]),
         None,
     )
+    diagram_out = None
+    if verified.get("kind") == "diagram":
+        diagram_out = next(
+            (
+                item
+                for item in pack.get("diagrams", [])
+                if item.get("reviewBlockId") == annotation["blockId"]
+            ),
+            None,
+        )
+        if diagram_out:
+            block = {
+                "id": annotation["blockId"],
+                "contentHash": diagram_out.get("contentHash"),
+                "snapshot": diagram_out.get("alt") or diagram_out.get("id"),
+            }
     # Block id may churn if the paragraph changed enough; prefer same id, else report atom.
-    return {
+    result = {
         "annotation": annotation,
         "packVersion": pack.get("version"),
         "atom": {
@@ -280,6 +330,14 @@ def apply_local_replace(value: dict) -> dict:
         "afterQuote": normalize_text(annotation["replacement"]),
         "appliedLocally": True,
     }
+    if diagram_out:
+        result["diagram"] = {
+            "id": diagram_out.get("id"),
+            "alt": diagram_out.get("alt"),
+            "reviewBlockId": diagram_out.get("reviewBlockId"),
+            "contentHash": diagram_out.get("contentHash"),
+        }
+    return result
 
 
 def comparison_child_annotation(value: dict, comparison: dict) -> dict:

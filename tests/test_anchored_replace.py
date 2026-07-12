@@ -67,6 +67,28 @@ class AnchoredReplaceTests(unittest.TestCase):
             self.assertNotIn("every active Click", updated)
             self.assertEqual(result["afterQuote"], "every trusted Click")
 
+    def test_replace_in_diagram_alt(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            diagrams = Path(tmp) / "assets" / "diagrams"
+            diagrams.mkdir(parents=True)
+            path = diagrams / "demo.hotspots.yaml"
+            path.write_text(
+                'alt: "A Click groups people and a recognition roster."\n'
+                "diagramId: demo\n"
+                "hotspots: []\n",
+                encoding="utf-8",
+            )
+            with mock.patch.object(anchored_replace, "ROOT", Path(tmp)):
+                result = anchored_replace.replace_in_diagram_alt(
+                    "demo",
+                    "recognition roster",
+                    "trusted roster",
+                )
+            updated = path.read_text(encoding="utf-8")
+            self.assertIn("trusted roster", updated)
+            self.assertNotIn("recognition roster", updated)
+            self.assertEqual(result["afterQuote"], "trusted roster")
+
 
 if __name__ == "__main__":
     unittest.main()

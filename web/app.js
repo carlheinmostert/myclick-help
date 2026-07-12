@@ -647,6 +647,9 @@
     wrap.setAttribute("data-help-block-id", diagram.reviewBlockId || "");
     wrap.setAttribute("data-help-content-hash", diagram.contentHash || "");
     wrap.setAttribute("data-help-media-identity", "diagram:" + diagram.id);
+    const captionText =
+      diagram.alt || "Interactive diagram — tap a region for a related topic.";
+    wrap.setAttribute("data-review-snapshot", captionText);
     const svg = sanitizeSvgMarkup(diagram.svg);
     if (svg) wrap.appendChild(svg);
     (diagram.hotspots || []).forEach(function (hs) {
@@ -670,8 +673,8 @@
     });
     const cap = document.createElement("p");
     cap.className = "diagram-caption";
-    cap.textContent =
-      diagram.alt || "Interactive diagram — tap a region for a related topic.";
+    cap.setAttribute("data-help-media-caption", "1");
+    cap.textContent = captionText;
     const frag = document.createDocumentFragment();
     frag.appendChild(wrap);
     frag.appendChild(cap);

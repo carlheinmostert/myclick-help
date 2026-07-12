@@ -184,3 +184,55 @@ def replace_in_atom_file(
         "beforeQuote": normalize(quote),
         "afterQuote": normalize(replacement),
     }
+
+
+_DIAGRAM_ALT_RE = re.compile(
+    r'^(?P<head>alt:\s*)(?P<q>["\'])(?P<alt>.*?)(?P=q)\s*$',
+    re.MULTILINE,
+)
+
+
+def diagram_hotspots_path(diagram_id: str) -> Path:
+    path = ROOT / "assets" / "diagrams" / f"{diagram_id}.hotspots.yaml"
+    if not path.is_file():
+        raise ValueError(f"diagram hotspots not found: {diagram_id}")
+    return path
+
+
+def replace_in_diagram_alt(
+    diagram_id: str,
+    quote: str,
+    replacement: str,
+    prefix: str = "",
+    suffix: str = "",
+) -> dict:
+    """Edit the quoted `alt` caption in assets/diagrams/<id>.hotspots.yaml."""
+    path = diagram_hotspots_path(diagram_id)
+    original = path.read_text(encoding="utf-8")
+    match = _DIAGRAM_ALT_RE.search(original)
+    if not match:
+        raise ValueError("diagram hotspots missing a quoted alt caption")
+    alt = match.group("alt")
+    updated_alt = apply_anchored_replace(alt, quote, replacement, prefix, suffix)
+    orig_q = match.group("q")
+    if orig_q == '"' and '"' not in updated_alt:
+        q = '"'
+    elif orig_q == "'" and "'" not in updated_alt:
+        q = "'"
+    elif '"' not in updated_alt:
+        q = '"'
+    elif "'" not in updated_alt:
+        q = "'"
+    else:
+        raise ValueError("replacement would break the diagram caption quoting")
+    line = f"{match.group('head')}{q}{updated_alt}{q}"
+    updated = original[: match.start()] + line + original[match.end() :]
+    if updated == original:
+        raise ValueError("replacement did not change the diagram caption")
+    path.write_text(updated, encoding="utf-8")
+    return {
+        "diagramId": diagram_id,
+        "path": str(path.relative_to(ROOT)),
+        "beforeQuote": normalize(quote),
+        "afterQuote": normalize(replacement),
+    }

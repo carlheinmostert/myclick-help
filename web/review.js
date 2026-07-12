@@ -343,13 +343,14 @@
       });
       wrap.appendChild(btn);
     });
+    const captionText = diagram.alt ||
+      "Interactive diagram — tap a region for a related topic.";
+    wrap.dataset.reviewSnapshot = Core.normalize(captionText);
+    const caption = el("p", "diagram-caption", captionText);
+    caption.setAttribute("data-help-media-caption", "1");
     const frag = document.createDocumentFragment();
     frag.appendChild(wrap);
-    frag.appendChild(el(
-      "p",
-      "diagram-caption",
-      diagram.alt || "Interactive diagram — tap a region for a related topic."
-    ));
+    frag.appendChild(caption);
     return frag;
   }
 
@@ -2054,6 +2055,41 @@
     }
   }
 
+  // Captions sit beside media hosts (not inside [data-help-block-id]).
+  // Resolve them to the same durable media block used by Fix/Discuss/Replace.
+  function mediaCaptionSelector() {
+    return [
+      ".diagram-caption",
+      "figcaption",
+      ".media-caption",
+      ".image-caption",
+      "[data-help-media-caption]",
+    ].join(",");
+  }
+
+  function reviewTargetFromOrigin(origin) {
+    if (!origin || typeof origin.closest !== "function") {
+      return { block: null, caption: null };
+    }
+    const caption = origin.closest(mediaCaptionSelector());
+    if (caption) {
+      let host = null;
+      const prev = caption.previousElementSibling;
+      if (prev && prev.hasAttribute("data-help-block-id")) host = prev;
+      if (!host && caption.parentElement) {
+        host = caption.parentElement.querySelector(
+          "[data-help-block-id][data-help-media-identity]"
+        );
+      }
+      if (!host) host = caption.closest("[data-help-block-id]");
+      return { block: host, caption: caption };
+    }
+    return {
+      block: origin.closest("[data-help-block-id]"),
+      caption: null,
+    };
+  }
+
   function bindReviewRoot(root) {
     if (!root || !Core.privateReviewActive(state.session, state.enabled)) return;
     root.querySelectorAll("[data-help-block-id]").forEach(function (block) {
@@ -2067,6 +2103,11 @@
         block.classList.contains("diagram-wrap") ||
         block.classList.contains("concept-icon");
       if (!isMedia) return;
+      if (!block.dataset.reviewSnapshot) {
+        block.dataset.reviewSnapshot = Core.normalize(
+          block.getAttribute("aria-label") || ""
+        ) || mediaIdentity;
+      }
       const label = block.getAttribute("aria-label") ||
         (mediaIdentity ? mediaIdentity.replace(/^[^:]+:/, "") : "this media");
       const button = el("button", "review-block-comment review-media-comment", "Comment");
@@ -2107,11 +2148,14 @@
         (selection.anchorNode.nodeType === Node.ELEMENT_NODE
           ? selection.anchorNode
           : selection.anchorNode.parentElement);
-      const block = origin && origin.closest("[data-help-block-id]");
+      const target = reviewTargetFromOrigin(origin);
+      const block = target.block;
+      const caption = target.caption;
       const trusted = block &&
         block.dataset.helpReviewControl === "1" &&
         !block.closest(".review-comparison-before");
       const snapshot = trusted && (
+        (caption && Core.normalize(caption.textContent)) ||
         block.dataset.reviewSnapshot ||
         Core.normalize(block.textContent)
       );
@@ -2141,10 +2185,14 @@
         );
         button.addEventListener("click", function () {
           state.composerAnchorRect = toolbar.getBoundingClientRect();
+          const payload = Object.assign(anchor, {
+            type: type,
+            captionEl: caption || null,
+          });
           if (type === "replace-this") {
-            openReplaceComposer(block, Object.assign(anchor, { type: type }));
+            openReplaceComposer(block, payload);
           } else {
-            openComposer(block, Object.assign(anchor, { type: type }));
+            openComposer(block, payload);
           }
           toolbar.hidden = true;
         });
@@ -2363,7 +2411,11 @@
       const originalLabelText = submit.textContent;
       submit.textContent = "Replacing…";
       const contentHashBefore = block.dataset.helpContentHash || "";
-      const snapshotBefore = block.dataset.reviewSnapshot ||
+      const editTarget = (selected && selected.captionEl) || block;
+      const snapshotBefore = (selected && selected.captionEl
+        ? Core.normalize(selected.captionEl.textContent)
+        : null) ||
+        block.dataset.reviewSnapshot ||
         Core.normalize(block.textContent);
       const atomSnapBefore = currentAtomSnapshot();
       // Unpin the selection highlight before editing — pinned source wrappers
@@ -2372,14 +2424,20 @@
       let optimisticOk = false;
       try {
         Core.replaceQuoteInBlock(
-          block,
+          editTarget,
           quote,
           replacement,
           (selected && selected.prefix) || "",
           (selected && selected.suffix) || ""
         );
         optimisticOk = true;
-        block.dataset.reviewSnapshot = Core.normalize(block.textContent);
+        const nextSnapshot = selected && selected.captionEl
+          ? Core.normalize(selected.captionEl.textContent)
+          : Core.normalize(editTarget.textContent);
+        block.dataset.reviewSnapshot = nextSnapshot;
+        if (selected && selected.captionEl) {
+          block.setAttribute("aria-label", nextSnapshot);
+        }
       } catch (error) {
         submit.disabled = false;
         submit.textContent = originalLabelText;
@@ -2395,6 +2453,7 @@
         suffix: (selected && selected.suffix) || "",
         packVersion: state.pack.version,
         contentHash: contentHashBefore,
+        // Replace this stays text-selection only — never send mediaIdentity.
         mediaIdentity: "",
         originalSnapshot: snapshotBefore,
         atomSnapshot: atomSnapBefore,
@@ -2413,6 +2472,19 @@
             });
             if (match && match.contentHash) {
               block.dataset.helpContentHash = match.contentHash;
+            }
+          }
+          if (result && result.diagram && state.pack && Array.isArray(state.pack.diagrams)) {
+            const diagramIndex = state.pack.diagrams.findIndex(function (item) {
+              return item.id === result.diagram.id ||
+                item.reviewBlockId === block.dataset.helpBlockId;
+            });
+            if (diagramIndex >= 0) {
+              state.pack.diagrams[diagramIndex] = Object.assign(
+                {},
+                state.pack.diagrams[diagramIndex],
+                result.diagram
+              );
             }
           }
           if (result && result.atom && state.pack) {
@@ -2442,13 +2514,19 @@
           if (optimisticOk) {
             try {
               Core.replaceQuoteInBlock(
-                block,
+                editTarget,
                 replacement,
                 quote,
                 (selected && selected.prefix) || "",
                 (selected && selected.suffix) || ""
               );
-              block.dataset.reviewSnapshot = Core.normalize(block.textContent);
+              const rolled = selected && selected.captionEl
+                ? Core.normalize(selected.captionEl.textContent)
+                : Core.normalize(editTarget.textContent);
+              block.dataset.reviewSnapshot = rolled;
+              if (selected && selected.captionEl) {
+                block.setAttribute("aria-label", rolled);
+              }
             } catch (_rollback) {
               // Leave optimistic text; fail loud on the API error.
             }

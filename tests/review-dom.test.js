@@ -566,16 +566,33 @@ test("plain text is selection-first while durable diagrams keep contextual comme
   assert.equal(diagramComment.getAttribute("aria-label"), "Comment on App navigation ring");
   assert.equal(diagramComment.tabIndex, 0);
 
+  const caption = after.querySelector(".diagram-caption");
+  assert.ok(caption, "diagram caption must render");
+  assert.equal(caption.textContent.trim(), "App navigation ring");
+  const captionText = caption.firstChild;
+  const captionRange = window.document.createRange();
+  captionRange.setStart(captionText, 0);
+  captionRange.setEnd(captionText, "App navigation".length);
+  captionRange.getBoundingClientRect = () => ({ left: 60, bottom: 110 });
+  const selection = window.getSelection();
+  selection.removeAllRanges();
+  selection.addRange(captionRange);
+  window.document.dispatchEvent(new window.Event("selectionchange"));
+  const toolbar = window.document.querySelector(".review-selection-toolbar");
+  assert.equal(toolbar.hidden, false, "selecting a diagram caption must open the toolbar");
+  assert.deepEqual(
+    Array.from(toolbar.querySelectorAll("button")).map((button) => button.textContent),
+    ["Fix this", "Discuss this"]
+  );
+
   const text = after.querySelector('[data-help-block-id="b-newatom000001"]').firstChild;
   const range = window.document.createRange();
   range.setStart(text, 4);
   range.setEnd(text, 15);
   range.getBoundingClientRect = () => ({ left: 50, bottom: 90 });
-  const selection = window.getSelection();
   selection.removeAllRanges();
   selection.addRange(range);
   window.document.dispatchEvent(new window.Event("selectionchange"));
-  const toolbar = window.document.querySelector(".review-selection-toolbar");
   assert.equal(toolbar.hidden, false);
   assert.deepEqual(
     Array.from(toolbar.querySelectorAll("button")).map((button) => button.textContent),
