@@ -489,11 +489,12 @@
     template.innerHTML = String(atom.bodyHtml || "");
     const allowedTags = new Set([
       "P", "H1", "H2", "H3", "UL", "OL", "LI", "STRONG", "EM", "CODE",
-      "A", "SPAN", "TABLE", "THEAD", "TBODY", "TR", "TH", "TD",
+      "A", "SPAN", "TABLE", "THEAD", "TBODY", "TR", "TH", "TD", "DIV",
     ]);
     const allowedAttributes = new Set([
       "class", "href", "data-help-block-id", "data-help-content-hash",
       "data-glossary-id", "data-glossary-label", "data-icon-id",
+      "data-diagram-id",
       "role", "tabindex", "aria-expanded", "aria-label",
     ]);
     Array.from(template.content.querySelectorAll("*")).forEach(function (node) {
@@ -506,7 +507,7 @@
       });
       if (node.hasAttribute("class")) {
         const classes = Array.from(node.classList).filter(function (name) {
-          return ["help-table", "glossary-term"].includes(name);
+          return ["help-table", "glossary-term", "help-diagram-mount"].includes(name);
         });
         node.className = classes.join(" ");
       }
@@ -536,17 +537,35 @@
     const diagrams = snapshot.diagramSnapshots && snapshot.diagramSnapshots.length
       ? snapshot.diagramSnapshots
       : (snapshot.diagramSnapshot ? [snapshot.diagramSnapshot] : []);
+    const body = el("div", "help-prose");
+    body.appendChild(safeAtomFragment(snapshot));
+    const mounted = {};
+    body.querySelectorAll(".help-diagram-mount[data-diagram-id]").forEach(function (mount) {
+      const diagramId = mount.getAttribute("data-diagram-id");
+      const diagramSnapshot = diagrams.find(function (item) {
+        return item && item.id === diagramId;
+      });
+      if (!diagramSnapshot) return;
+      const note = el(
+        "p",
+        "review-comparison-diagram-note",
+        "Diagram: " + (diagramSnapshot.alt || diagramSnapshot.id)
+      );
+      note.setAttribute("role", "img");
+      note.setAttribute("data-help-media-identity", "diagram:" + diagramSnapshot.id);
+      mount.replaceWith(note);
+      mounted[diagramId] = true;
+    });
     diagrams.forEach(function (diagramSnapshot) {
+      if (!diagramSnapshot || mounted[diagramSnapshot.id]) return;
       const diagram = el(
         "p",
         "review-comparison-diagram-note",
         "Diagram: " + (diagramSnapshot.alt || diagramSnapshot.id)
       );
       diagram.setAttribute("role", "img");
-      article.appendChild(diagram);
+      article.insertBefore(diagram, body);
     });
-    const body = el("div", "help-prose");
-    body.appendChild(safeAtomFragment(snapshot));
     article.appendChild(body);
     if (window.HelpApp && window.HelpApp._test && window.HelpApp._test.bindGlossary) {
       window.HelpApp._test.bindGlossary(body);
