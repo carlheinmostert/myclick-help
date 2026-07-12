@@ -2156,13 +2156,41 @@
     if (state.selectionBound) return;
     state.selectionBound = true;
 
-    function refreshToolbar() {
-      if (!state.enabled) return;
+    function nodeFromEventTarget(target) {
+      if (!target) return null;
+      if (target.nodeType === Node.ELEMENT_NODE) return target;
+      return target.parentElement || null;
+    }
+
+    function refreshToolbar(event) {
+      if (!state.enabled) {
+        toolbar.hidden = true;
+        toolbar.textContent = "";
+        return;
+      }
       const selection = getSelection();
-      const origin = selection && selection.anchorNode &&
+      let origin = selection && selection.anchorNode &&
         (selection.anchorNode.nodeType === Node.ELEMENT_NODE
           ? selection.anchorNode
           : selection.anchorNode.parentElement);
+      // mouseup on SVG <text> can leave a useless/empty Selection in WebKit —
+      // fall back to the event target so picture-label drags still resolve.
+      if (event && event.type === "mouseup") {
+        const eventOrigin = nodeFromEventTarget(event.target);
+        const eventTarget = reviewTargetFromOrigin(eventOrigin);
+        const selectionTarget = reviewTargetFromOrigin(origin);
+        if (eventTarget.block && (
+          !selectionTarget.block ||
+          eventTarget.caption ||
+          (eventOrigin && eventOrigin.closest && (
+            eventOrigin.closest("text") ||
+            (eventOrigin.namespaceURI === "http://www.w3.org/2000/svg" &&
+              eventOrigin.tagName === "text")
+          ))
+        )) {
+          origin = eventOrigin || origin;
+        }
+      }
       const target = reviewTargetFromOrigin(origin);
       const block = target.block;
       const caption = target.caption;
@@ -2174,12 +2202,30 @@
         block.dataset.reviewSnapshot ||
         Core.normalize(block.textContent)
       );
-      let anchor = trusted && Core.captureQuote(selection.toString(), snapshot);
+      const selectedText = selection ? selection.toString() : "";
+      let anchor = trusted && Core.captureQuote(selectedText, snapshot);
       // SVG whiteboard labels often select text that is not a substring of the
       // HTML caption snapshot. Fall back to the full caption so the toolbar
       // still opens for Fix/Discuss/Replace against the durable caption.
-      if (!anchor && trusted && snapshot && selection && !selection.isCollapsed &&
-          (caption || block.dataset.helpMediaIdentity)) {
+      const inMedia = Boolean(
+        caption || (block && block.dataset.helpMediaIdentity)
+      );
+      const eventEl = event && event.type === "mouseup"
+        ? nodeFromEventTarget(event.target)
+        : null;
+      const eventOnPictureText = Boolean(
+        eventEl && (
+          (eventEl.closest && eventEl.closest(
+            ".diagram-caption, figcaption, [data-help-media-caption], text"
+          )) ||
+          (eventEl.tagName === "text" &&
+            eventEl.namespaceURI === "http://www.w3.org/2000/svg")
+        )
+      );
+      const mediaSelection = inMedia && selection && (
+        !selection.isCollapsed || eventOnPictureText
+      );
+      if (!anchor && trusted && snapshot && mediaSelection) {
         anchor = Core.captureQuote(snapshot, snapshot);
       }
       if (!anchor && toolbar.dataset.interacting === "1") return;
@@ -2220,9 +2266,21 @@
         });
         toolbar.appendChild(button);
       });
-      const range = selection.rangeCount
-        ? selection.getRangeAt(0).getBoundingClientRect()
-        : { left: 8, bottom: 48 };
+      let range = { left: 8, bottom: 48 };
+      if (selection && selection.rangeCount) {
+        const rect = selection.getRangeAt(0).getBoundingClientRect();
+        if (rect && (rect.width || rect.height || rect.bottom || rect.left)) {
+          range = rect;
+        } else if (caption) {
+          range = caption.getBoundingClientRect();
+        } else if (block) {
+          range = block.getBoundingClientRect();
+        }
+      } else if (caption) {
+        range = caption.getBoundingClientRect();
+      } else if (block) {
+        range = block.getBoundingClientRect();
+      }
       toolbar.style.position = "fixed";
       toolbar.style.left = Math.max(8, Math.min(innerWidth - 320, range.left || 8)) + "px";
       toolbar.style.top = Math.max(8, Math.min(innerHeight - 56, (range.bottom || 40) + 8)) + "px";
@@ -2230,7 +2288,8 @@
     }
 
     document.addEventListener("selectionchange", refreshToolbar);
-    // Safari / some WebKit builds under-fire selectionchange for figcaption.
+    // Safari / some WebKit builds under-fire selectionchange for figcaption /
+    // SVG text — mouseup carries the event target for picture-label drags.
     document.addEventListener("mouseup", refreshToolbar);
     document.addEventListener("keyup", refreshToolbar);
   }
@@ -3135,6 +3194,11 @@
     document.querySelectorAll(".review-changed").forEach(function (node) {
       node.classList.remove("review-changed");
     });
+    const toolbar = document.querySelector(".review-selection-toolbar");
+    if (toolbar) {
+      toolbar.hidden = true;
+      toolbar.textContent = "";
+    }
   }
 
   function activate() {

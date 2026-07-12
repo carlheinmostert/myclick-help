@@ -2410,5 +2410,42 @@ test("atom page diagram figcaption selection opens Fix/Discuss/Replace toolbar",
   window.document.dispatchEvent(new window.MouseEvent("mouseup", { bubbles: true }));
   assert.equal(toolbar.hidden, false, "mouseup must refresh the selection toolbar");
 
+  // SVG whiteboard label (“picture caption” text) maps to the durable HTML caption.
+  selection.removeAllRanges();
+  toolbar.hidden = true;
+  const svgLabel = figure.querySelector("svg text");
+  assert.ok(svgLabel, "whiteboard must include selectable SVG text");
+  const svgTextNode = svgLabel.firstChild;
+  assert.ok(svgTextNode, "SVG text label must have a text node");
+  const svgRange = window.document.createRange();
+  svgRange.setStart(svgTextNode, 0);
+  svgRange.setEnd(svgTextNode, Math.min(4, svgTextNode.length || 4));
+  try {
+    svgRange.getBoundingClientRect = () => ({
+      left: 80, bottom: 220, top: 200, right: 140, width: 60, height: 20,
+    });
+  } catch (_error) {
+    // jsdom ranges may be sealed; positioning is best-effort for the test.
+  }
+  selection.addRange(svgRange);
+  window.document.dispatchEvent(new window.Event("selectionchange"));
+  let svgToolbar = window.document.querySelector(".review-selection-toolbar");
+  if (!svgToolbar || svgToolbar.hidden) {
+    svgLabel.dispatchEvent(
+      new window.MouseEvent("mouseup", { bubbles: true, cancelable: true })
+    );
+  }
+  svgToolbar = await waitFor(
+    () => {
+      const node = window.document.querySelector(".review-selection-toolbar");
+      return node && !node.hidden ? node : null;
+    },
+    "SVG picture-label selection did not open the toolbar"
+  );
+  assert.deepEqual(
+    Array.from(svgToolbar.querySelectorAll("button")).map((button) => button.textContent),
+    ["Fix this", "Discuss this", "Replace this"]
+  );
+
   mounted.dom.window.close();
 });

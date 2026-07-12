@@ -738,13 +738,21 @@ button:focus-visible {
   height: auto;
 }
 
-/* Whiteboard SVG labels are not reliable Selection targets — caption is. */
+/* Whiteboard shapes stay non-selectable; SVG <text> labels are selectable so
+   “picture caption” drags still open Review (mapped to the durable HTML caption). */
 .diagram-figure svg,
 .diagram-figure svg *,
 .diagram-wrap svg,
 .diagram-wrap svg * {
   -webkit-user-select: none;
   user-select: none;
+}
+
+.diagram-figure svg text,
+.diagram-wrap svg text {
+  -webkit-user-select: text;
+  user-select: text;
+  cursor: text;
 }
 
 .diagram-hotspot {
@@ -760,6 +768,11 @@ button:focus-visible {
 .diagram-hotspot:focus-visible {
   border-color: var(--help-accent);
   background: var(--help-accent-soft);
+}
+
+/* In Review Mode, hotspots must not steal caption / SVG-label selection drags. */
+.review-mode .diagram-hotspot {
+  pointer-events: none;
 }
 
 .diagram-caption {
