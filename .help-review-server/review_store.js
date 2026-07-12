@@ -604,6 +604,14 @@ async function createThread(token, annotation, requester) {
       // Thread creation still succeeded; discuss queue is best-effort.
     }
   }
+  // Fix this / Discuss this / Replace this enter In review (Your turn).
+  if (value.atomId) {
+    try {
+      await ensureInReview(token, value.atomId, requester || { login: "reviewer" }, "your-turn");
+    } catch (_) {
+      // Lifecycle write is best-effort; the issue itself is durable.
+    }
+  }
   return issue;
 }
 
@@ -945,13 +953,129 @@ async function findBaselineIssue(token) {
 }
 
 function parseBaselines(issue) {
-  if (!issue) return { schemaVersion: 1, atoms: {} };
+  if (!issue) return { schemaVersion: 2, atoms: {} };
   try {
     const value = JSON.parse(issue.body || "");
-    return value.schemaVersion === 1 && value.atoms ? value : { schemaVersion: 1, atoms: {} };
+    if (!value || typeof value !== "object" || !value.atoms) {
+      return { schemaVersion: 2, atoms: {} };
+    }
+    return {
+      schemaVersion: 2,
+      atoms: value.atoms,
+    };
   } catch (_) {
-    return { schemaVersion: 1, atoms: {} };
+    return { schemaVersion: 2, atoms: {} };
   }
+}
+
+async function writeBaselines(token, data, existingIssue) {
+  await ensureLabels(token);
+  const body = JSON.stringify(data, null, 2);
+  if (existingIssue) {
+    await github(token, "/repos/" + REPO + "/issues/" + existingIssue.number, {
+      method: "PATCH",
+      body: { body },
+    });
+    return existingIssue;
+  }
+  return github(token, "/repos/" + REPO + "/issues", {
+    method: "POST",
+    body: {
+      title: "[Help review] Reviewer baselines",
+      body,
+      labels: [LABELS.system],
+    },
+  });
+}
+
+function lifecyclePatch(existing, patch, reviewer) {
+  const next = Object.assign({}, existing || {});
+  Object.keys(patch || {}).forEach((key) => {
+    if (patch[key] !== undefined) next[key] = patch[key];
+  });
+  next.updatedAt = new Date().toISOString();
+  if (reviewer && reviewer.login) next.reviewer = reviewer.login;
+  if (next.status === "in-review") {
+    next.turn = next.turn === "waiting-for-agent" ? "waiting-for-agent" : "your-turn";
+  } else {
+    next.turn = null;
+  }
+  return next;
+}
+
+async function upsertAtomLifecycle(token, atomId, patch, reviewer) {
+  invalidateReviewCaches();
+  if (!ID.test(atomId)) throw new Error("invalid atomId");
+  const issue = await findBaselineIssue(token);
+  const data = parseBaselines(issue);
+  data.schemaVersion = 2;
+  data.atoms[atomId] = lifecyclePatch(data.atoms[atomId], Object.assign({ atomId }, patch), reviewer);
+  await writeBaselines(token, data, issue);
+  return data.atoms[atomId];
+}
+
+async function ensureInReview(token, atomId, reviewer, turn) {
+  if (!atomId || !ID.test(atomId)) return null;
+  const issue = await findBaselineIssue(token);
+  const data = parseBaselines(issue);
+  const existing = data.atoms[atomId] || {};
+  if (existing.status === "in-review") {
+    // Stay in review; do not leave. Only promote turn to your-turn if unset.
+    if (!existing.turn) {
+      return upsertAtomLifecycle(token, atomId, {
+        status: "in-review",
+        turn: turn || "your-turn",
+      }, reviewer);
+    }
+    return existing;
+  }
+  return upsertAtomLifecycle(token, atomId, {
+    status: "in-review",
+    turn: turn || "your-turn",
+  }, reviewer);
+}
+
+async function startReview(token, input, reviewer) {
+  const atomId = cleanString(input && input.atomId, 128, true);
+  if (!ID.test(atomId)) throw new Error("invalid atomId");
+  return upsertAtomLifecycle(token, atomId, {
+    status: "in-review",
+    turn: "your-turn",
+    packVersion: input.packVersion ? cleanString(input.packVersion, 32, false) : undefined,
+    contentHash: input.contentHash && HASH.test(input.contentHash) ? input.contentHash : undefined,
+  }, reviewer);
+}
+
+async function approveAtom(token, input, reviewer) {
+  invalidateReviewCaches();
+  const baseline = validateBaseline(input);
+  const compositionId = "atom:" + baseline.atomId;
+  const threads = await listThreadSummaries(token, compositionId);
+  const blocking = threads.filter((thread) => {
+    if (thread.state === "closed") return false;
+    const type = thread.annotation && thread.annotation.type;
+    if (type === "discuss-this" || type === "replace-this") return false;
+    return type === "fix-this" || !type;
+  });
+  if (blocking.length) {
+    const error = new Error(
+      "Resolve or delete open Fix this / Ready threads before Approve. Discuss may remain."
+    );
+    error.status = 409;
+    throw error;
+  }
+  const issue = await findBaselineIssue(token);
+  const data = parseBaselines(issue);
+  data.schemaVersion = 2;
+  data.atoms[baseline.atomId] = Object.assign({}, baseline, {
+    status: "approved",
+    turn: null,
+    approvedAt: new Date().toISOString(),
+    reviewer: reviewer.login,
+    updatedAt: new Date().toISOString(),
+  });
+  await writeBaselines(token, data, issue);
+  return data.atoms[baseline.atomId];
 }
 
 async function getBaseline(token, atomId) {
@@ -1033,28 +1157,8 @@ async function dashboard(token, allowedHubIds) {
 }
 
 async function markReviewed(token, input, reviewer) {
-  invalidateReviewCaches();
-  const baseline = validateBaseline(input);
-  await ensureLabels(token);
-  const issue = await findBaselineIssue(token);
-  const data = parseBaselines(issue);
-  data.atoms[baseline.atomId] = Object.assign({}, baseline, { reviewer: reviewer.login });
-  if (issue) {
-    await github(token, "/repos/" + REPO + "/issues/" + issue.number, {
-      method: "PATCH",
-      body: { body: JSON.stringify(data, null, 2) },
-    });
-  } else {
-    await github(token, "/repos/" + REPO + "/issues", {
-      method: "POST",
-      body: {
-        title: "[Help review] Reviewer baselines",
-        body: JSON.stringify(data, null, 2),
-        labels: [LABELS.system],
-      },
-    });
-  }
-  return data.atoms[baseline.atomId];
+  // Legacy alias — Approve in the locked lifecycle.
+  return approveAtom(token, input, reviewer);
 }
 
 async function findWorkflowIssue(token) {
@@ -1251,6 +1355,14 @@ async function requestBuild(token, atomId, requester) {
     message: "Queued for agent",
   });
   const saved = await appendWorkflowRequest(token, request);
+  try {
+    await upsertAtomLifecycle(token, cleanAtom, {
+      status: "in-review",
+      turn: "waiting-for-agent",
+    }, requester);
+  } catch (_) {
+    // Build queue is durable even if lifecycle write fails.
+  }
   for (const number of saved.issueNumbers) {
     await github(token, "/repos/" + REPO + "/issues/" + number + "/comments", {
       method: "POST",
@@ -1421,6 +1533,10 @@ module.exports = {
   getBaseline,
   dashboard,
   markReviewed,
+  startReview,
+  approveAtom,
+  ensureInReview,
+  upsertAtomLifecycle,
   loadWorkflowRequests,
   saveWorkflowRequests,
   promoteDiscussToFix,

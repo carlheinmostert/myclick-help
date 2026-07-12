@@ -808,8 +808,8 @@ test("two-panel hub and path outlines inject new topics with review-state icons"
   );
   assert.match(hubLink.textContent, /Navigating the app/);
   assert.ok(
-    hubLink.querySelector('.review-eye-status[data-phase="needs-review"]'),
-    "Needs-review icon missing on injected hub outline row"
+    hubLink.querySelector('.review-eye-status[data-phase="your-turn"], .review-eye-status[data-phase="require-review"]'),
+    "Require review / Your turn icon missing on injected hub outline row"
   );
   assert.ok(
     hubAtom.window.document.querySelector(
@@ -840,7 +840,7 @@ test("two-panel hub and path outlines inject new topics with review-state icons"
   );
   assert.match(pathLink.getAttribute("href") || "", /article=getting-started/);
   assert.ok(
-    pathLink.querySelector('.review-eye-status[data-phase="needs-review"]')
+    pathLink.querySelector('.review-eye-status[data-phase="your-turn"], .review-eye-status[data-phase="require-review"]')
   );
   pathAtom.dom.window.close();
 });
@@ -892,37 +892,18 @@ test("waiting-for-agent preview atom stays in hub outline without Ready badge", 
   mounted.dom.window.close();
 });
 
-test("Mark reviewed on new atom with open Fix this shows Waiting for agent", async () => {
+test("In review Waiting for agent shows on outline when Fix this await agent", async () => {
   const reviewedDashboard = {
     baselines: {
       "navigating-the-app": {
         atomId: "navigating-the-app",
+        status: "in-review",
+        turn: "waiting-for-agent",
         contentHash: "a".repeat(64),
         blocks: [],
       },
     },
     threads: [
-      {
-        atomId: "navigating-the-app",
-        blockId: "b-123456789abc",
-        number: 16,
-        state: "open",
-        ready: true,
-        awaitingCarl: true,
-        awaitingAgent: false,
-        targetAtom: {
-          id: "navigating-the-app",
-          title: "Navigating the app",
-          hubs: ["getting-oriented"],
-          articles: ["getting-started"],
-          contentHash: "a".repeat(64),
-        },
-        annotation: {
-          atomId: "navigating-the-app",
-          blockId: "b-123456789abc",
-          type: "fix-this",
-        },
-      },
       {
         atomId: "navigating-the-app",
         blockId: "b-123456789abc",
@@ -961,14 +942,14 @@ test("Mark reviewed on new atom with open Fix this shows Waiting for agent", asy
     () => mounted.window.document.querySelector(
       '.help-outline a.review-new-content-item[href*="navigating-the-app"]'
     ),
-    "Reviewed+waiting atom missing from hub outline"
+    "In-review waiting atom missing from hub outline"
   );
   assert.ok(
     link.querySelector('.review-eye-status[data-phase="waiting-agent"]'),
-    "After Mark reviewed, outline must show Waiting for agent while Fix this are open"
+    "Outline must show Waiting for agent while In review and Fix this await the agent"
   );
   assert.equal(
-    link.querySelector('.review-eye-status[data-phase="needs-review"]'),
+    link.querySelector('.review-eye-status[data-phase="require-review"]'),
     null
   );
   assert.equal(link.querySelector(".review-alert-badge"), null);
@@ -1044,12 +1025,20 @@ test("new-atom landing hydrates After body without stuck loading shell", async (
   assert.equal(window.document.querySelector(".review-comparison"), null);
   assert.ok(window.document.querySelector(".review-atom-actions"));
   assert.ok(
-    window.document.querySelector('.review-eye-status[data-reviewed="false"]'),
-    "new atom should show not-reviewed eye"
+    window.document.querySelector('.review-eye-status[data-phase="your-turn"]'),
+    "new atom with open Ready Fix this should show In review · Your turn"
   );
   assert.match(
     window.document.querySelector(".review-atom-actions").textContent,
+    /Approve/
+  );
+  assert.doesNotMatch(
+    window.document.querySelector(".review-atom-actions").textContent,
     /Mark reviewed/
+  );
+  assert.doesNotMatch(
+    window.document.querySelector(".review-atom-actions").textContent,
+    /\bPublish\b/
   );
   assert.match(
     window.document.querySelector(".review-atom-actions").textContent,
@@ -1388,7 +1377,7 @@ test("review action controls expose title and aria-description hints", async () 
   );
   assertHint(
     doc.querySelector(".review-atom-actions .review-primary"),
-    "Save that you've reviewed this topic as it stands now."
+    "Open a review session on this topic. Does not change other topics."
   );
   const buildButton = doc.querySelector("[data-review-build]");
   assert.ok(buildButton);
@@ -1401,12 +1390,10 @@ test("review action controls expose title and aria-description hints", async () 
     buildButton.getAttribute("title"),
     "No open Fix this threads awaiting the agent on this topic."
   );
-  const publishButton = doc.querySelector("[data-review-publish]");
-  assert.ok(publishButton);
-  assert.equal(publishButton.disabled, true);
   assert.equal(
-    publishButton.getAttribute("aria-description"),
-    "Ship the approved Help batch for this topic to live Help. Only after you’ve resolved the Ready threads. Usually ~3–8 minutes."
+    doc.querySelector("[data-review-publish]"),
+    null,
+    "Publish moves to home — not atom chrome"
   );
   assertHint(
     Array.from(doc.querySelectorAll(".review-atom-actions .review-button"))

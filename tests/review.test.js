@@ -1272,3 +1272,121 @@ test("preview URL allowlist blocks SSRF, credentials and deceptive hosts", () =>
   assert.equal(Store.previewUrlAllowed("http://127.0.0.1:9999/private"), false);
   assert.equal(Store.previewUrlAllowed("https://user:pass@myclick.camera/help/pack/pack.json"), false);
 });
+
+test("atom lifecycle: live pack atoms start Approved; new atoms Require review", () => {
+  const pack = reviewPack();
+  assert.equal(
+    Core.resolveAtomLifecycle("one", pack, { baselines: {}, threads: [] }).phase,
+    "approved"
+  );
+  assert.equal(
+    Core.resolveAtomLifecycle("brand-new", pack, { baselines: {}, threads: [] }, {
+      isNewContent: true,
+    }).phase,
+    "require-review"
+  );
+});
+
+test("atom lifecycle: Start review and Fix this enter In review Your turn", () => {
+  const pack = reviewPack();
+  const started = Core.resolveAtomLifecycle("one", pack, {
+    baselines: {
+      one: { status: "in-review", turn: "your-turn", contentHash: "1".repeat(64) },
+    },
+    threads: [],
+  });
+  assert.equal(started.status, "in-review");
+  assert.equal(started.phase, "your-turn");
+  assert.equal(started.canApprove, true);
+
+  const viaFix = Core.resolveAtomLifecycle("one", pack, {
+    baselines: {},
+    threads: [{
+      atomId: "one",
+      state: "open",
+      awaitingAgent: true,
+      annotation: { atomId: "one", type: "fix-this" },
+    }],
+  });
+  assert.equal(viaFix.status, "in-review");
+  assert.equal(viaFix.phase, "waiting-agent");
+  assert.equal(viaFix.canApprove, false);
+});
+
+test("atom lifecycle: Build waits; Ready returns Your turn; Approve blocked by Fix this", () => {
+  const pack = reviewPack();
+  const waiting = Core.resolveAtomLifecycle("one", pack, {
+    baselines: {
+      one: { status: "in-review", turn: "waiting-for-agent", contentHash: "1".repeat(64) },
+    },
+    threads: [{
+      atomId: "one",
+      state: "open",
+      awaitingAgent: true,
+      annotation: { atomId: "one", type: "fix-this" },
+    }],
+  }, { buildStatus: "queued" });
+  assert.equal(waiting.phase, "waiting-agent");
+
+  const ready = Core.resolveAtomLifecycle("one", pack, {
+    baselines: {
+      one: { status: "in-review", turn: "waiting-for-agent", contentHash: "1".repeat(64) },
+    },
+    threads: [{
+      atomId: "one",
+      state: "open",
+      awaitingCarl: true,
+      ready: true,
+      annotation: { atomId: "one", type: "fix-this" },
+    }],
+  });
+  assert.equal(ready.phase, "your-turn");
+  assert.equal(ready.canApprove, false);
+
+  const discussOnly = Core.resolveAtomLifecycle("one", pack, {
+    baselines: {
+      one: { status: "in-review", turn: "your-turn", contentHash: "1".repeat(64) },
+    },
+    threads: [{
+      atomId: "one",
+      state: "open",
+      awaitingAgent: true,
+      annotation: { atomId: "one", type: "discuss-this" },
+    }],
+  });
+  assert.equal(discussOnly.canApprove, true);
+});
+
+test("atom lifecycle: agent content change on Approved → Require review", () => {
+  const pack = reviewPack();
+  const life = Core.resolveAtomLifecycle("one", pack, {
+    baselines: {
+      one: {
+        status: "approved",
+        contentHash: "0".repeat(64),
+        blocks: [{ id: "b-111111111111", contentHash: "0".repeat(64) }],
+      },
+    },
+    threads: [],
+  });
+  assert.equal(life.status, "require-review");
+  assert.equal(life.phase, "require-review");
+});
+
+test("atom lifecycle: legacy reviewed baseline migrates to Approved when hash matches", () => {
+  const pack = reviewPack();
+  const life = Core.resolveAtomLifecycle("one", pack, {
+    baselines: {
+      one: {
+        contentHash: "1".repeat(64),
+        blocks: [
+          { id: "b-111111111111", contentHash: "a".repeat(64) },
+          { id: "b-222222222222", contentHash: "b".repeat(64) },
+        ],
+      },
+    },
+    threads: [],
+  });
+  assert.equal(life.status, "approved");
+  assert.equal(life.phase, "approved");
+});

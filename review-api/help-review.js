@@ -15,7 +15,8 @@ const {
   closeThread,
   getBaseline,
   dashboard,
-  markReviewed,
+  startReview,
+  approveAtom,
   atomActions,
   requestBuild,
   requestPublish,
@@ -246,8 +247,16 @@ module.exports = async function handler(req, res) {
       return send(res, 200, { ok: true });
     }
     if (action === "mark-reviewed" && req.method === "POST") {
-      const baseline = await markReviewed(auth.token, body(req), auth.user);
-      return send(res, 200, { baseline });
+      const baseline = await approveAtom(auth.token, body(req), auth.user);
+      return send(res, 200, { baseline, lifecycle: baseline });
+    }
+    if (action === "start-review" && req.method === "POST") {
+      const lifecycle = await startReview(auth.token, body(req), auth.user);
+      return send(res, 200, { lifecycle });
+    }
+    if (action === "approve-atom" && req.method === "POST") {
+      const lifecycle = await approveAtom(auth.token, body(req), auth.user);
+      return send(res, 200, { baseline: lifecycle, lifecycle });
     }
     if (action === "atom-actions" && req.method === "GET") {
       return send(res, 200, await atomActions(auth.token, String(req.query.atomId || "")));

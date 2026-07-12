@@ -8,13 +8,14 @@
 4. [Issue schema](#issue-schema)
 5. [Anchoring](#anchoring)
    - [In-context comments](#in-context-comments)
-6. [Review baselines](#review-baselines)
-7. [Workflow](#workflow)
-8. [Local use](#local-use)
-9. [Actionable notification hierarchy](#actionable-notification-hierarchy)
-10. [Full-atom comparison](#full-atom-comparison)
-11. [Retention and recovery](#retention-and-recovery)
-12. [Public-pack boundary](#public-pack-boundary)
+6. [Atom review lifecycle](#atom-review-lifecycle)
+7. [Review baselines](#review-baselines)
+8. [Workflow](#workflow)
+9. [Local use](#local-use)
+10. [Actionable notification hierarchy](#actionable-notification-hierarchy)
+11. [Full-atom comparison](#full-atom-comparison)
+12. [Retention and recovery](#retention-and-recovery)
+13. [Public-pack boundary](#public-pack-boundary)
 
 ## Purpose
 
@@ -153,34 +154,80 @@ Comments live on the marked text. The primary path is not a global comments dump
 3. **Open thread** opens the right drawer scoped to that one issue. Clicking a mark never dumps every conversation on the atom.
 4. New comments: select text → **Fix this** / **Discuss this** / **Replace this** → a fixed right-gutter composer (same rail as the thread drawer; always in viewport with Cancel / Create thread reachable without scrolling). The selected quote stays in the panel; a dashed connector may point back to the selection when the pin is reliable. Click outside the composer or press Escape cancels compose (thread drawer stays until explicit close). After Fix/Discuss create, the sticky mark appears and the scoped drawer opens for that issue. **Replace this** shows the original quote read-only plus an editable replacement field; on submit it updates the visible atom body immediately (optimistic), writes the change into the atom markdown source on local Review (`:8767`), rebuilds the pack so refresh keeps it, and files a closed `replace-this` audit issue. Anchored replace fails loud if the quote is missing or the block hash drifted. Production/OAuth Review still records the audit issue but does not edit the live published pack — shipping that edit still goes through the normal Help Publish / branch merge path. Replace this is not offered on comparison After panes.
 5. Atom bar **Browse all** is a quiet secondary escape hatch that lists every thread on the topic (orphans / triage). It replaces the old primary **Open comments** control.
-6. Atom bar also exposes **Build**, **Publish**, and **Mark reviewed**. Build queues open Fix this work for this atom; Publish ships the approved batch; Mark reviewed only stamps the baseline.
+6. Atom bar exposes **Start review** / **Approve**, **Build**, and **Show changes**. **Publish** lives on Help home while Review Mode is on (ships Approved-but-unpublished). **Mark reviewed** is removed.
+
+## Atom review lifecycle
+
+Each atom has a durable master status. Global **Review Mode on** only unlocks tools — it does **not** put every atom In review.
+
+```mermaid
+stateDiagram-v2
+  direction TB
+  [*] --> Approved: live atoms start here
+  [*] --> RequireReview: system: new atom
+  Approved --> RequireReview: system: agent changed content
+  RequireReview --> InReview: Start review
+  Approved --> InReview: Start review
+  RequireReview --> InReview: Fix this
+  RequireReview --> InReview: Discuss this
+  RequireReview --> InReview: Replace this
+  Approved --> InReview: Fix this
+  Approved --> InReview: Discuss this
+  Approved --> InReview: Replace this
+  state InReview {
+    [*] --> YourTurn
+    YourTurn --> WaitingForAgent: Build
+    WaitingForAgent --> YourTurn: system: Ready
+    YourTurn --> YourTurn: Fix this
+    YourTurn --> YourTurn: Discuss this
+    YourTurn --> YourTurn: Replace this
+    YourTurn --> YourTurn: Fix it now
+    YourTurn --> YourTurn: Delete
+    YourTurn --> YourTurn: Resolve thread
+    YourTurn --> YourTurn: Show changes
+    WaitingForAgent --> WaitingForAgent: Show changes
+  }
+  InReview --> Approved: Approve
+```
+
+| Master | Meaning |
+|--------|---------|
+| **Approved** | Steady state for live atoms; good to leave alone |
+| **Require review** | New atom (never approved) or agent changed content on an Approved atom |
+| **In review** | Session open; sub-turn is **Your turn** or **Waiting for agent** |
+
+| Control | Where | Effect |
+|---------|--------|--------|
+| **Start review** | Atom | → In review (Your turn) from Approved or Require review |
+| **Fix this** / **Discuss this** / **Replace this** | Atom | Enter In review (Your turn) if not already; stay In review once inside |
+| **Build** | Atom | → Waiting for agent (still In review) |
+| system **Ready** | — | Waiting for agent → Your turn |
+| **Approve** | Atom | → Approved; blocked while open Fix this or Ready remain; Discuss may remain |
+| **Publish** | **Home** (Review Mode on) | Ship Approved-but-unpublished batches to live Help |
+
+Outline icons: **Approved** / **Require review** / **In review** (**Your turn** | **Waiting for agent**).
+
+Lifecycle state is stored with the reviewer baselines system issue (`status`, `turn`, plus the content-hash snapshot written on **Approve**). Legacy “reviewed” baseline stamps migrate to **Approved** (or **Require review** when the hash no longer matches); open Fix/Discuss threads and waiting-agent work migrate into **In review**.
 
 ## Review baselines
 
-The unit is an atom. **Mark reviewed** writes the exact atom hash, pack version, reviewer, block snapshots, and full atom snapshot. Merely opening or scrolling does nothing.
+The unit is an atom. **Approve** writes the exact atom hash, pack version, reviewer, block snapshots, full atom snapshot, and `status: approved`. Merely opening or scrolling does nothing. **Start review** opens a session without advancing the approved hash.
 
-The dashboard calculates:
-
-- Not reviewed
-- Reviewed
-- Changed since review
-- Open comments
-- Ready for your review
-
-Changes are cumulative from the last explicit baseline. Only changed blocks receive a side marker. Their details expose a word-level before/after diff; removed blocks remain in private baseline and thread storage.
+The dashboard still surfaces attention leaves (Ready threads, changed blocks vs last approval). Lifecycle icons are separate from the red awaiting-Carl badge count.
 
 ## Workflow
 
-1. Reviewer creates a `Fix this` or `Discuss this` thread on the atom.
-2. **Discuss this** is answered in-thread (queued for the agent immediately — it does not wait for Build). After the answer, the reviewer can **Fix it now** to promote that discussion into a `Fix this` brief.
-3. **Build** (atom chrome) queues atom-scoped `help-handle-comments` for open **Fix this** only on this atom → Help PR + preview → Ready for review. Status chips: Queued for agent / Building / Ready. Honest timing: usually ~10–15 minutes. Build does **not** publish.
-4. Reviewer opens **Show changes**, accepts by resolving Ready threads.
-5. **Publish** (atom chrome) queues `help-publish-approved` for the approved batch PR that carries this atom’s accepted fixes → live Help. Honest timing: usually ~3–8 minutes. Disabled until every Fix this thread in that batch is closed.
-6. **Mark reviewed** remains a baseline stamp only — it never merges or publishes.
+1. New atoms start in **Require review**. Live pack atoms start **Approved** until an agent content change knocks them to Require review.
+2. **Start review**, or the first **Fix this** / **Discuss this** / **Replace this**, places the atom **In review** (Your turn). Global Review Mode alone does not.
+3. **Discuss this** is answered in-thread (queued for the agent immediately — it does not wait for Build). After the answer, the reviewer can **Fix it now** to promote that discussion into a `Fix this` brief.
+4. **Build** (atom chrome) queues atom-scoped `help-handle-comments` for open **Fix this** only on this atom → Help PR + preview → Ready. Turn flips to **Waiting for agent**. Build does **not** publish.
+5. When the agent marks work Ready, turn flips back to **Your turn**. Reviewer opens **Show changes**, accepts by resolving Ready threads.
+6. **Approve** ends the session → **Approved**, only when no open Fix this / Ready remain (Discuss may remain).
+7. **Publish** on Help home (Review Mode on) queues `help-publish-approved` for Approved-but-unpublished batches → live Help. Honest timing: usually ~3–8 minutes.
 
-Chat slash commands `/help-handle-comments` and `/help-publish-approved` remain valid. The atom chrome buttons write a durable request into the `[Help review] Workflow requests` system issue and fire `repository_dispatch` (`help-review-workflow`). A watching agent picks up **Queued for agent** work; v1 does not claim an unattended cloud rewriter.
+Chat slash commands `/help-handle-comments` and `/help-publish-approved` remain valid. The atom chrome **Build** button and home **Publish** button write a durable request into the `[Help review] Workflow requests` system issue and fire `repository_dispatch` (`help-review-workflow`). A watching agent picks up **Queued for agent** work; v1 does not claim an unattended cloud rewriter.
 
-Prefer **one Help PR per atom Build** so Publish “this topic” stays truthful. Live Help is always a full pack; “Publish this topic” means publish the approved batch PR for that atom’s accepted changes.
+Prefer **one Help PR per atom Build** so Publish stays truthful. Live Help is always a full pack; home Publish ships the approved batch PR(s) that carry accepted changes.
 
 GitHub PR approval is not a workflow state. Carl never needs to use **Review changes → Approve**, and agents must never ask him to approve a Help PR in GitHub. The PR exists for implementation plumbing, checks, merge mechanics, and audit history.
 
@@ -202,10 +249,10 @@ Review badges count unique work Carl still owes, not open-comment volume and not
 An action exists only when one of these is true:
 
 1. an open thread is explicitly `help-review:awaiting-carl` (legacy `help-review:ready` is treated the same);
-2. a block differs from the atom's last explicit **Mark reviewed** baseline;
+2. a block differs from the atom's last explicit **Approve** baseline;
 3. a `Discuss this` thread is explicitly awaiting Carl.
 
-Closed threads, never-reviewed atoms, and discussions awaiting the agent contribute zero. If an awaiting-Carl thread is anchored to a block that also differs from baseline, the thread owns that review action and the changed-block representation is suppressed. Multiple genuinely separate threads remain separate actions.
+Closed threads, never-reviewed atoms that are merely **Require review** with no awaiting-Carl leaf, and discussions awaiting the agent contribute zero to the red badge. If an awaiting-Carl thread is anchored to a block that also differs from baseline, the thread owns that review action and the changed-block representation is suppressed. Multiple genuinely separate threads remain separate actions.
 
 Deterministic IDs make this deduplication inspectable:
 
@@ -213,9 +260,9 @@ Deterministic IDs make this deduplication inspectable:
 - changed block: `changed:<atom-id>:<block-id>:<baseline-hash-or-none>:<current-hash>`;
 - removed baseline block: `orphan:<atom-id>:<removed-block-id>:<baseline-hash>:removed`.
 
-Each unique leaf rolls upward through current pack membership: block → atom → every hub and reading path containing that atom → global Review Mode chrome. There is no separate Review dashboard panel — attention overlays the normal Help UI (home hub/path cards, hub/path outlines, atom chrome). A preview-only atom instead uses its validated private `targetAtom` metadata (`id`, `title`, `hubs`, and optional `articles` reading-path ids from the After pack) and is injected **inline** into the hub outline and reading-path outline it belongs to — not only a disconnected New content strip. Home may still list New content as a fallback discovery surface. Preview-only atoms with open awaiting-agent threads keep the same nav placement so they cannot vanish after Review Done. Removed blocks and atoms remain reachable from Browse all; they are never relabelled as new content. The badge never clears on glance. Replying moves ownership to the agent, resolving closes the thread action, and **Mark reviewed** replaces the changed-block baseline. Counts recalculate after every mutation and refresh.
+Each unique leaf rolls upward through current pack membership: block → atom → every hub and reading path containing that atom → global Review Mode chrome. There is no separate Review dashboard panel — attention overlays the normal Help UI (home hub/path cards, hub/path outlines, atom chrome). A preview-only atom instead uses its validated private `targetAtom` metadata (`id`, `title`, `hubs`, and optional `articles` reading-path ids from the After pack) and is injected **inline** into the hub outline and reading-path outline it belongs to — not only a disconnected New content strip. Home may still list New content as a fallback discovery surface. Preview-only atoms with open awaiting-agent threads keep the same nav placement so they cannot vanish after Approve. Removed blocks and atoms remain reachable from Browse all; they are never relabelled as new content. The badge never clears on glance. Replying moves ownership to the agent, resolving closes the thread action, and **Approve** replaces the changed-block baseline. Counts recalculate after every mutation and refresh.
 
-Navigation follows the same tree. Global count opens Help home with Review Mode preserved; home hub and reading-path badges open the affected context (two-panel atom with `hub=`/`article=` + `attention=1`); outline badges open the first actionable block/thread. On every hub/path outline row (and on the atom chrome), Review Mode shows a status icon: **Needs review** (awaiting Carl / Ready), **Waiting for agent** (open Fix this or Build with the agent — including after Mark reviewed when work is still outstanding), or **Reviewed** / not-reviewed against the baseline. A red badge counts active awaiting-Carl issues only. When agent flips threads back to Ready, the icon returns to Needs review. Build and Publish stay on atom chrome. On a two-panel atom, the left outline stays visible — Review chrome stays on the right drawer/composer and does not steal that column.
+Navigation follows the same tree. Global count opens Help home with Review Mode preserved; home hub and reading-path badges open the affected context (two-panel atom with `hub=`/`article=` + `attention=1`); outline badges open the first actionable block/thread. On every hub/path outline row (and on the atom chrome), Review Mode shows a lifecycle icon: **Approved**, **Require review**, or **In review** (**Your turn** / **Waiting for agent**). A red badge counts active awaiting-Carl issues only. When agent flips threads back to Ready, In review returns to Your turn. **Build** stays on atom chrome; **Publish** is on home.
 
 The browser fetches the private dashboard API only after collaborator authentication and Review Mode activation. Turning Review Mode off removes counts, private-state markers, deep-link rewrites, and accessibility announcements from the DOM. Badge text caps visually at `99+`, while its accessible label retains the exact count. Quote comment marks use a luminous yellow highlight with dark text so selected passages stay readable and obvious.
 
@@ -232,12 +279,12 @@ Ready-for-review entries open the atom at `atom.html?id=<atom>&review=1&issue=<i
 - Annotation controls bind only to trusted review roots. After and the current side of Inline diff carry durable After block identities; Before never receives create controls. The selection toolbar is viewport-positioned so it stays usable inside independently scrolling panes.
 - Durable `diagramSnapshots` (plural; legacy singular `diagramSnapshot` still accepted) render as sanitized interactive SVG in After, Updated only, and Inline from the private issue snapshot alone — no preview network fetch. Hotspots keep ordinary Help return/`from` semantics and stash the comparison URL so review state can be restored.
 - Creating an After annotation preserves the selected comparison mode, scroll-sync preference, and highlight-changes preference, refreshes the private dashboard counts, reopens the same parent comparison, and displays the linked child thread without a page navigation.
-- The issue conversation, reply composer, and resolve action stay in the comparison panel. Successfully parsed `myclick-help-review-comparison:v1` machine comments are omitted from the visible conversation; malformed structured-looking comments remain visible for diagnosis. Human comments stay in original order. Resolving does not merge or publish. **Mark reviewed** remains on the published atom, because advancing a baseline against an unmerged preview would be incorrect.
+- The issue conversation, reply composer, and resolve action stay in the comparison panel. Successfully parsed `myclick-help-review-comparison:v1` machine comments are omitted from the visible conversation; malformed structured-looking comments remain visible for diagnosis. Human comments stay in original order. Resolving does not merge or publish. **Approve** remains on the published atom reading view, because advancing an approval baseline against an unmerged preview would be incorrect.
 - Pack HTML is rebuilt through an allowlisted DOM policy before insertion. GitHub prose remains plain text plus explicit HTTP(S) links.
 
 If comparison metadata or its durable atom snapshots are missing or invalid, the endpoint returns a clear recovery error. The client must never substitute main or production and label it After.
 
-A direct preview-only link receives a provisional loading shell before authenticated Review Mode initializes. It never renders the ordinary **Topic not found** dead-end. Once Review Mode is on, the client loads the durable comparison **After** atom (issue snapshot — never an expired Vercel preview pack) into the normal atom reading view so title, summary, diagrams, and body appear WYSIWYG with **Mark reviewed** / **Browse all** / **Show changes**. If After cannot be obtained, the shell is replaced with a clear error — never an infinite loading state. Review Mode off and unauthenticated public pages neither fetch the private dashboard/comparison nor render `targetAtom` metadata. Comparison is never forced open from the URL; the reviewer opens it from **Show changes**.
+A direct preview-only link receives a provisional loading shell before authenticated Review Mode initializes. It never renders the ordinary **Topic not found** dead-end. Once Review Mode is on, the client loads the durable comparison **After** atom (issue snapshot — never an expired Vercel preview pack) into the normal atom reading view so title, summary, diagrams, and body appear WYSIWYG with **Start review** / **Approve** / **Browse all** / **Show changes**. If After cannot be obtained, the shell is replaced with a clear error — never an infinite loading state. Review Mode off and unauthenticated public pages neither fetch the private dashboard/comparison nor render `targetAtom` metadata. Comparison is never forced open from the URL; the reviewer opens it from **Show changes**.
 
 ## Retention and recovery
 

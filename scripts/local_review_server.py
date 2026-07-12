@@ -9,6 +9,7 @@ import re
 import subprocess
 import sys
 import time
+from datetime import datetime, timezone
 from http import HTTPStatus
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -1196,13 +1197,88 @@ def baseline_issue() -> dict | None:
 
 def baseline_data(issue: dict | None) -> dict:
     if not issue:
-        return {"schemaVersion": 1, "atoms": {}}
+        return {"schemaVersion": 2, "atoms": {}}
     try:
         value = json.loads(issue.get("body") or "")
-        return value if value.get("schemaVersion") == 1 else {"schemaVersion": 1, "atoms": {}}
-    except (json.JSONDecodeError, AttributeError):
-        return {"schemaVersion": 1, "atoms": {}}
+        if not isinstance(value, dict) or not isinstance(value.get("atoms"), dict):
+            return {"schemaVersion": 2, "atoms": {}}
+        return {"schemaVersion": 2, "atoms": value["atoms"]}
+    except (json.JSONDecodeError, AttributeError, TypeError):
+        return {"schemaVersion": 2, "atoms": {}}
 
+
+def write_baselines(data: dict, issue: dict | None) -> None:
+    ensure_label(SYSTEM_LABEL, "6b7280", "Help Review Mode internal state")
+    body = json.dumps(data, indent=2)
+    if issue:
+        gh("PATCH", f"/repos/{REPO}/issues/{issue['number']}", {"body": body})
+    else:
+        gh(
+            "POST",
+            f"/repos/{REPO}/issues",
+            {
+                "title": "[Help review] Reviewer baselines",
+                "body": body,
+                "labels": [SYSTEM_LABEL],
+            },
+        )
+
+
+def upsert_atom_lifecycle(atom_id: str, patch: dict, reviewer: dict | None) -> dict:
+    if not ID_RE.fullmatch(atom_id):
+        raise ValueError("invalid atomId")
+    issue = baseline_issue()
+    data = baseline_data(issue)
+    data["schemaVersion"] = 2
+    existing = dict(data["atoms"].get(atom_id) or {})
+    existing.update(patch)
+    existing["atomId"] = atom_id
+    existing["updatedAt"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    if reviewer and reviewer.get("login"):
+        existing["reviewer"] = reviewer["login"]
+    status = existing.get("status")
+    if status == "in-review":
+        turn = existing.get("turn")
+        existing["turn"] = (
+            "waiting-for-agent" if turn == "waiting-for-agent" else "your-turn"
+        )
+    else:
+        existing["turn"] = None
+    data["atoms"][atom_id] = existing
+    write_baselines(data, issue)
+    return existing
+
+
+def ensure_in_review(atom_id: str, reviewer: dict | None, turn: str = "your-turn") -> dict | None:
+    if not atom_id or not ID_RE.fullmatch(atom_id):
+        return None
+    issue = baseline_issue()
+    data = baseline_data(issue)
+    existing = data["atoms"].get(atom_id) or {}
+    if existing.get("status") == "in-review":
+        return existing
+    return upsert_atom_lifecycle(
+        atom_id,
+        {"status": "in-review", "turn": turn or "your-turn"},
+        reviewer,
+    )
+
+
+def open_fix_threads_block_approve(atom_id: str) -> bool:
+    issues = gh(
+        "GET",
+        f"/repos/{REPO}/issues?state=open&labels={quote(REVIEW_LABEL)}&per_page=100",
+    )
+    for issue in issues:
+        annotation = parse_annotation(issue.get("body") or "") or {}
+        if annotation.get("atomId") != atom_id:
+            continue
+        typ = annotation.get("type") or "fix-this"
+        if typ in {"discuss-this", "replace-this"}:
+            continue
+        if typ == "fix-this":
+            return True
+    return False
 
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
@@ -1505,6 +1581,12 @@ class Handler(SimpleHTTPRequestHandler):
                         )
                     except ValueError:
                         pass
+                atom_id = str(annotation.get("atomId") or "")
+                if atom_id:
+                    try:
+                        ensure_in_review(atom_id, user, "your-turn")
+                    except ValueError:
+                        pass
                 return self.json_response(
                     HTTPStatus.CREATED,
                     {
@@ -1541,6 +1623,12 @@ class Handler(SimpleHTTPRequestHandler):
                     {"state": "closed", "state_reason": "completed"},
                 )
                 issue["state"] = "closed"
+                atom_id = str(annotation.get("atomId") or "")
+                if atom_id:
+                    try:
+                        ensure_in_review(atom_id, user, "your-turn")
+                    except ValueError:
+                        pass
                 return self.json_response(
                     HTTPStatus.CREATED,
                     {
@@ -1604,7 +1692,7 @@ class Handler(SimpleHTTPRequestHandler):
                     HTTPStatus.CREATED,
                     {"id": result["id"], "url": result["html_url"]},
                 )
-            if action == "mark-reviewed":
+            if action == "mark-reviewed" or action == "approve-atom":
                 atom = str(value.get("atomId", ""))
                 if not ID_RE.fullmatch(atom) or not HASH_RE.fullmatch(
                     str(value.get("contentHash", ""))
@@ -1618,38 +1706,52 @@ class Handler(SimpleHTTPRequestHandler):
                         str(block.get("contentHash", ""))
                     ):
                         raise ValueError("invalid baseline block")
-                issue = baseline_issue()
-                data = baseline_data(issue)
+                if open_fix_threads_block_approve(atom):
+                    return self.json_response(
+                        HTTPStatus.CONFLICT,
+                        {
+                            "error": (
+                                "Resolve or delete open Fix this / Ready threads before Approve. "
+                                "Discuss may remain."
+                            )
+                        },
+                    )
                 baseline = {
                     "atomId": atom,
                     "packVersion": str(value.get("packVersion", ""))[:32],
                     "contentHash": value["contentHash"],
                     "reviewer": user["login"],
                     "blocks": blocks,
+                    "status": "approved",
+                    "turn": None,
+                    "approvedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                    "updatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                 }
                 if value.get("atomSnapshot"):
                     baseline["atomSnapshot"] = validate_atom_snapshot(
                         value["atomSnapshot"], atom
                     )
+                issue = baseline_issue()
+                data = baseline_data(issue)
+                data["schemaVersion"] = 2
                 data["atoms"][atom] = baseline
-                ensure_label(SYSTEM_LABEL, "6b7280", "Help Review Mode internal state")
-                if issue:
-                    gh(
-                        "PATCH",
-                        f"/repos/{REPO}/issues/{issue['number']}",
-                        {"body": json.dumps(data, indent=2)},
-                    )
-                else:
-                    gh(
-                        "POST",
-                        f"/repos/{REPO}/issues",
-                        {
-                            "title": "[Help review] Reviewer baselines",
-                            "body": json.dumps(data, indent=2),
-                            "labels": [SYSTEM_LABEL],
-                        },
-                    )
-                return self.json_response(HTTPStatus.OK, {"baseline": baseline})
+                write_baselines(data, issue)
+                return self.json_response(
+                    HTTPStatus.OK, {"baseline": baseline, "lifecycle": baseline}
+                )
+            if action == "start-review":
+                atom = str(value.get("atomId", ""))
+                if not ID_RE.fullmatch(atom):
+                    raise ValueError("invalid atomId")
+                patch = {"status": "in-review", "turn": "your-turn"}
+                pack_version = str(value.get("packVersion") or "")[:32]
+                content_hash = str(value.get("contentHash") or "")
+                if pack_version:
+                    patch["packVersion"] = pack_version
+                if HASH_RE.fullmatch(content_hash):
+                    patch["contentHash"] = content_hash
+                lifecycle = upsert_atom_lifecycle(atom, patch, user)
+                return self.json_response(HTTPStatus.OK, {"lifecycle": lifecycle})
             if action == "promote-thread":
                 number = int(value.get("issueNumber", 0))
                 return self.json_response(
@@ -1658,14 +1760,21 @@ class Handler(SimpleHTTPRequestHandler):
                 )
             if action == "request-build":
                 atom = str(value.get("atomId") or "")
-                return self.json_response(
-                    HTTPStatus.CREATED,
-                    workflow_cli(
-                        "request-build",
-                        atom,
-                        str(user.get("login") or "local-reviewer"),
-                    ),
+                result = workflow_cli(
+                    "request-build",
+                    atom,
+                    str(user.get("login") or "local-reviewer"),
                 )
+                if atom and ID_RE.fullmatch(atom):
+                    try:
+                        upsert_atom_lifecycle(
+                            atom,
+                            {"status": "in-review", "turn": "waiting-for-agent"},
+                            user,
+                        )
+                    except ValueError:
+                        pass
+                return self.json_response(HTTPStatus.CREATED, result)
             if action == "request-publish":
                 atom = str(value.get("atomId") or "")
                 return self.json_response(

@@ -591,6 +591,248 @@
     return result;
   }
 
+  const LIFECYCLE_STATUSES = {
+    approved: "approved",
+    requireReview: "require-review",
+    inReview: "in-review",
+  };
+
+  const LIFECYCLE_TURNS = {
+    yourTurn: "your-turn",
+    waitingForAgent: "waiting-for-agent",
+  };
+
+  function threadAtomId(thread) {
+    return (
+      (thread && thread.atomId) ||
+      (thread && thread.annotation && thread.annotation.atomId) ||
+      (thread && thread.targetAtom && thread.targetAtom.id) ||
+      null
+    );
+  }
+
+  function threadType(thread) {
+    return (
+      (thread && thread.annotation && thread.annotation.type) ||
+      (thread && thread.type) ||
+      ""
+    );
+  }
+
+  function threadIsOpen(thread) {
+    return Boolean(thread && (!thread.state || thread.state === "open"));
+  }
+
+  function isFixThread(thread) {
+    const type = threadType(thread);
+    return type === "fix-this" || type === "";
+  }
+
+  function isDiscussThread(thread) {
+    return threadType(thread) === "discuss-this";
+  }
+
+  function migrateAtomLifecycleRecord(record) {
+    if (!record || typeof record !== "object" || Array.isArray(record)) return null;
+    const contentHash = record.contentHash || null;
+    if (
+      record.status === LIFECYCLE_STATUSES.approved ||
+      record.status === LIFECYCLE_STATUSES.requireReview ||
+      record.status === LIFECYCLE_STATUSES.inReview
+    ) {
+      return {
+        status: record.status,
+        turn:
+          record.status === LIFECYCLE_STATUSES.inReview
+            ? (
+              record.turn === LIFECYCLE_TURNS.waitingForAgent
+                ? LIFECYCLE_TURNS.waitingForAgent
+                : LIFECYCLE_TURNS.yourTurn
+            )
+            : null,
+        contentHash,
+        packVersion: record.packVersion || null,
+        blocks: Array.isArray(record.blocks) ? record.blocks : null,
+        approvedAt: record.approvedAt || record.reviewedAt || null,
+        reviewer: record.reviewer || null,
+        legacy: false,
+      };
+    }
+    // v1 baseline stamp → provisional Approved (resolve may demote).
+    if (contentHash) {
+      return {
+        status: LIFECYCLE_STATUSES.approved,
+        turn: null,
+        contentHash,
+        packVersion: record.packVersion || null,
+        blocks: Array.isArray(record.blocks) ? record.blocks : null,
+        approvedAt: record.reviewedAt || null,
+        reviewer: record.reviewer || null,
+        legacy: true,
+      };
+    }
+    return null;
+  }
+
+  function atomThreadsFor(dashboard, atomId) {
+    const threads = (dashboard && (dashboard.threads || dashboard.comments)) || [];
+    return threads.filter(function (thread) {
+      return threadAtomId(thread) === atomId;
+    });
+  }
+
+  function openFixOrReadyBlocksApprove(threads) {
+    return (threads || []).some(function (thread) {
+      if (!threadIsOpen(thread)) return false;
+      if (isDiscussThread(thread)) return false;
+      if (threadType(thread) === "replace-this") return false;
+      // Open Fix this (any turn) blocks Approve. Ready is usually Fix this awaiting Carl.
+      return isFixThread(thread);
+    });
+  }
+
+  function hasAwaitingCarl(threads) {
+    return (threads || []).some(function (thread) {
+      return threadIsOpen(thread) && (thread.awaitingCarl === true || thread.ready === true);
+    });
+  }
+
+  function hasAwaitingAgent(threads) {
+    return (threads || []).some(function (thread) {
+      if (!threadIsOpen(thread)) return false;
+      if (thread.awaitingCarl === true || thread.ready === true) return false;
+      return thread.awaitingAgent === true;
+    });
+  }
+
+  function hasOpenSessionThread(threads) {
+    return (threads || []).some(function (thread) {
+      if (!threadIsOpen(thread)) return false;
+      const type = threadType(thread);
+      return type === "fix-this" || type === "discuss-this" || type === "";
+    });
+  }
+
+  /**
+   * Resolve durable + inferred atom lifecycle for display and chrome.
+   * options: { isNewContent, buildStatus }
+   */
+  function resolveAtomLifecycle(atomId, pack, dashboard, options) {
+    const opts = options || {};
+    const atoms = (pack && pack.atoms) || [];
+    const atom = atoms.find(function (item) { return item.id === atomId; }) || null;
+    const baselines = (dashboard && dashboard.baselines) || {};
+    let record = migrateAtomLifecycleRecord(baselines[atomId]);
+    const threads = atomThreadsFor(dashboard, atomId);
+    const buildWaiting =
+      opts.buildStatus === "queued" || opts.buildStatus === "building";
+    const ready = hasAwaitingCarl(threads);
+    const waitingAgent = hasAwaitingAgent(threads) || buildWaiting;
+    const sessionOpen = hasOpenSessionThread(threads);
+    const inPack = Boolean(atom);
+
+    // Sensible migration: open Fix/Discuss or legacy reviewed+waiting ⇒ In review.
+    if (record && record.legacy) {
+      if (sessionOpen || waitingAgent || ready) {
+        record = {
+          status: LIFECYCLE_STATUSES.inReview,
+          turn: ready
+            ? LIFECYCLE_TURNS.yourTurn
+            : (waitingAgent ? LIFECYCLE_TURNS.waitingForAgent : LIFECYCLE_TURNS.yourTurn),
+          contentHash: record.contentHash,
+          packVersion: record.packVersion,
+          blocks: record.blocks,
+          approvedAt: record.approvedAt,
+          reviewer: record.reviewer,
+          legacy: true,
+        };
+      } else if (atom && record.contentHash && atom.contentHash !== record.contentHash) {
+        record = {
+          status: LIFECYCLE_STATUSES.requireReview,
+          turn: null,
+          contentHash: record.contentHash,
+          packVersion: record.packVersion,
+          blocks: record.blocks,
+          approvedAt: record.approvedAt,
+          reviewer: record.reviewer,
+          legacy: true,
+        };
+      }
+    } else if (!record && sessionOpen) {
+      record = {
+        status: LIFECYCLE_STATUSES.inReview,
+        turn: ready
+          ? LIFECYCLE_TURNS.yourTurn
+          : (waitingAgent ? LIFECYCLE_TURNS.waitingForAgent : LIFECYCLE_TURNS.yourTurn),
+        contentHash: null,
+        packVersion: null,
+        blocks: null,
+        approvedAt: null,
+        reviewer: null,
+        legacy: true,
+      };
+    }
+
+    let status;
+    let turn = null;
+
+    if (record && record.status === LIFECYCLE_STATUSES.inReview) {
+      status = LIFECYCLE_STATUSES.inReview;
+      turn = record.turn || LIFECYCLE_TURNS.yourTurn;
+      if (buildWaiting) turn = LIFECYCLE_TURNS.waitingForAgent;
+      else if (turn === LIFECYCLE_TURNS.waitingForAgent && ready) {
+        turn = LIFECYCLE_TURNS.yourTurn;
+      }
+    } else if (record && record.status === LIFECYCLE_STATUSES.approved) {
+      if (atom && record.contentHash && atom.contentHash !== record.contentHash) {
+        status = LIFECYCLE_STATUSES.requireReview;
+      } else {
+        status = LIFECYCLE_STATUSES.approved;
+      }
+    } else if (record && record.status === LIFECYCLE_STATUSES.requireReview) {
+      status = LIFECYCLE_STATUSES.requireReview;
+    } else if (opts.isNewContent || (!inPack && !record)) {
+      status = LIFECYCLE_STATUSES.requireReview;
+    } else if (inPack) {
+      // Live pack atoms without a lifecycle record start Approved.
+      status = LIFECYCLE_STATUSES.approved;
+    } else {
+      status = LIFECYCLE_STATUSES.requireReview;
+    }
+
+    let phase;
+    if (status === LIFECYCLE_STATUSES.approved) phase = "approved";
+    else if (status === LIFECYCLE_STATUSES.requireReview) phase = "require-review";
+    else if (turn === LIFECYCLE_TURNS.waitingForAgent) phase = "waiting-agent";
+    else phase = "your-turn";
+
+    const approveBlocked = openFixOrReadyBlocksApprove(threads);
+    return {
+      atomId,
+      status,
+      turn,
+      phase,
+      contentHash: record && record.contentHash ? record.contentHash : null,
+      canStartReview:
+        status === LIFECYCLE_STATUSES.approved ||
+        status === LIFECYCLE_STATUSES.requireReview,
+      canApprove:
+        status === LIFECYCLE_STATUSES.inReview && !approveBlocked,
+      approveBlocked,
+      approveBlockReason: approveBlocked
+        ? "Resolve or delete open Fix this / Ready threads before Approve. Discuss may remain."
+        : null,
+    };
+  }
+
+  function lifecyclePhaseLabel(phase) {
+    if (phase === "approved") return "Approved";
+    if (phase === "require-review") return "Require review";
+    if (phase === "waiting-agent") return "Waiting for agent";
+    if (phase === "your-turn") return "Your turn";
+    return "Require review";
+  }
+
   return {
     normalize,
     safeText,
@@ -609,5 +851,12 @@
     badgeValue,
     privateReviewActive,
     actionableHierarchy,
+    LIFECYCLE_STATUSES,
+    LIFECYCLE_TURNS,
+    migrateAtomLifecycleRecord,
+    resolveAtomLifecycle,
+    lifecyclePhaseLabel,
+    openFixOrReadyBlocksApprove,
+    threadAtomId,
   };
 });

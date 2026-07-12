@@ -29,6 +29,8 @@
     atomActions: null,
     threadCache: Object.create(null),
     refreshGeneration: 0,
+    // Atoms hydrated from private After snapshots (not in the published pack).
+    newAtomIds: Object.create(null),
   };
 
   function timingLog(label, startedAt, extra) {
@@ -182,7 +184,10 @@
     composerCancel: "Close this comment box without posting.",
     createThread: "Post this as a new review conversation on GitHub.",
     applyReplace: "Apply this replacement to the topic text now.",
-    markReviewed: "Save that you've reviewed this topic as it stands now.",
+    markReviewed: "Approve this topic’s review session for the current content.",
+    startReview: "Open a review session on this topic. Does not change other topics.",
+    approveAtom:
+      "Mark this topic Approved. Blocked while open Fix this or Ready remain; Discuss may remain.",
     browseAll:
       "List every review conversation on this topic. Secondary — prefer the marked text.",
     openThread: "Open this conversation alone in the side panel.",
@@ -190,16 +195,19 @@
     build:
       "Handle open Fix this comments on this topic: draft a Help PR + preview so you can Show changes. Does not publish live. Usually ~10–15 minutes — refresh when Ready appears.",
     publish:
-      "Ship the approved Help batch for this topic to live Help. Only after you’ve resolved the Ready threads. Usually ~3–8 minutes.",
+      "Ship Approved-but-unpublished Help batches to live Help. Lives on home while Review Mode is on. Usually ~3–8 minutes.",
     fixItNow:
       "Turn this discussion into a Fix this request, using the conversation as the brief for the next Build.",
     newContentLink: "Open this new Help topic so you can review it.",
     markReviewedWaiting:
-      "You're done for now — open Fix this items stay Waiting for agent until Ready comes back.",
-    reviewedEye: "You have reviewed this topic as it stands now.",
-    notReviewedEye: "Not yet reviewed — tap Mark reviewed when this version is good.",
-    needsReviewEye: "Needs your review — Ready or changed items are waiting on this topic.",
-    waitingAgentEye: "Waiting for agent — Fix this or Build is with the agent.",
+      "Approve is blocked while Fix this or Ready work is still open.",
+    reviewedEye: "Approved — this topic’s review session is complete for the current content.",
+    notReviewedEye: "Require review — new or changed since last approval.",
+    needsReviewEye: "Require review — this topic needs a review session.",
+    waitingAgentEye: "In review · Waiting for agent — Build or Fix this is with the agent.",
+    yourTurnEye: "In review · Your turn — continue Fix / Discuss / Replace, or Approve when clean.",
+    approvedEye: "Approved — steady state for this topic.",
+    requireReviewEye: "Require review — start a session or leave a Fix / Discuss / Replace.",
   };
 
   function reviewUrl(href, options) {
@@ -1703,7 +1711,7 @@
     const reviewed = el(
       "p",
       "review-comparison-publish-note",
-      "Mark reviewed remains on the published atom. Resolving this thread does not merge or publish the PR."
+      "Approve remains on the published atom. Resolving this thread does not merge or publish the PR."
     );
     conversation.appendChild(reviewed);
     overlay.appendChild(conversation);
@@ -1804,94 +1812,85 @@
 
   function eyeStatus(phase) {
     const resolved = typeof phase === "boolean"
-      ? (phase ? "reviewed" : "not-reviewed")
+      ? (phase ? "approved" : "require-review")
       : phase;
     const wrap = el("span", "review-eye-status");
     wrap.dataset.phase = resolved;
-    wrap.dataset.reviewed = resolved === "reviewed" ? "true" : "false";
+    wrap.dataset.reviewed = resolved === "approved" || resolved === "reviewed" ? "true" : "false";
     const labels = {
-      "needs-review": "Needs review",
+      approved: "Approved",
+      reviewed: "Approved",
+      "require-review": "Require review",
+      "needs-review": "Require review",
+      "not-reviewed": "Require review",
+      "your-turn": "Your turn",
       "waiting-agent": "Waiting for agent",
-      reviewed: "Reviewed",
-      "not-reviewed": "Not reviewed",
     };
     const hints = {
-      "needs-review": HINTS.needsReviewEye,
+      approved: HINTS.approvedEye,
+      reviewed: HINTS.approvedEye,
+      "require-review": HINTS.requireReviewEye,
+      "needs-review": HINTS.requireReviewEye,
+      "not-reviewed": HINTS.requireReviewEye,
+      "your-turn": HINTS.yourTurnEye,
       "waiting-agent": HINTS.waitingAgentEye,
-      reviewed: HINTS.reviewedEye,
-      "not-reviewed": HINTS.notReviewedEye,
     };
-    wrap.setAttribute("aria-label", labels[resolved] || labels["not-reviewed"]);
-    setControlHint(wrap, hints[resolved] || HINTS.notReviewedEye);
+    wrap.setAttribute("aria-label", labels[resolved] || labels["require-review"]);
+    setControlHint(wrap, hints[resolved] || HINTS.requireReviewEye);
     if (resolved === "waiting-agent") {
       wrap.innerHTML =
         '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 10.6 3.5 2-.9 1.5L11 13.2V7h2z"/></svg>';
-    } else if (resolved === "reviewed") {
+    } else if (resolved === "approved" || resolved === "reviewed") {
       wrap.innerHTML =
         '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 5c-5 0-9.3 3.1-11 7 1.7 3.9 6 7 11 7s9.3-3.1 11-7c-1.7-3.9-6-7-11-7zm0 12a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-2.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></svg>';
-    } else if (resolved === "needs-review") {
+    } else if (resolved === "your-turn") {
+      wrap.innerHTML =
+        '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm-1 5h2v6h-2zm0 8h2v2h-2z"/></svg>';
+    } else if (resolved === "require-review" || resolved === "needs-review" || resolved === "not-reviewed") {
       wrap.innerHTML =
         '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 5c-5 0-9.3 3.1-11 7 1.7 3.9 6 7 11 7 1.5 0 2.9-.3 4.2-.7l-1.7-1.7A5 5 0 0 1 7.8 9.3L6.1 7.6C7.2 6.2 9.4 5 12 5zm9.9 15.5-1.4 1.4-3.2-3.2A12.6 12.6 0 0 1 12 19c-5 0-9.3-3.1-11-7a13.5 13.5 0 0 1 4.7-5.3L2.1 3.5 3.5 2.1l18.4 18.4zM12 7a5 5 0 0 1 4.9 6.1l-1.6-1.6A2.5 2.5 0 0 0 12.5 8.7L12 7z"/></svg>';
     } else {
       wrap.innerHTML =
-        '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M2.1 3.5 3.5 2.1 21.9 20.5l-1.4 1.4-3.2-3.2A12.6 12.6 0 0 1 12 19c-5 0-9.3-3.1-11-7a13.5 13.5 0 0 1 4.7-5.3L2.1 3.5zM12 7a5 5 0 0 1 4.9 6.1l-1.6-1.6A2.5 2.5 0 0 0 12.5 8.7L12 7zm-5.3.9A11.4 11.4 0 0 0 1 12c1.7 3.9 6 7 11 7 1.4 0 2.7-.2 3.9-.7l-2.1-2.1A5 5 0 0 1 7.2 9.3L6.7 7.9zM12 5c.7 0 1.4.1 2 .2l-1.7 1.7A5 5 0 0 0 7.8 12L6.1 10.3C7 7.9 9.3 5 12 5z"/></svg>';
+        '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 5c-5 0-9.3 3.1-11 7 1.7 3.9 6 7 11 7 1.5 0 2.9-.3 4.2-.7l-1.7-1.7A5 5 0 0 1 7.8 9.3L6.1 7.6C7.2 6.2 9.4 5 12 5zm9.9 15.5-1.4 1.4-3.2-3.2A12.6 12.6 0 0 1 12 19c-5 0-9.3-3.1-11-7a13.5 13.5 0 0 1 4.7-5.3L2.1 3.5 3.5 2.1l18.4 18.4zM12 7a5 5 0 0 1 4.9 6.1l-1.6-1.6A2.5 2.5 0 0 0 12.5 8.7L12 7z"/></svg>';
     }
     return wrap;
   }
 
+  function atomLifecycle(atomId, options) {
+    const build = state.atomActions && state.atomActions.build;
+    const buildStatus =
+      currentAtomId() === atomId && build ? build.status : null;
+    const isNewContent = Boolean(
+      (state.rollup && state.rollup.newContent && state.rollup.newContent[atomId]) ||
+      (state.newAtomIds && state.newAtomIds[atomId])
+    );
+    return Core.resolveAtomLifecycle(atomId, state.pack, state.dashboard, Object.assign({
+      buildStatus: buildStatus,
+      isNewContent: isNewContent,
+    }, options || {}));
+  }
+
   function atomIsReviewed(atomId) {
-    const baseline = state.dashboard && state.dashboard.baselines
-      ? state.dashboard.baselines[atomId]
-      : null;
-    if (!baseline || !baseline.contentHash) return false;
-    const atom = (state.pack.atoms || []).find(function (item) {
-      return item.id === atomId;
-    });
-    // Hydrated / pack atoms: require the baseline to match this version.
-    if (atom && atom.contentHash) {
-      return baseline.contentHash === atom.contentHash;
-    }
-    // Outline rows for preview-only topics: baseline presence is the reviewed
-    // flag until the atom is hydrated for a strict hash check.
-    return true;
+    return atomLifecycle(atomId).status === "approved";
   }
 
   function atomHasAwaitingAgent(atomId) {
-    const threads = (state.dashboard && state.dashboard.threads) || [];
-    const waitingThread = threads.some(function (thread) {
-      const id = thread.atomId ||
-        (thread.annotation && thread.annotation.atomId) ||
-        (thread.targetAtom && thread.targetAtom.id);
-      if (id !== atomId || thread.state === "closed") return false;
-      if (thread.awaitingCarl || thread.ready) return false;
-      return thread.awaitingAgent === true;
-    });
-    if (waitingThread) return true;
-    if (currentAtomId() === atomId && state.atomActions && state.atomActions.build) {
-      const status = state.atomActions.build.status;
-      if (status === "queued" || status === "building") return true;
-    }
-    return false;
+    return atomLifecycle(atomId).phase === "waiting-agent";
   }
 
   function atomReviewPhase(atomId) {
-    const reviewed = atomIsReviewed(atomId);
-    const bucket = state.rollup && state.rollup.atoms && state.rollup.atoms[atomId];
-    if (reviewed) {
-      // Mark reviewed + open Fix this → Waiting for agent (not Needs review),
-      // even while a parent Ready / new-content thread is still awaiting Carl.
-      if (atomHasAwaitingAgent(atomId)) return "waiting-agent";
-      if (bucket && bucket.count > 0) {
-        const onlyNewContent = (bucket.actions || []).every(function (action) {
-          return action.kind === "new-content";
-        });
-        if (!onlyNewContent) return "needs-review";
-      }
-      return "reviewed";
-    }
-    if (bucket && bucket.count > 0) return "needs-review";
-    if (atomHasAwaitingAgent(atomId)) return "waiting-agent";
-    return "not-reviewed";
+    return atomLifecycle(atomId).phase;
+  }
+
+  function applyLifecycleLocally(atomId, lifecycle) {
+    if (!atomId || !lifecycle) return;
+    if (!state.dashboard) state.dashboard = { baselines: {}, threads: [] };
+    if (!state.dashboard.baselines) state.dashboard.baselines = {};
+    const previous = state.dashboard.baselines[atomId] || {};
+    state.dashboard.baselines[atomId] = Object.assign({}, previous, lifecycle, {
+      atomId: atomId,
+    });
+    state.rollup = Core.actionableHierarchy(state.pack, state.dashboard);
   }
 
   function clearOverlayChrome() {
@@ -1940,21 +1939,12 @@
       if (!action) return;
       const atomId = action.atomId;
       seen.add(atomId);
-      // After Mark reviewed, demote Ready/new-content to Waiting for agent when
-      // Fix this are still open — do not keep Needs review.
-      if (atomIsReviewed(atomId)) {
-        if (atomHasAwaitingAgent(atomId)) {
-          buckets.push(Object.assign({}, bucket, {
-            articles: bucketArticleIds(bucket),
-            count: 0,
-            phase: "waiting-agent",
-          }));
-        }
-        return;
-      }
+      const life = atomLifecycle(atomId, { isNewContent: true });
+      if (life.status === "approved" && life.phase === "approved") return;
       buckets.push(Object.assign({}, bucket, {
         articles: bucketArticleIds(bucket),
-        phase: "needs-review",
+        count: life.phase === "waiting-agent" ? 0 : bucket.count,
+        phase: life.phase,
       }));
     });
     ((state.dashboard && state.dashboard.threads) || []).forEach(function (thread) {
@@ -2012,7 +2002,7 @@
       );
       setControlHint(link, HINTS.newContentLink);
       item.appendChild(link);
-      item.appendChild(eyeStatus(bucket.phase || "needs-review"));
+      item.appendChild(eyeStatus(bucket.phase || "require-review"));
       if (bucket.count) {
         item.appendChild(el(
           "span",
@@ -2021,6 +2011,10 @@
         ));
       } else if (bucket.phase === "waiting-agent") {
         item.appendChild(el("span", "review-status", "Waiting for agent"));
+      } else if (bucket.phase === "your-turn") {
+        item.appendChild(el("span", "review-status", "Your turn"));
+      } else if (bucket.phase === "require-review") {
+        item.appendChild(el("span", "review-status", "Require review"));
       }
       list.appendChild(item);
     });
@@ -2131,10 +2125,9 @@
     const phase = atomReviewPhase(atomId);
     const status = el("span", "review-atom-status");
     status.appendChild(eyeStatus(phase));
-    if (phase === "waiting-agent") {
-      status.appendChild(el("span", "review-status-label", "Waiting for agent"));
-    } else if (phase === "needs-review") {
-      status.appendChild(el("span", "review-status-label", "Needs review"));
+    const phaseLabel = Core.lifecyclePhaseLabel(phase);
+    if (phase !== "approved") {
+      status.appendChild(el("span", "review-status-label", phaseLabel));
     }
     const atomBucket = state.rollup.atoms[atomId];
     if (atomBucket && atomBucket.count) {
@@ -2156,6 +2149,7 @@
       state.toggleBadge.hidden = state.rollup.total < 1 || !state.enabled;
     }
     announceCount();
+    addHomePublishActions();
 
     if (state.composition === "index") {
       document.querySelectorAll(".hub-tile").forEach(function (link) {
@@ -2847,6 +2841,15 @@
           }
           dismissComposer();
           showToast("Replaced");
+          const replaceAtomId = payload.atomId || currentAtomId();
+          if (replaceAtomId) {
+            applyLifecycleLocally(replaceAtomId, {
+              status: "in-review",
+              turn: "your-turn",
+            });
+            renderAttentionHierarchy();
+            addReviewActions();
+          }
         })
         .catch(function (error) {
           submit.disabled = false;
@@ -3000,6 +3003,15 @@
           const localThread = created.thread
             ? upsertLocalThread(created.thread)
             : null;
+          const atomId = currentAtomId() ||
+            (payload && payload.atomId) ||
+            (state.comparison && state.comparison.manifest && state.comparison.manifest.atomId);
+          if (atomId) {
+            applyLifecycleLocally(atomId, {
+              status: "in-review",
+              turn: "your-turn",
+            });
+          }
           if (comparisonAfter && localThread) {
             state.pendingThreads = state.pendingThreads.filter(function (thread) {
               return Number(thread.number) !== Number(localThread.number);
@@ -3084,65 +3096,98 @@
     document.querySelectorAll(".review-atom-actions").forEach(function (node) {
       node.remove();
     });
+    const atomId = state.composition.slice(5);
+    const life = atomLifecycle(atomId);
     const bar = el("div", "review-atom-actions");
     const primary = el("div", "review-atom-actions-primary");
-    const reviewed = el("button", "review-button review-primary", "Mark reviewed");
-    reviewed.type = "button";
-    const willWait = atomHasAwaitingAgent(state.composition.slice(5));
-    setControlHint(
-      reviewed,
-      willWait ? HINTS.markReviewedWaiting : HINTS.markReviewed
-    );
-    reviewed.addEventListener("click", function () {
-      const atomId = state.composition.slice(5);
-      const contentHash = (state.pack.atoms.find(function (a) {
-        return a.id === atomId;
-      }) || {}).contentHash || "";
-      reviewed.disabled = true;
-      const originalLabel = reviewed.textContent;
-      reviewed.textContent = "Saving…";
-      api("mark-reviewed", {
-        method: "POST",
-        body: {
-          atomId: atomId,
-          packVersion: state.pack.version,
-          contentHash: contentHash,
-          blocks: currentBlocks(),
-          atomSnapshot: currentAtomSnapshot(),
-        },
-      }).then(function (result) {
-        const baseline = (result && result.baseline) || result;
-        if (!state.dashboard) {
-          state.dashboard = { baselines: {}, threads: [] };
-        }
-        if (!state.dashboard.baselines) state.dashboard.baselines = {};
-        if (baseline && baseline.contentHash) {
-          state.dashboard.baselines[atomId] = baseline;
-        } else if (contentHash) {
-          state.dashboard.baselines[atomId] = {
+
+    if (life.canStartReview) {
+      const start = el("button", "review-button review-primary", "Start review");
+      start.type = "button";
+      setControlHint(start, HINTS.startReview);
+      start.addEventListener("click", function () {
+        start.disabled = true;
+        start.textContent = "Starting…";
+        api("start-review", {
+          method: "POST",
+          body: {
             atomId: atomId,
-            contentHash: contentHash,
             packVersion: state.pack.version,
-            blocks: currentBlocks(),
-          };
-        }
-        state.rollup = Core.actionableHierarchy(state.pack, state.dashboard);
-        renderAttentionHierarchy();
-        addReviewActions();
-        showToast(
-          atomHasAwaitingAgent(atomId)
-            ? "Marked reviewed — Waiting for agent"
-            : "Marked reviewed"
-        );
-        return refresh();
-      }).catch(function (error) {
-        reviewed.disabled = false;
-        reviewed.textContent = originalLabel;
-        showError(error);
+            contentHash: (
+              (state.pack.atoms || []).find(function (item) {
+                return item.id === atomId;
+              }) || {}
+            ).contentHash || "",
+          },
+        }).then(function (result) {
+          applyLifecycleLocally(atomId, result.lifecycle || {
+            status: "in-review",
+            turn: "your-turn",
+          });
+          renderAttentionHierarchy();
+          addReviewActions();
+          showToast("In review · Your turn");
+          return refresh();
+        }).catch(function (error) {
+          start.disabled = false;
+          start.textContent = "Start review";
+          showError(error);
+        });
       });
-    });
+      primary.appendChild(start);
+    }
+
+    if (life.status === "in-review") {
+      const approve = el("button", "review-button review-primary", "Approve");
+      approve.type = "button";
+      setControlHint(
+        approve,
+        life.canApprove ? HINTS.approveAtom : (life.approveBlockReason || HINTS.approveAtom)
+      );
+      approve.disabled = !life.canApprove;
+      if (!life.canApprove && life.approveBlockReason) {
+        approve.setAttribute("title", life.approveBlockReason);
+      }
+      approve.addEventListener("click", function () {
+        if (approve.disabled) return;
+        approve.disabled = true;
+        approve.textContent = "Saving…";
+        const contentHash = (
+          (state.pack.atoms || []).find(function (item) {
+            return item.id === atomId;
+          }) || {}
+        ).contentHash || "";
+        api("approve-atom", {
+          method: "POST",
+          body: {
+            atomId: atomId,
+            packVersion: state.pack.version,
+            contentHash: contentHash,
+            blocks: currentBlocks(),
+            atomSnapshot: currentAtomSnapshot(),
+          },
+        }).then(function (result) {
+          const lifecycle = (result && result.lifecycle) || (result && result.baseline) || {
+            status: "approved",
+            turn: null,
+            contentHash: contentHash,
+          };
+          applyLifecycleLocally(atomId, lifecycle);
+          if (state.newAtomIds) delete state.newAtomIds[atomId];
+          renderAttentionHierarchy();
+          addReviewActions();
+          showToast("Approved");
+          return refresh();
+        }).catch(function (error) {
+          approve.disabled = false;
+          approve.textContent = "Approve";
+          showError(error);
+        });
+      });
+      primary.appendChild(approve);
+    }
+
     const buildState = (state.atomActions && state.atomActions.build) || {};
-    const publishState = (state.atomActions && state.atomActions.publish) || {};
     const build = el("button", "review-button", "Build");
     build.type = "button";
     build.dataset.reviewBuild = "1";
@@ -3161,40 +3206,15 @@
       })
         .then(function (result) {
           state.atomActions = result.actions || state.atomActions;
+          applyLifecycleLocally(atomId, {
+            status: "in-review",
+            turn: "waiting-for-agent",
+          });
           return refresh();
         })
         .catch(function (error) {
           build.disabled = false;
           build.textContent = "Build";
-          showError(error);
-        });
-    });
-    const publish = el("button", "review-button", "Publish");
-    publish.type = "button";
-    publish.dataset.reviewPublish = "1";
-    setControlHint(publish, publishState.hint || HINTS.publish);
-    publish.disabled = !publishState.enabled;
-    if (!publishState.enabled && publishState.reason) {
-      publish.setAttribute("title", publishState.reason);
-    }
-    publish.addEventListener("click", function () {
-      if (publish.disabled) return;
-      if (!confirm(
-        "Publish the approved Help batch for this topic to live Help? Usually ~3–8 minutes."
-      )) return;
-      publish.disabled = true;
-      publish.textContent = "Queuing…";
-      api("request-publish", {
-        method: "POST",
-        body: { atomId: currentAtomId() },
-      })
-        .then(function (result) {
-          state.atomActions = result.actions || state.atomActions;
-          return refresh();
-        })
-        .catch(function (error) {
-          publish.disabled = false;
-          publish.textContent = "Publish";
           showError(error);
         });
     });
@@ -3214,11 +3234,83 @@
       }
       openComparison(issueNumber).catch(showError);
     });
-    primary.append(reviewed, build, publish, comments, showChanges);
+    primary.append(build, comments, showChanges);
     bar.appendChild(primary);
     renderAtomWorkflowStatus(bar, state.atomActions);
     main.appendChild(bar);
     renderAtomStatusChrome();
+  }
+
+  function addHomePublishActions() {
+    if (state.composition !== "index" || !state.enabled) return;
+    document.querySelectorAll(".review-home-actions").forEach(function (node) {
+      node.remove();
+    });
+    const host = document.querySelector("main") || document.body;
+    const bar = el("div", "review-home-actions");
+    const publish = el("button", "review-button review-primary", "Publish");
+    publish.type = "button";
+    setControlHint(publish, HINTS.publish);
+    publish.disabled = true;
+    publish.setAttribute(
+      "title",
+      "No Approved-but-unpublished Help batch is ready to ship yet."
+    );
+    // Probe atom-actions for atoms that are Approved and may have a publishable batch.
+    const candidates = [];
+    Object.keys((state.dashboard && state.dashboard.baselines) || {}).forEach(function (atomId) {
+      const life = atomLifecycle(atomId);
+      if (life.status === "approved") candidates.push(atomId);
+    });
+    ((state.dashboard && state.dashboard.threads) || []).forEach(function (thread) {
+      const id = Core.threadAtomId(thread);
+      if (id && candidates.indexOf(id) < 0) candidates.push(id);
+    });
+    let publishAtomId = null;
+    const enableWhenReady = function (atomId, actions) {
+      if (!actions || !actions.publish || !actions.publish.enabled) return;
+      if (publishAtomId) return;
+      publishAtomId = atomId;
+      publish.disabled = false;
+      publish.removeAttribute("title");
+      setControlHint(publish, actions.publish.hint || HINTS.publish);
+    };
+    Promise.all(candidates.slice(0, 12).map(function (atomId) {
+      return api("atom-actions", { query: { atomId: atomId } }).then(function (value) {
+        enableWhenReady(atomId, value.actions || value);
+      }).catch(function () { /* ignore */ });
+    })).then(function () {
+      if (!publishAtomId) return;
+      publish.disabled = false;
+    });
+    publish.addEventListener("click", function () {
+      if (publish.disabled || !publishAtomId) return;
+      if (!confirm(
+        "Publish Approved-but-unpublished Help to live? Usually ~3–8 minutes."
+      )) return;
+      publish.disabled = true;
+      publish.textContent = "Queuing…";
+      api("request-publish", {
+        method: "POST",
+        body: { atomId: publishAtomId },
+      })
+        .then(function () {
+          showToast("Publish queued");
+          return refresh();
+        })
+        .catch(function (error) {
+          publish.disabled = false;
+          publish.textContent = "Publish";
+          showError(error);
+        });
+    });
+    bar.appendChild(publish);
+    bar.appendChild(el(
+      "span",
+      "review-home-publish-note",
+      "Ships Approved topics that are ahead of live Help."
+    ));
+    host.insertBefore(bar, host.firstChild);
   }
 
   function comparisonIssueForCurrentAtom() {
@@ -3254,6 +3346,16 @@
     if (!state.pack.atoms) state.pack.atoms = [];
     if (!state.pack.diagrams) state.pack.diagrams = [];
     const clone = JSON.parse(JSON.stringify(atom));
+    if (!state.newAtomIds) state.newAtomIds = Object.create(null);
+    // Hydrated After-only topics stay Require review until Approve once.
+    const hadBaseline = state.dashboard &&
+      state.dashboard.baselines &&
+      state.dashboard.baselines[clone.id] &&
+      (
+        state.dashboard.baselines[clone.id].status === "approved" ||
+        state.dashboard.baselines[clone.id].contentHash
+      );
+    if (!hadBaseline) state.newAtomIds[clone.id] = true;
     const diagrams = diagramSnapshotsFor(clone);
     diagrams.forEach(function (diagram) {
       if (!state.pack.diagrams.some(function (item) { return item.id === diagram.id; })) {
