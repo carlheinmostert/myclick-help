@@ -13,6 +13,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from concept_icons import icon_assets_for_pack, load_concept_icons  # noqa: E402
 from glossary import apply_glossary, glossary_for_pack, load_glossary  # noqa: E402
+from help_build_id import write_build_id_files  # noqa: E402
 from help_yaml import safe_load  # noqa: E402
 from review_blocks import assign_blocks, content_hash, load_registry, save_registry  # noqa: E402
 
@@ -349,8 +350,11 @@ def main() -> None:
         json.dumps(latest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
 
+    build_id = write_build_id_files()
+
     print(f"Built {pack_path.relative_to(ROOT)} ({len(atoms_out)} atoms)")
     print(f"latest.json → version={version} sha256={digest[:16]}…")
+    print(f"Help build · {build_id}")
 
 
 if __name__ == "__main__":

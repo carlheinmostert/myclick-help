@@ -18,6 +18,39 @@
   let conceptIconById = null;
   let activePopup = null;
 
+  function mountBuildLabel(buildId) {
+    const id = String(buildId || "").trim();
+    if (!id) return;
+    window.__HELP_BUILD__ = id;
+    let label = document.getElementById("help-build-label");
+    if (!label) {
+      label = document.createElement("div");
+      label.id = "help-build-label";
+      label.className = "help-build-label";
+      label.setAttribute("aria-hidden", "true");
+      document.body.appendChild(label);
+    }
+    label.textContent = "Help build · " + id;
+  }
+
+  function ensureBuildLabel() {
+    if (window.__HELP_BUILD__) {
+      mountBuildLabel(window.__HELP_BUILD__);
+      return;
+    }
+    fetch("build-id.txt", { cache: "no-store" })
+      .then(function (res) {
+        if (!res.ok) throw new Error("missing build id");
+        return res.text();
+      })
+      .then(function (text) {
+        mountBuildLabel(text);
+      })
+      .catch(function () {
+        /* build-id is generated on serve/build; absence is non-fatal */
+      });
+  }
+
   async function fetchJson(url) {
     const res = await fetch(url, { cache: "no-store" });
     if (!res.ok) throw new Error("HTTP " + res.status + " for " + url);
@@ -1044,8 +1077,11 @@
   };
   Object.keys(originalMounts).forEach(function (name) {
     window.HelpApp[name] = async function () {
+      ensureBuildLabel();
       await originalMounts[name]();
       announceMounted(await loadPack());
     };
   });
+
+  ensureBuildLabel();
 })();

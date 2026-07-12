@@ -21,6 +21,7 @@ from anchored_replace import (  # noqa: E402
     replace_in_atom_file,
     replace_in_diagram_alt,
 )
+from help_build_id import write_build_id_files  # noqa: E402
 WEB = ROOT / "web"
 REPO = "carlheinmostert/myclick-help"
 REVIEW_LABEL = "help-review"
@@ -997,6 +998,15 @@ class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(WEB), **kwargs)
 
+    def end_headers(self) -> None:  # noqa: D102
+        path = urlparse(self.path).path
+        if path.endswith("/build-id.txt") or path.endswith("/build-id.js") or path in {
+            "/build-id.txt",
+            "/build-id.js",
+        }:
+            self.send_header("Cache-Control", "no-store, private")
+        super().end_headers()
+
     def json_response(self, status: int, value: object) -> None:
         payload = json.dumps(value).encode()
         self.send_response(status)
@@ -1420,9 +1430,11 @@ def main() -> int:
     parser.add_argument("--port", type=int, default=8765)
     args = parser.parse_args()
     subprocess.run([sys.executable, str(ROOT / "scripts" / "build_pack.py")], check=True)
+    build_id = write_build_id_files()
     current_user()
     server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
     print(f"Help Review Mode: http://127.0.0.1:{args.port}/atom.html?id=what-myclick-is&review=1")
+    print(f"Help build · {build_id}")
     print("Uses the authenticated `gh` account; Ctrl-C to stop.")
     try:
         server.serve_forever()

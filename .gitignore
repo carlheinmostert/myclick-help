@@ -1,6 +1,8 @@
 # Built packs (CI regenerates; do not commit)
 dist/pack/
 web/pack/
+web/build-id.txt
+web/build-id.js
 deploy/
 node_modules/
 
