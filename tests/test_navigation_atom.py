@@ -61,6 +61,17 @@ class NavigationAtomTests(unittest.TestCase):
         self.assertNotIn("depth breadcrumb", lower)
         self.assertNotIn("top nav chip", lower)
         self.assertIn("no edge-swipe navigation", lower)
+        self.assertNotIn("viewfinder chip", lower)
+        self.assertIn("my clicks", lower)
+        self.assertIn("{{diagram:app-navigation-ring}}", source)
+        self.assertLess(
+            source.index("{{diagram:app-navigation-ring}}"),
+            source.index("## Bean handles show the next room"),
+        )
+        self.assertGreater(
+            source.index("{{diagram:app-navigation-ring}}"),
+            source.index("three main rooms"),
+        )
 
     def test_bean_handle_glossary_and_icon_ship_in_pack(self) -> None:
         term = next(term for term in self.pack["glossary"] if term["id"] == "bean-handles")

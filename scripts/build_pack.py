@@ -102,6 +102,16 @@ def md_to_html(md: str) -> str:
             i += 1
             continue
 
+        diagram_m = re.fullmatch(r"\{\{diagram:([a-z0-9-]+)\}\}", line.strip())
+        if diagram_m:
+            close_lists()
+            diagram_id = diagram_m.group(1)
+            out.append(
+                f'<div class="help-diagram-mount" data-diagram-id="{escape(diagram_id)}"></div>'
+            )
+            i += 1
+            continue
+
         hm = re.match(r"^(#{1,3})\s+(.*)$", line)
         if hm:
             close_lists()

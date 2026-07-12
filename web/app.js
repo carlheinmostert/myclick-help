@@ -557,9 +557,17 @@
     const atomDiagrams = atom.diagrams && atom.diagrams.length
       ? atom.diagrams
       : (atom.diagram ? [atom.diagram] : []);
+    const mounted = {};
+    main.querySelectorAll(".help-diagram-mount[data-diagram-id]").forEach(function (mount) {
+      const diagramId = mount.getAttribute("data-diagram-id");
+      if (!diagramId) return;
+      mount.replaceWith(renderDiagram(pack, diagramId));
+      mounted[diagramId] = true;
+    });
     if (atomDiagrams.length) {
       const slot = document.getElementById("diagram-slot");
       atomDiagrams.forEach(function (diagramId) {
+        if (mounted[diagramId]) return;
         slot.appendChild(renderDiagram(pack, diagramId));
       });
     }

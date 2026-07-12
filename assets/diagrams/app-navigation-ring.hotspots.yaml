@@ -10,7 +10,7 @@ hotspots:
     h: 0.39
   - id: camera-room
     atomId: viewfinder-chip
-    label: Camera recognition context
+    label: My Clicks hub
     x: 0.35
     y: 0.25
     w: 0.30

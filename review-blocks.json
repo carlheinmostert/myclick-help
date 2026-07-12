@@ -2743,8 +2743,8 @@
       {
         "id": "b-3d0840e97a9b",
         "tag": "p",
-        "snapshot": "If those names are still new: Stream is where finished photos shared through your Clicks arrive. Light Table is where photos waiting for your review live. Camera is where you take a photo, with the viewfinder chip showing which Clicks are contributing to recognition.",
-        "contentHash": "161370b90d9f08bead67449c2a76cb64e39ad8a143e0a657c2e6374f1f3b540e"
+        "snapshot": "If those names are still new: Stream is where finished photos shared through your Clicks arrive. Light Table is where photos waiting for your review live. Camera is where you take a photo. On every main surface, My Clicks on the floating toolbar opens the My Clicks hub so you can see which Clicks are contributing to recognition.",
+        "contentHash": "c923a7d77bc9259fde3974f7999df6e19463d1a1fd9ff9d24b8728f7216370b4"
       },
       {
         "id": "b-71036b147db0",
@@ -2757,6 +2757,30 @@
         "tag": "p",
         "snapshot": "The half-rounded controls tucked into the screen edges are Bean handles. The icon at the top tells you which room that Bean handle opens. The number below tells you why that destination may need attention: unseen incoming photos for Stream, or photos awaiting review for Light Table. A muted zero means nothing is waiting.",
         "contentHash": "d0d6fa260bde8468566cb4f8944accc20cdf0dcfcffdb168d52e2330a6d602f7"
+      },
+      {
+        "id": "b-5747f2599429",
+        "tag": "p",
+        "snapshot": "What the icons stand for:",
+        "contentHash": "09620d96d37a870fcdac0c394fb89d75b82564195188d8a5cf695e091b6f622b"
+      },
+      {
+        "id": "b-c65bf7081839",
+        "tag": "li",
+        "snapshot": "Stream — unseen incoming photos waiting in the stream",
+        "contentHash": "eb2d8afae90fe16bf10f5a04fe342325214b1f9c2be6698a911eb43ed89a269b"
+      },
+      {
+        "id": "b-7892b3c13f95",
+        "tag": "li",
+        "snapshot": "Camera — home, where you capture",
+        "contentHash": "4673c927d08139734539199cd7989f40fa8842eba003eb15472502fc4d63cf7e"
+      },
+      {
+        "id": "b-69b845466396",
+        "tag": "li",
+        "snapshot": "Light Table — photos awaiting your review",
+        "contentHash": "1856ee3fd93f96106e9b9579498754f0bf0bebf1fd431d3a12370489b5af0799"
       },
       {
         "id": "b-48acf6b9b6ef",

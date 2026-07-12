@@ -13,17 +13,27 @@ diagrams: [app-navigation-ring, floating-toolbar-anatomy]
 
 myClick has three main rooms: **Stream**, **Camera**, and **Light Table**. Think of them on a ring, not as pages buried inside one another. Camera is home and the place the app lands. Stream is to its left. Light Table is to its right. The two ends also meet, so you can go straight between Stream and Light Table without travelling back through Camera.
 
-If those names are still new: [Stream](atom.html?id=what-streaming-is) is where finished photos shared through your Clicks arrive. [Light Table](atom.html?id=where-photos-go) is where photos waiting for your review live. Camera is where you take a photo, with the [viewfinder chip](atom.html?id=viewfinder-chip) showing which Clicks are contributing to recognition.
+{{diagram:app-navigation-ring}}
+
+If those names are still new: [Stream](atom.html?id=what-streaming-is) is where finished photos shared through your Clicks arrive. [Light Table](atom.html?id=where-photos-go) is where photos waiting for your review live. Camera is where you take a photo. On every main surface, **My Clicks** on the floating toolbar opens the [My Clicks hub](atom.html?id=viewfinder-chip) so you can see which Clicks are contributing to recognition.
 
 ## Bean handles show the next room
 
 The half-rounded controls tucked into the screen edges are **Bean handles**. The icon at the top tells you which room that Bean handle opens. The number below tells you why that destination may need attention: unseen incoming photos for Stream, or photos awaiting review for Light Table. A muted zero means nothing is waiting.
+
+What the icons stand for:
+
+- **Stream** — unseen incoming photos waiting in the stream
+- **Camera** — home, where you capture
+- **Light Table** — photos awaiting your review
 
 Tap a Bean handle to move to the room it names. They are tap-only; there is no edge-swipe navigation to learn. On Stream, Bean handles can temporarily hide while you are focused on a photo or while the timeline spine is expanded. They return when you leave that focused state.
 
 ## One floating toolbar, familiar everywhere
 
 Each room has a floating toolbar. The useful tools on its left change with the room, but the grammar stays steady:
+
+{{diagram:floating-toolbar-anatomy}}
 
 - **Context tools** are the shortcuts that matter here.
 - **My Clicks** opens the hub for your Clicks, people, and anything waiting on you.
