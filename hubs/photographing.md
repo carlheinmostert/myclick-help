@@ -18,5 +18,7 @@ Capture and import under a Click: recognition, Mode A and Mode B, review, fail-c
 - face-only-obscuring
 - video-live-photo-expectations
 - finished-photo-and-originals
+- reading-the-grid
+- provenance-photographer-accountability
 - troubleshooting-clear-or-blurred
 - premises-matter

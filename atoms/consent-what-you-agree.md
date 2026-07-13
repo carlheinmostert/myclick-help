@@ -16,4 +16,6 @@ Photographer rights are a separate consent: an admin cannot silently drop you in
 
 Streaming is another dial: receiving published photos is not the same as enrolling a face. You can receive without being on the roster, and you can be on the roster without receiving everything.
 
+Taking photos under a Click now carries one more disclosure. The photos you develop may record **your account email** in their provenance as an accountability marker, so a shot can be traced back to the account that made it. You are shown this when you join a Click, and you opt in — myClick is plain about what that stamp does and does not do.
+
 Legal documents (Privacy Policy, Terms, school DPA) live on their own pages. Help explains the product honestly; it is not a substitute for those documents.

@@ -281,6 +281,12 @@
         "contentHash": "23b15a90dc374066d5b3bd7b4e6a6b8349087bfaf24305046d5e3a699b08d739"
       },
       {
+        "id": "b-2ed253b0716e",
+        "tag": "p",
+        "snapshot": "Taking photos under a Click now carries one more disclosure. The photos you develop may record your account email in their provenance as an accountability marker, so a shot can be traced back to the account that made it. You are shown this when you join a Click, and you opt in — myClick is plain about what that stamp does and does not do.",
+        "contentHash": "7a1d22997821fc707a45c898d024aadbd6f6386888f5641954f004da87614272"
+      },
+      {
         "id": "b-2a7df12612fe",
         "tag": "p",
         "snapshot": "Legal documents (Privacy Policy, Terms, school DPA) live on their own pages. Help explains the product honestly; it is not a substitute for those documents.",
@@ -1865,6 +1871,24 @@
         "contentHash": "5df64462b5dcd52a5891d248d2d9990f1663042302b7ce7c1129f3157b7e1498"
       },
       {
+        "id": "b-d5b6281ff966",
+        "tag": "p",
+        "snapshot": "Where the finished result goes:",
+        "contentHash": "08d4db315607fe69a77ba536b7a2ffc455accab68a7ca65be3b9488ec7f1c8e7"
+      },
+      {
+        "id": "b-e0c1862d6b95",
+        "tag": "li",
+        "snapshot": "A finished video develops to My Photos (your Apple Photos library, or the institutional destination your build ships) and can Publish to a Click&#x27;s Stream — the same routes a still photo takes from the Light Table.",
+        "contentHash": "322324bd6c1ee0e95384d09bae8b17e2c0fdb524a3c487750f8abeda474ebd78"
+      },
+      {
+        "id": "b-1e65608b304a",
+        "tag": "li",
+        "snapshot": "A Live Photo plays in place on the Light Table, so you can watch it move without leaving review. Its paired movie is still handled under the same encrypted-scratch, fail-closed rules as any Flow B original.",
+        "contentHash": "c93414f4afedd50aebb83c3b3f368684825cd8fa81f770bf2413af192291da1c"
+      },
+      {
         "id": "b-eaa10d2221c8",
         "tag": "p",
         "snapshot": "For school sports and assemblies, prefer the capture modes your build documents as supported for Mode A; use Mode B when the footage already lives elsewhere.",
@@ -2719,6 +2743,94 @@
         "tag": "p",
         "snapshot": "Pair with Running a Click for ACL/premises detail and Receiving streams for parent dial questions.",
         "contentHash": "7bbdb852d69de8405c20805be7a3fd9b2b1f8662094a229b8e6648a677f9f26f"
+      }
+    ],
+    "atom:provenance-photographer-accountability": [
+      {
+        "id": "b-2e58df89ce66",
+        "tag": "p",
+        "snapshot": "Every photo myClick develops — captured or imported — carries a small provenance stamp written into the photo&#x27;s own metadata: the obscuring mode, the Click context that applied (as opaque ids, not names), the kept and obscured face counts, when it was developed, and the app version.",
+        "contentHash": "5dd60af4ef1decb5349025a090ccf2e4e679d2ec7fb5f3e7c66022e6344638ac"
+      },
+      {
+        "id": "b-eaa6473172fc",
+        "tag": "p",
+        "snapshot": "What changed: the stamp now also records the account email of the photographer who developed the photo, as an accountability field. It means a finished photo can be traced back to the account that made it — useful when a school or a Click needs to know who took a shot. This is a deliberate step away from a fully identity-free stamp, so we say it plainly rather than keep quiet about it.",
+        "contentHash": "b49449248dab866ff2c8d093e7b41f5b5e62f4f36fa24283e0ba91e0af921772"
+      },
+      {
+        "id": "b-025fa10cb925",
+        "tag": "p",
+        "snapshot": "You are told, and you opt in. When you join a Click, the app shows you that photos you develop under that Click may carry your account email in their provenance, and you choose to accept it. It is not switched on behind your back.",
+        "contentHash": "146b61f815f4c107276a32c0d6c1ba83e2d29c5737e67df70dcd7e30e2eb14cf"
+      },
+      {
+        "id": "b-9d6c9b46e60e",
+        "tag": "p",
+        "snapshot": "The honest limits are the same as the rest of provenance:",
+        "contentHash": "3e5db834168a6673e96be70b1cb2f489b727545309c64efb1e7061541963c401"
+      },
+      {
+        "id": "b-fc0e97bcd5fa",
+        "tag": "li",
+        "snapshot": "It is a marker, not proof. It lives in the file&#x27;s metadata, so any tool that strips metadata downstream will drop it. It is not a tamper-proof, court-grade signature.",
+        "contentHash": "330be8e692695ee32d918df2e2e76fead4600ab7ad1d6843fcd89ccd9a479b8d"
+      },
+      {
+        "id": "b-981423cb6993",
+        "tag": "li",
+        "snapshot": "It stays on the device. There is no server ledger of who shot what — the stamp travels with the photo and nothing else does.",
+        "contentHash": "a9952540b3147afd9daa1e2063afbcfdb9adf14853e8f1852d43bebc86a4d71c"
+      },
+      {
+        "id": "b-44a9aac985f2",
+        "tag": "li",
+        "snapshot": "It records an account email, not a location and not a name-tag of the people in the photo. The recognition context is still opaque ids.",
+        "contentHash": "980654f8ebe557fed11612f6e67dc4c155d757db1b87929bc1263e481a96f293"
+      }
+    ],
+    "atom:reading-the-grid": [
+      {
+        "id": "b-206c32c40664",
+        "tag": "p",
+        "snapshot": "Both the Light Table (where your finished photos wait for review) and a Click&#x27;s Stream (what you receive in-app) lay photos out as a grid. Two things help you read it.",
+        "contentHash": "757b6a57c7a337e57ee1b888e0fba5233ee93199ad5d87a415bba44cb5588869"
+      },
+      {
+        "id": "b-a14d6b8ce28a",
+        "tag": "p",
+        "snapshot": "Zoom is a flow, not a jump. Pinch and the photos slide in from the edge — the grid moves smoothly from one across to two, three, four, five, with no black margins opening up mid-pinch. When you lift your fingers it eases to the nearest whole-column grid, so you are never left on a half-column. Pinch open for fewer, larger photos; pinch closed for more, smaller ones.",
+        "contentHash": "ba23275ea38e1179b10d87a9a14fd265d5eae69cd33a27f0f23385cfa9f9942c"
+      },
+      {
+        "id": "b-b968b389d274",
+        "tag": "p",
+        "snapshot": "The overlays tell you what is there, without opening anything:",
+        "contentHash": "2fc78910f2e2e217e472bd00a93004914bfca6aa7337a6a81a3d51996222dc1c"
+      },
+      {
+        "id": "b-6d04ae153e87",
+        "tag": "li",
+        "snapshot": "A small glyph on a cell marks its media type — a still, a video, or a Live Photo — so you can tell them apart at a glance.",
+        "contentHash": "52f1db15f2726c0b8ce1a8872f95c0ea1c41dd29018416c921ee52e2de92dbb3"
+      },
+      {
+        "id": "b-62f7d3d4e210",
+        "tag": "li",
+        "snapshot": "A count reads which item of how many in a group (for example the day or batch you are scrolling), so a long run of photos keeps a sense of place.",
+        "contentHash": "66d15031a6d4ee83b1e779a1dc97e3c0480470815b5dd692b03aae2adb25e43e"
+      },
+      {
+        "id": "b-136aa8e88ec1",
+        "tag": "li",
+        "snapshot": "A control band carries the grid&#x27;s actions in one place rather than scattering them across the photos.",
+        "contentHash": "eb371e3c862ad2848df5c05f25a108119f4227b87e6f5e2b77e54e1e1e2f234c"
+      },
+      {
+        "id": "b-d86f0983b571",
+        "tag": "p",
+        "snapshot": "This is a reading aid. The glyphs and counts describe what is already on the grid — they do not change what is kept, obscured, or published. Those decisions are made when a photo is developed, not when you zoom.",
+        "contentHash": "9566e28c56900e2932d7616330da570bbf99c40c3d6d4e419368316ab9415f3c"
       }
     ]
   }
