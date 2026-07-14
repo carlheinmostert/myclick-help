@@ -14,6 +14,8 @@ Every photo myClick develops — captured or imported — carries a small **prov
 
 **You are told, and you opt in.** When you join a Click, the app shows you that photos you develop under that Click may carry your account email in their provenance, and you choose to accept it. It is not switched on behind your back.
 
+**Where you see it.** The photographer behind a photo reads as a **"Taken by"** line — the account email — in the photo's provenance popup. That used to show only in the **Stream**, where members receive published photos; it now also shows on the **Light Table**, where you review your own finished shots before they go anywhere. Same line, readable in both places.
+
 The honest limits are the same as the rest of provenance:
 
 - It is a **marker, not proof**. It lives in the file's metadata, so any tool that strips metadata downstream will drop it. It is not a tamper-proof, court-grade signature.

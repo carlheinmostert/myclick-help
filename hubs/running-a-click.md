@@ -17,5 +17,6 @@ Admin stewardship: create, invite, ACL, premises, streaming toggle, remove, poin
 - unrestricted-clicks-warning
 - streaming-click-toggle
 - removing-a-member
+- confirming-without-popups
 - multiple-admins
 - point-members-at-help
