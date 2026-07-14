@@ -281,6 +281,12 @@
         "contentHash": "23b15a90dc374066d5b3bd7b4e6a6b8349087bfaf24305046d5e3a699b08d739"
       },
       {
+        "id": "b-2ed253b0716e",
+        "tag": "p",
+        "snapshot": "Taking photos under a Click now carries one more disclosure. The photos you develop may record your account email in their provenance as an accountability marker, so a shot can be traced back to the account that made it. You are shown this when you join a Click, and you opt in — myClick is plain about what that stamp does and does not do.",
+        "contentHash": "7a1d22997821fc707a45c898d024aadbd6f6386888f5641954f004da87614272"
+      },
+      {
         "id": "b-2a7df12612fe",
         "tag": "p",
         "snapshot": "Legal documents (Privacy Policy, Terms, school DPA) live on their own pages. Help explains the product honestly; it is not a substitute for those documents.",
@@ -1849,8 +1855,8 @@
       {
         "id": "b-a9637cf55d70",
         "tag": "li",
-        "snapshot": "Processing can take longer; review may be scrub- or batch-oriented rather than instant.",
-        "contentHash": "b6c22237e7a74020e3b222489a066ea7797f12dd72d282d6ba81535ee4cd0bc7"
+        "snapshot": "Processing can take longer; review may be scrub- or batch-oriented rather than instant. While a video develops, its tile shows how far it has got — Processing N / M frames — so a long clip never looks stuck.",
+        "contentHash": "3bd2968d5aa5b18df10fa1daec405b1eb0d745876d4ca0b945f8bf290ecfa6c6"
       },
       {
         "id": "b-82b9660b21d6",
@@ -1863,6 +1869,48 @@
         "tag": "li",
         "snapshot": "If a mode cannot meet the privacy posture, it should not silently degrade into keeping clear originals.",
         "contentHash": "5df64462b5dcd52a5891d248d2d9990f1663042302b7ce7c1129f3157b7e1498"
+      },
+      {
+        "id": "b-d5b6281ff966",
+        "tag": "p",
+        "snapshot": "Where the finished result goes:",
+        "contentHash": "08d4db315607fe69a77ba536b7a2ffc455accab68a7ca65be3b9488ec7f1c8e7"
+      },
+      {
+        "id": "b-e0c1862d6b95",
+        "tag": "li",
+        "snapshot": "A finished video develops to My Photos (your Apple Photos library, or the institutional destination your build ships) and can Publish to a Click&#x27;s Stream — the same routes a still photo takes from the Light Table.",
+        "contentHash": "322324bd6c1ee0e95384d09bae8b17e2c0fdb524a3c487750f8abeda474ebd78"
+      },
+      {
+        "id": "b-1e65608b304a",
+        "tag": "li",
+        "snapshot": "A Live Photo plays in place on the Light Table, so you can watch it move without leaving review. Its paired movie is still handled under the same encrypted-scratch, fail-closed rules as any Flow B original.",
+        "contentHash": "c93414f4afedd50aebb83c3b3f368684825cd8fa81f770bf2413af192291da1c"
+      },
+      {
+        "id": "b-99d73cf55dd5",
+        "tag": "p",
+        "snapshot": "Choosing which frame stands for a Live Photo:",
+        "contentHash": "6b7419425a4f528328271c534c63fcaddfa01781dda89c8abdd059fa755c8297"
+      },
+      {
+        "id": "b-4ef5fb672228",
+        "tag": "li",
+        "snapshot": "On the Light Table you can scrub a Live Photo&#x27;s short timeline — about a second and a half — play it through, and drag to the exact frame you want. That frame becomes the still that represents it wherever the photo shows up as a single image.",
+        "contentHash": "015a59da30232a86328720bde5b29f91a48888e4038659a6456f613553a94fb4"
+      },
+      {
+        "id": "b-ef95cd460105",
+        "tag": "li",
+        "snapshot": "Changed your mind? Use shutter still puts it back to the frame the camera picked at the moment you pressed the shutter.",
+        "contentHash": "0bb350dc93db52fb4dfb708da2afb70a21b3d6dea9b5a3b2422b081a1cbc5f12"
+      },
+      {
+        "id": "b-8193ed9d7173",
+        "tag": "li",
+        "snapshot": "Picking a key frame is only a choice about which moment to show. It does not change the obscuring — every frame is developed under the same fail-closed rules, so whichever one you land on is already safe to show.",
+        "contentHash": "c03f5d851d152a8a1298ce116e5cd776e531ec6d56cbd1c30e30154b522c6a8e"
       },
       {
         "id": "b-eaa10d2221c8",
@@ -2719,6 +2767,144 @@
         "tag": "p",
         "snapshot": "Pair with Running a Click for ACL/premises detail and Receiving streams for parent dial questions.",
         "contentHash": "7bbdb852d69de8405c20805be7a3fd9b2b1f8662094a229b8e6648a677f9f26f"
+      }
+    ],
+    "atom:provenance-photographer-accountability": [
+      {
+        "id": "b-2e58df89ce66",
+        "tag": "p",
+        "snapshot": "Every photo myClick develops — captured or imported — carries a small provenance stamp written into the photo&#x27;s own metadata: the obscuring mode, the Click context that applied (as opaque ids, not names), the kept and obscured face counts, when it was developed, and the app version.",
+        "contentHash": "5dd60af4ef1decb5349025a090ccf2e4e679d2ec7fb5f3e7c66022e6344638ac"
+      },
+      {
+        "id": "b-eaa6473172fc",
+        "tag": "p",
+        "snapshot": "What changed: the stamp now also records the account email of the photographer who developed the photo, as an accountability field. It means a finished photo can be traced back to the account that made it — useful when a school or a Click needs to know who took a shot. This is a deliberate step away from a fully identity-free stamp, so we say it plainly rather than keep quiet about it.",
+        "contentHash": "b49449248dab866ff2c8d093e7b41f5b5e62f4f36fa24283e0ba91e0af921772"
+      },
+      {
+        "id": "b-025fa10cb925",
+        "tag": "p",
+        "snapshot": "You are told, and you opt in. When you join a Click, the app shows you that photos you develop under that Click may carry your account email in their provenance, and you choose to accept it. It is not switched on behind your back.",
+        "contentHash": "146b61f815f4c107276a32c0d6c1ba83e2d29c5737e67df70dcd7e30e2eb14cf"
+      },
+      {
+        "id": "b-404e9f3355fb",
+        "tag": "p",
+        "snapshot": "Where you see it. The photographer behind a photo reads as a &quot;Taken by&quot; line — the account email — in the photo&#x27;s provenance popup. That used to show only in the Stream, where members receive published photos; it now also shows on the Light Table, where you review your own finished shots before they go anywhere. Same line, readable in both places.",
+        "contentHash": "3c4116b126f2689094d162a02e85c9feb1b345e65bbfd7cec9708e81feb34d61"
+      },
+      {
+        "id": "b-9d6c9b46e60e",
+        "tag": "p",
+        "snapshot": "The honest limits are the same as the rest of provenance:",
+        "contentHash": "3e5db834168a6673e96be70b1cb2f489b727545309c64efb1e7061541963c401"
+      },
+      {
+        "id": "b-fc0e97bcd5fa",
+        "tag": "li",
+        "snapshot": "It is a marker, not proof. It lives in the file&#x27;s metadata, so any tool that strips metadata downstream will drop it. It is not a tamper-proof, court-grade signature.",
+        "contentHash": "330be8e692695ee32d918df2e2e76fead4600ab7ad1d6843fcd89ccd9a479b8d"
+      },
+      {
+        "id": "b-981423cb6993",
+        "tag": "li",
+        "snapshot": "It stays on the device. There is no server ledger of who shot what — the stamp travels with the photo and nothing else does.",
+        "contentHash": "a9952540b3147afd9daa1e2063afbcfdb9adf14853e8f1852d43bebc86a4d71c"
+      },
+      {
+        "id": "b-44a9aac985f2",
+        "tag": "li",
+        "snapshot": "It records an account email, not a location and not a name-tag of the people in the photo. The recognition context is still opaque ids.",
+        "contentHash": "980654f8ebe557fed11612f6e67dc4c155d757db1b87929bc1263e481a96f293"
+      }
+    ],
+    "atom:reading-the-grid": [
+      {
+        "id": "b-206c32c40664",
+        "tag": "p",
+        "snapshot": "Both the Light Table (where your finished photos wait for review) and a Click&#x27;s Stream (what you receive in-app) lay photos out as a grid. Two things help you read it.",
+        "contentHash": "757b6a57c7a337e57ee1b888e0fba5233ee93199ad5d87a415bba44cb5588869"
+      },
+      {
+        "id": "b-a14d6b8ce28a",
+        "tag": "p",
+        "snapshot": "Zoom is a flow, not a jump. Pinch and the photos slide in from the edge — the grid moves smoothly from one across to two, three, four, five, with no black margins opening up mid-pinch. When you lift your fingers it eases to the nearest whole-column grid, so you are never left on a half-column. Pinch open for fewer, larger photos; pinch closed for more, smaller ones.",
+        "contentHash": "ba23275ea38e1179b10d87a9a14fd265d5eae69cd33a27f0f23385cfa9f9942c"
+      },
+      {
+        "id": "b-b968b389d274",
+        "tag": "p",
+        "snapshot": "The overlays tell you what is there, without opening anything:",
+        "contentHash": "2fc78910f2e2e217e472bd00a93004914bfca6aa7337a6a81a3d51996222dc1c"
+      },
+      {
+        "id": "b-6d04ae153e87",
+        "tag": "li",
+        "snapshot": "A small glyph on a cell marks its media type — a still, a video, or a Live Photo — so you can tell them apart at a glance.",
+        "contentHash": "52f1db15f2726c0b8ce1a8872f95c0ea1c41dd29018416c921ee52e2de92dbb3"
+      },
+      {
+        "id": "b-62f7d3d4e210",
+        "tag": "li",
+        "snapshot": "A count reads which item of how many in a group (for example the day or batch you are scrolling), so a long run of photos keeps a sense of place.",
+        "contentHash": "66d15031a6d4ee83b1e779a1dc97e3c0480470815b5dd692b03aae2adb25e43e"
+      },
+      {
+        "id": "b-136aa8e88ec1",
+        "tag": "li",
+        "snapshot": "A control band carries the grid&#x27;s actions in one place rather than scattering them across the photos.",
+        "contentHash": "eb371e3c862ad2848df5c05f25a108119f4227b87e6f5e2b77e54e1e1e2f234c"
+      },
+      {
+        "id": "b-2e7995df7b8e",
+        "tag": "p",
+        "snapshot": "It gets cleaner the more you fit on screen. As you zoom out — five across and denser — the little media-type glyphs and item counts fade away, so a wall of thumbnails reads as photos rather than a field of badges. Zoom back in and they come back. Nothing about the photos changes; only how much furniture sits on top of them.",
+        "contentHash": "318c266ebd298bffd4e23cb995f04c2e2349d3015193cf1baf04dcdd78edf74e"
+      },
+      {
+        "id": "b-d86f0983b571",
+        "tag": "p",
+        "snapshot": "This is a reading aid. The glyphs and counts describe what is already on the grid — they do not change what is kept, obscured, or published. Those decisions are made when a photo is developed, not when you zoom.",
+        "contentHash": "9566e28c56900e2932d7616330da570bbf99c40c3d6d4e419368316ab9415f3c"
+      }
+    ],
+    "atom:confirming-without-popups": [
+      {
+        "id": "b-48eb90e2c5a8",
+        "tag": "p",
+        "snapshot": "myClick no longer stops you with a pop-up box to ask &quot;Are you sure?&quot;. The kind of actions that used to raise one — leaving or archiving a Click, removing a person, deleting a place or a passkey, taking away a taught look — now confirm in place.",
+        "contentHash": "be33fc53d9367cef5c47f543b449510f03cbdbb54cddca3defa004ef25067fa2"
+      },
+      {
+        "id": "b-4dd35328c8df",
+        "tag": "p",
+        "snapshot": "How it feels: you tap the control once and it arms rather than firing. It changes to tell you what happens next — &quot;tap again to leave&quot;, say — and it holds for a moment. Tap it again while it is armed and the action goes through; do nothing and it quietly stands back down. Some controls show a short countdown so you can see the window.",
+        "contentHash": "7cebe5ba7d0aea29f52da867f7d90880f17cb8bcaae79a2988035b5067d530aa"
+      },
+      {
+        "id": "b-138ad0434de0",
+        "tag": "p",
+        "snapshot": "Why it works this way:",
+        "contentHash": "0dee146b39cbc8e2261511ac18c33d4c0b874079ef6d5103c342282df0dc7a88"
+      },
+      {
+        "id": "b-d759df864db1",
+        "tag": "li",
+        "snapshot": "It keeps you where you are. No modal jumps in front of the thing you were looking at, so you do not lose your place.",
+        "contentHash": "d96c12fef9a5d66e2cce25ff3e867de7089ba8d5e87d0659b7b5d8eab721039e"
+      },
+      {
+        "id": "b-6b0d9936a1f4",
+        "tag": "li",
+        "snapshot": "It is still a deliberate two-step. Arming and then confirming is a real second action — the same guard a pop-up gave you, without the interruption.",
+        "contentHash": "af4c3f5c1fa9c2fd196443f723b5f51a2e1a50fb6d3f4d71ec99c2bcdde03cee"
+      },
+      {
+        "id": "b-53fdda9b106f",
+        "tag": "p",
+        "snapshot": "Where the action affects recognition — leaving a Click, removing a person — the honest limit is unchanged: confirming is forward-only. It changes what happens next; it does not reach back into photos already developed or already on someone else&#x27;s phone. The inline step guards the action, not the past.",
+        "contentHash": "aaea18a81aab73601364dd9ac03ccdf60d0cf3e66af2418a2e18d9365283264b"
       }
     ]
   }

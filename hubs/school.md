@@ -19,6 +19,7 @@ School overlay: why schools use myClick, the teacher→parents differentiator, A
 - photographer-approval-for-staff
 - streaming-for-guardians-sports-day
 - what-school-promises-parents
+- provenance-photographer-accountability
 - rollout-start-small
 - who-talks-to-whom
 - what-myclick-is-not-for-schools

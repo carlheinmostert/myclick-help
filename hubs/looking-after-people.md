@@ -15,6 +15,7 @@ Enrolment, guardians, dependents, leaving, and forward-only revocation — the h
 - joining-to-opt-child-in
 - co-guardians-honest
 - removing-or-leaving
+- confirming-without-popups
 - revocation-forward-only
 - re-enrol-when-appearance-changes
 - subject-contributor-role
