@@ -25,6 +25,9 @@ hubs:
   - id: school
     title: School / institutional
     order: 6
+  - id: legal
+    title: Your rights & the law
+    order: 7
 
 roles:
   - new

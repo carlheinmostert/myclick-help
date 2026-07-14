@@ -10,6 +10,7 @@
 6. [Running a Click](#running-a-click)
 7. [Receiving streams](#receiving-streams)
 8. [School / institutional](#school--institutional)
+9. [Your rights & the law](#your-rights--the-law)
 
 ## Status
 
@@ -22,7 +23,8 @@ Locked in the ADR-0036 workshop (2026-07-09). Atom ids in `atoms/` match these l
 3. `looking-after-people`
 4. `running-a-click`
 5. `receiving-streams`
-6. `school` (last — institutional overlay)
+6. `school` (institutional overlay)
+7. `legal` (last — legal overlay)
 
 ## Getting oriented
 
@@ -117,3 +119,7 @@ Locked in the ADR-0036 workshop (2026-07-09). Atom ids in `atoms/` match these l
 14. `who-talks-to-whom`
 15. `what-myclick-is-not-for-schools`
 16. `beta-offer` — closed-beta framing only; not a forever public price promise
+
+## Your rights & the law
+
+1. `myclick-and-the-law-on-childrens-photos`
