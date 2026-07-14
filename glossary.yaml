@@ -76,7 +76,7 @@ terms:
     iconRequired: true
 
   - id: streaming
-    forms: ["streaming", "Streaming"]
+    forms: ["streaming", "Streaming", "Streams", "Stream"]
     definition: "In-product distribution of finished photos to Click members who opted to receive — not live CCTV and not automatic upload of Apple Photos."
     atomId: what-streaming-is
     iconId: streaming
@@ -118,7 +118,7 @@ terms:
     iconRequired: true
 
   - id: e2ee
-    forms: ["E2EE"]
+    forms: ["end-to-end encrypted", "end-to-end encryption", "E2EE"]
     definition: "End-to-end encryption — the company holding the servers cannot decrypt sensitive payloads such as stream blobs or biometric material."
     atomId: what-we-never-do
     iconId: e2ee
@@ -130,3 +130,95 @@ terms:
     atomId: photographer-means-can-capture
     iconId: can-capture
     iconRequired: true
+
+  # --- Legal & governance terms (introduced by the legal hub) ---
+
+  - id: popia
+    forms: ["POPIA"]
+    definition: "South Africa's Protection of Personal Information Act — the data-protection law governing how children's images and biometrics may be processed."
+    atomId: myclick-and-the-law-on-childrens-photos
+
+  - id: gdpr
+    forms: ["GDPR-K", "GDPR"]
+    definition: "The EU and UK General Data Protection Regulation — Europe's data-protection law. GDPR-K refers to its heightened protections for children."
+    atomId: myclick-and-the-law-on-childrens-photos
+
+  - id: dpa
+    forms: ["Data Processing Agreement", "DPA"]
+    definition: "Data Processing Agreement — the contract between a school (the controller) and myClick (the operator) setting out how data is processed on the school's behalf."
+    atomId: myclick-and-the-law-on-childrens-photos
+
+  - id: dpia
+    forms: ["Data Protection Impact Assessment", "DPIA"]
+    definition: "Data Protection Impact Assessment — a written risk assessment a school runs before processing children's biometrics. myClick's architecture lowers the risk it has to weigh."
+    atomId: myclick-and-the-law-on-childrens-photos
+
+  - id: dpo
+    forms: ["Data Protection Officer", "DPO"]
+    definition: "Data Protection Officer — the person accountable for data protection in an organisation. The EU term; South Africa's near-equivalent is the Information Officer."
+    atomId: myclick-and-the-law-on-childrens-photos
+
+  - id: information-officer
+    forms: ["Information Officer"]
+    definition: "Under POPIA, the person a South African organisation registers with the Information Regulator as accountable for its data processing (the EU equivalent is a DPO)."
+    atomId: myclick-and-the-law-on-childrens-photos
+
+  - id: information-regulator
+    forms: ["Information Regulator", "Regulator"]
+    definition: "South Africa's data-protection authority, which enforces POPIA and with which a school registers as a responsible party."
+    atomId: myclick-and-the-law-on-childrens-photos
+
+  - id: controller
+    forms: ["accountable controller", "responsible party", "controller"]
+    definition: "The organisation that decides why and how personal data is processed and is legally accountable for it. POPIA calls this the responsible party; a school photographing its pupils is the controller."
+    atomId: myclick-and-the-law-on-childrens-photos
+
+  - id: operator
+    forms: ["operator", "processor"]
+    definition: "The party that processes personal data on the controller's behalf and under its instructions. GDPR calls this the processor; myClick is the school's operator."
+    atomId: myclick-and-the-law-on-childrens-photos
+
+  - id: special-category
+    forms: ["special-category data", "special-category information", "special personal information"]
+    definition: "Data the law singles out for the strongest protection — including a child's biometric face data. POPIA calls it special personal information."
+    atomId: myclick-and-the-law-on-childrens-photos
+
+  # --- Technical terms surfaced by the legal hub ---
+
+  - id: embedding
+    forms: ["face embedding", "embeddings", "embedding"]
+    definition: "A compact maths vector derived from a face and used for on-device matching. It is not a photo and cannot be turned back into one."
+    atomId: what-enrolment-stores
+
+  - id: crypto-shred
+    forms: ["crypto-shredded", "crypto-shred", "cryptographic destroy", "shredded", "shred"]
+    definition: "To destroy data by destroying its encryption key and the file, so it is permanently unrecoverable."
+    atomId: what-enrolment-stores
+
+  - id: secure-enclave
+    forms: ["Secure Enclave"]
+    definition: "A dedicated secure chip on the iPhone that holds encryption keys, so the rest of the system — and myClick — never sees them in the clear."
+    atomId: what-enrolment-stores
+
+  - id: icloud-keychain
+    forms: ["iCloud Keychain"]
+    definition: "Apple's end-to-end-encrypted keychain that lets your keys survive a lost or replaced phone without the company ever seeing them."
+    atomId: what-enrolment-stores
+
+  - id: neural-engine
+    forms: ["Neural Engine"]
+    definition: "The iPhone's on-device machine-learning chip, where myClick runs face matching so raw faces never go to a server."
+    atomId: recognition-plain-english
+
+  - id: ciphertext
+    forms: ["ciphertext"]
+    definition: "Encrypted data. Without the key it is unreadable — which is all myClick's servers ever hold of your biometrics and photos."
+    atomId: what-enrolment-stores
+
+  - id: provenance-stamp
+    forms: ["provenance stamp"]
+    definition: "A small, identity-free record myClick writes into each developed photo — the consent context, obscure mode, counts and date — readable back on-device."
+
+  - id: loved
+    forms: ["Loved"]
+    definition: "Marking a received Stream photo as Loved keeps it: when the streamed copy auto-expires, a Loved photo is auto-saved to your My Photos so you do not lose it."
