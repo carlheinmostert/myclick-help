@@ -37,8 +37,9 @@ Locked in the ADR-0036 workshop (2026-07-09). Atom ids in `atoms/` match these l
 7. `roles-comparison-short`
 8. `where-photos-go`
 9. `what-we-never-do`
-10. `stuck-where-is-help`
-11. `what-is-not-in-v1`
+10. `open-source-and-auditable`
+11. `stuck-where-is-help`
+12. `what-is-not-in-v1`
 
 ## Photographing
 
@@ -51,10 +52,11 @@ Locked in the ADR-0036 workshop (2026-07-09). Atom ids in `atoms/` match these l
 7. `mode-b-import`
 8. `fail-closed`
 9. `face-only-obscuring`
-10. `video-live-photo-expectations`
-11. `finished-photo-and-originals`
-12. `troubleshooting-clear-or-blurred`
-13. `premises-matter`
+10. `provenance-stamp`
+11. `video-live-photo-expectations`
+12. `finished-photo-and-originals`
+13. `troubleshooting-clear-or-blurred`
+14. `premises-matter`
 
 ## Looking after people
 
@@ -67,9 +69,10 @@ Locked in the ADR-0036 workshop (2026-07-09). Atom ids in `atoms/` match these l
 7. `co-guardians-honest`
 8. `removing-or-leaving`
 9. `revocation-forward-only`
-10. `re-enrol-when-appearance-changes`
-11. `subject-contributor-role`
-12. `privacy-for-dependents`
+10. `what-deleting-destroys`
+11. `re-enrol-when-appearance-changes`
+12. `subject-contributor-role`
+13. `privacy-for-dependents`
 
 ## Running a Click
 
@@ -99,7 +102,8 @@ Locked in the ADR-0036 workshop (2026-07-09). Atom ids in `atoms/` match these l
 9. `privacy-receiving-not-enrolling`
 10. `troubleshooting-receive`
 11. `vs-airdrop-albums`
-12. `pointers-other-hubs`
+12. `stream-retention-and-expiry`
+13. `pointers-other-hubs`
 
 ## School / institutional
 
@@ -118,8 +122,14 @@ Locked in the ADR-0036 workshop (2026-07-09). Atom ids in `atoms/` match these l
 13. `rollout-start-small`
 14. `who-talks-to-whom`
 15. `what-myclick-is-not-for-schools`
-16. `beta-offer` — closed-beta framing only; not a forever public price promise
+16. `data-processing-agreement`
+17. `beta-offer` — closed-beta framing only; not a forever public price promise
 
 ## Your rights & the law
 
 1. `myclick-and-the-law-on-childrens-photos`
+2. `what-deleting-destroys`
+3. `stream-retention-and-expiry`
+4. `provenance-stamp`
+5. `open-source-and-auditable`
+6. `data-processing-agreement`

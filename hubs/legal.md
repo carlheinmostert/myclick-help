@@ -8,3 +8,8 @@ Plain-English guide to how myClick helps a school meet its legal duties for phot
 ## Topics
 
 - myclick-and-the-law-on-childrens-photos
+- what-deleting-destroys
+- stream-retention-and-expiry
+- provenance-stamp
+- open-source-and-auditable
+- data-processing-agreement

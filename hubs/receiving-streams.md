@@ -18,4 +18,5 @@ How published photos reach members: enablement, the receive dial, troubleshootin
 - privacy-receiving-not-enrolling
 - troubleshooting-receive
 - vs-airdrop-albums
+- stream-retention-and-expiry
 - pointers-other-hubs

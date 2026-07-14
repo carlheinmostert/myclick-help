@@ -365,10 +365,16 @@
     ],
     "atom:enrolment-frames-discarded": [
       {
-        "id": "b-ff3a57678afd",
+        "id": "b-f71db07eafb2",
         "tag": "p",
-        "snapshot": "During enrolment, the app captures frames to compute an embedding. When extraction succeeds, those frames are discarded from memory / working storage according to the capture posture — they are not retained as a face photo library.",
-        "contentHash": "5785ed53f73f280831e3df356641fb21546bafde9f1e3d0cb77fb189e06aeff1"
+        "snapshot": "During enrolment, the app captures several frames to compute an embedding. When extraction succeeds, those raw frames are discarded from memory and working storage according to the capture posture — myClick does not keep an enrolment reel or a face photo library.",
+        "contentHash": "65980e7ad36f5faf31559944e7a3e97720055acbbca6026f69554f8069387201"
+      },
+      {
+        "id": "b-bb8af1bbbdd9",
+        "tag": "p",
+        "snapshot": "One thing is kept, and it is worth being precise about: a single tight, encrypted face crop per consented person — the exact aligned crop the embedding came from. It is stored end-to-end encrypted on your device and mirrored to our server as ciphertext, so it is not quite &quot;nothing is kept.&quot; It stays so the owner can audit what the roster learned, so myClick can flag when enrolment has gone stale, so faces can be re-embedded on a model upgrade, and so enrolment survives a lost phone. The fuller story is in what enrolment stores.",
+        "contentHash": "5ad6e538927fb6888ababe5af924a01eca5175601801c6401561914eb235944d"
       },
       {
         "id": "b-9e01d13c0db3",
@@ -429,16 +435,34 @@
     ],
     "atom:face-only-obscuring": [
       {
-        "id": "b-3af4da3fa232",
+        "id": "b-e94e5028fc59",
         "tag": "p",
-        "snapshot": "myClick obscures faces, not entire bodies by default. Whole-body silhouettes read as aggressive and often destroy the photo&#x27;s usefulness for the families who *are* consented.",
-        "contentHash": "dfe294d153e42417257db63b2547b7ac2840759a885bfa79265e176615bd7e7b"
+        "snapshot": "How much of an unconsented person gets obscured depends on how the rest of the photo already looks. The policy is context-aware, because one fixed choice looks wrong half the time.",
+        "contentHash": "678930bb52b81a75827962e526a57bfd73065b45f00231d1a4a566b5552153bd"
       },
       {
-        "id": "b-de016f4fc08b",
+        "id": "b-3c11eca4a47e",
+        "tag": "li",
+        "snapshot": "In a normal, sharp photo, obscuring stays face-focused. A whole-body silhouette in a crisp scene reads as aggressive — a witness-protection poster — and often ruins the shot for the families who *are* consented.",
+        "contentHash": "5fb74b36e43b522cb6d94927bea276af31938b887c1b376f6993a21f74084e58"
+      },
+      {
+        "id": "b-d59f6fbd3ee9",
+        "tag": "li",
+        "snapshot": "When the render is already softened, obscuring becomes whole-body. That covers a subject sitting under depth-of-field blur, a stranger being fully melted out, or a consent-excluded person inside a softened destination render. In a soft scene a whole-person melt reads as natural, not a redaction laid over the top.",
+        "contentHash": "60094d566ec1159231b994cdaa234a35d6d8be3c2609fa961da44f842f38157e"
+      },
+      {
+        "id": "b-1f66819eb948",
         "tag": "p",
-        "snapshot": "Configurable treatment (blur vs icon, strength) is a product setting territory — Help will not invent controls that are not shipped. The principle stays: protect identity of unconsented faces without turning every playground photo into a witness-protection poster.",
-        "contentHash": "eb3753b913bc81cb1186e4afb26850d28a366db4c37bda653e05c25e654d77e7"
+        "snapshot": "The choice is fail-closed: coverage never shrinks below the face obscure. If anything is uncertain, you get *more* cover, not less. (Older Help said myClick &quot;obscures faces, not whole bodies&quot; — that was the earlier policy; this context-aware behaviour replaced it in 2026.)",
+        "contentHash": "799b465a20375689c3cd7e9ee4b1586ec1c9ab601ebb599a537032fc85839ac0"
+      },
+      {
+        "id": "b-aff3d7146fd0",
+        "tag": "p",
+        "snapshot": "Configurable treatment — blur versus icon, and strength — is product-setting territory, and Help will not invent controls that are not shipped.",
+        "contentHash": "48c685507c0b40a3f5f3639a658fb7a96203a114268abd9187eb5b5465bd0db7"
       }
     ],
     "atom:fail-closed": [
@@ -1981,16 +2005,40 @@
     ],
     "atom:what-enrolment-stores": [
       {
-        "id": "b-c8fa7a406d2b",
+        "id": "b-fdc8c903bd32",
         "tag": "p",
-        "snapshot": "The durable biometric artefact is a face embedding (a compact vector), encrypted with keys aligned to the account / Click crypto design. That is what recognition compares against.",
-        "contentHash": "66a041d2d7258a5d92e39f2a0a097a364bae7a194ae4bc872194d981283db441"
+        "snapshot": "For each consented person, the app keeps two durable artefacts:",
+        "contentHash": "566fdd3089dea45087ce1b33c8164ddbd9e53cc1e245f9143d8f82afff648ba1"
       },
       {
-        "id": "b-34cbbafe2e88",
+        "id": "b-129b97936328",
+        "tag": "li",
+        "snapshot": "a face embedding — a compact maths vector that recognition compares against; it is not a photo and cannot be turned back into one;",
+        "contentHash": "ec171d74031544db7277a8e23c4ae0077e774627d9b98bc3797a68ddc0be7e4f"
+      },
+      {
+        "id": "b-8bc6f77c2f2d",
+        "tag": "li",
+        "snapshot": "one tight, aligned encrypted face crop — the exact crop the embedding was computed from, never a wider image and never anyone else in frame.",
+        "contentHash": "232c937b70314564322440b644b3da49cfded7f5c9b8356e2bf78341df8a6f71"
+      },
+      {
+        "id": "b-d80bfec00cd8",
         "tag": "p",
-        "snapshot": "Enrolment is not &quot;upload these JPEGs to myClick&#x27;s servers so staff can browse faces.&quot; Frames are working material for extraction.",
-        "contentHash": "7b50dcd72f9f97371040cbd7a53d511f561939cc833cc928685724319a8c06f2"
+        "snapshot": "Both are end-to-end encrypted. Both live on your device and are mirrored to our server as ciphertext the company cannot decrypt — there is no plaintext image column anywhere for a staff member, or for us, to open.",
+        "contentHash": "c845241298f3d90d89dc385361bde7421fa0b72d46c67db1bd8ef6b1e33e71d2"
+      },
+      {
+        "id": "b-05841589ec0f",
+        "tag": "p",
+        "snapshot": "Why keep the crop at all? Three honest reasons: so the owner can audit what the roster actually learned about a person; so enrolment survives a lost or replaced phone; and so faces can be re-embedded if the matching model is upgraded, without dragging everyone back for a fresh enrolment.",
+        "contentHash": "842e7d1c862f059fd7f11fa9ab5bf121bf2517814615c11c37af799bb8ae99b5"
+      },
+      {
+        "id": "b-ec3cecd12c1e",
+        "tag": "p",
+        "snapshot": "It is still not a browsable gallery for staff or for the company — only your device holds the keys — and the crop is crypto-shredded together with the embedding when you delete the person.",
+        "contentHash": "82120a75457029e32273e2140232df6f35597ddd1e4d4960c1e516a7989b8a66"
       },
       {
         "id": "b-9d5fbbb29bfa",
@@ -2423,6 +2471,18 @@
         "tag": "li",
         "snapshot": "Publish — send it to one or more Click streams over the E2EE relay so members who chose to receive can see it in-app. That is in-product distribution, not a cleartext cloud album myClick runs for everyone.",
         "contentHash": "a22a47d73af3a221444d67083f3c66b725c5571a338834744ac08291390e4484"
+      },
+      {
+        "id": "b-8559baec6382",
+        "tag": "li",
+        "snapshot": "Shred — cryptographically destroy a finished photo you do not want to keep. It is gone from the Light Table for good; there is no recycle bin.",
+        "contentHash": "ca650890aff15b12b09554dfe08c8b01719226da7d33d82a2c0c8e99760fe7ec"
+      },
+      {
+        "id": "b-fb44476c244d",
+        "tag": "p",
+        "snapshot": "Nothing on the Light Table is reachable from outside your device — it is encrypted and private. A photo leaves the pocket only by a deliberate act: develop it to My Photos, publish it, or shred it. Do nothing and it simply stays put; myClick never auto-develops and never auto-publishes.",
+        "contentHash": "67870638631cdfc1b6fe42501f07664596bd6ab131fae47f65f0607fc684f05f"
       },
       {
         "id": "b-09bfeaed5174",
@@ -3049,20 +3109,20 @@
       {
         "id": "b-731bef25b74b",
         "tag": "li",
-        "snapshot": "Delete a person and their biometric is crypto-shredded — embedding and encrypted crop, on your device and our server. _(guide coming)_",
-        "contentHash": "da65411f398a5185299522e8045873956f5b90791aa2aae4079132e8267e64b0"
+        "snapshot": "Delete a person and their biometric is crypto-shredded — embedding and encrypted crop, on your device and our server. More…",
+        "contentHash": "3e50cd7412cb69a3f4ce970bc591a21a7d12b8f69b5b8c81e8546c24638f8771"
       },
       {
         "id": "b-7a6a30eabba8",
         "tag": "li",
-        "snapshot": "Streamed copies auto-expire — myClick does not hold distributed photos forever. On expiry, photos a parent Loved are auto-exported to their My Photos so nothing valued is lost. _(guide coming)_",
-        "contentHash": "1e8bee717d1019665605d74d506b45d5889de53ecd7adc14fbfa749b72abd740"
+        "snapshot": "Streamed copies auto-expire — myClick does not hold distributed photos forever. On expiry, photos a parent Loved are auto-exported to their My Photos so nothing valued is lost. More…",
+        "contentHash": "71c2c1780fbaeb372cee9a2cc8fc364f0ce6fbf44040f75c058071712bb06ee8"
       },
       {
         "id": "b-afb310f2c45e",
         "tag": "li",
-        "snapshot": "Anything on the Light Table can be shredded (cryptographic destroy). _(guide coming)_",
-        "contentHash": "af7bc64a574346f63e7d7e0c3ec8a186f3663b23e261912343c33d7399c151c4"
+        "snapshot": "Anything on the Light Table can be shredded (cryptographic destroy). More…",
+        "contentHash": "fcd9d08c45107f08f5c0d6700f4390b0957c7f005587d4784d46077f5f5a74bd"
       },
       {
         "id": "b-1c6d08208b63",
@@ -3097,8 +3157,8 @@
       {
         "id": "b-e93b7a41e9ff",
         "tag": "li",
-        "snapshot": "Delete the person and the biometric is crypto-shredded — embedding and encrypted crop, device and server; nothing recoverable. _(guide coming)_",
-        "contentHash": "63d70f83a9175b6e9c77f8667c5a17b9f5fd4ed979cd1166d51c38b3e137e15a"
+        "snapshot": "Delete the person and the biometric is crypto-shredded — embedding and encrypted crop, device and server; nothing recoverable. More…",
+        "contentHash": "6c781e11103511bd68722773c88be1ad8655d073f0e244351f550d64d70809a3"
       },
       {
         "id": "b-2f1328394c0f",
@@ -3157,8 +3217,8 @@
       {
         "id": "b-ae224daa592b",
         "tag": "li",
-        "snapshot": "The cryptographic design is open-source and auditable — you do not have to take our word for it. _(guide coming)_",
-        "contentHash": "a528f0e917487aea945ba7713f357cf161da70caeb25aad35e9d9dd270ee54bb"
+        "snapshot": "The cryptographic design is open-source and auditable — you do not have to take our word for it. More…",
+        "contentHash": "42b6e3ae4fd25f06405fb0455329edf534eba6301289e71213243746d08e2c15"
       },
       {
         "id": "b-c8d51ef421d3",
@@ -3193,8 +3253,8 @@
       {
         "id": "b-d22d8de4bd89",
         "tag": "li",
-        "snapshot": "Every developed photo carries an identity-free provenance stamp recording the consent context, so it can be shown on demand. _(guide coming)_",
-        "contentHash": "d4de816ff66cf735ebb710c539dd8be556df1aed4365909f8b8d789464fdeac2"
+        "snapshot": "Every developed photo carries an identity-free provenance stamp recording the consent context, so it can be shown on demand. More…",
+        "contentHash": "084f29e4604390b16ccbaeb84aec96d39b113c17687cb90027c28bf5edc1a5d4"
       },
       {
         "id": "b-ea444cfff781",
@@ -3247,8 +3307,8 @@
       {
         "id": "b-9bc7a41bd300",
         "tag": "li",
-        "snapshot": "We act as your operator and sign a Data Processing Agreement — and supply the technical facts a DPIA needs (what is stored, where, encryption, lifecycle). _(guide coming)_",
-        "contentHash": "59ebaf36a2ededd2788d101e851b61d9759296b6ee4ae456b78d383577a789d1"
+        "snapshot": "We act as your operator and sign a Data Processing Agreement — and supply the technical facts a DPIA needs (what is stored, where, encryption, lifecycle). More…",
+        "contentHash": "5c8b30b4ba542257664a12bed652b8ad0f55d2116699ea65f9778deab22288cc"
       },
       {
         "id": "b-833900ccade3",
@@ -3341,6 +3401,112 @@
         "tag": "p",
         "snapshot": "Plain-English guide to how myClick helps a school meet its legal duties for photographing children — and, just as plainly, where responsibility stays with the school. Not legal advice; a map you can hand your Information Officer or DPO.",
         "contentHash": "05683cb601ea71af5e137239bd06e198c75c29dbbb4d54738baf1e65993c4b9d"
+      }
+    ],
+    "atom:data-processing-agreement": [
+      {
+        "id": "b-7380a9e709ff",
+        "tag": "p",
+        "snapshot": "When a school uses myClick, the law splits the roles. The school is the controller — POPIA calls this the responsible party — because the school decides why and how children are photographed. myClick is the operator — GDPR calls this the processor — because we process that data on the school&#x27;s behalf and under its instructions.",
+        "contentHash": "80aac0948c1e5c5e0c1601801ad3dc75ed67c53b3105095284913e18cff99589"
+      },
+      {
+        "id": "b-876b6217e39d",
+        "tag": "p",
+        "snapshot": "We sign a Data Processing Agreement (DPA) that sets out what we process, how we process it, the security posture, and the limits. Alongside it, we can supply the technical facts your DPIA needs: what is stored, where it lives, how it is encrypted, and its lifecycle.",
+        "contentHash": "99780fb4716244c00984dc2db65b27a99425749e46e82e93637d85eefae03b4f"
+      },
+      {
+        "id": "b-0cef62a22f4e",
+        "tag": "p",
+        "snapshot": "What the DPA does not do: it does not move accountability off the school. You remain the controller. The DPA records how the operator handles data on your instructions — it is evidence of a properly-governed relationship, not a transfer of responsibility.",
+        "contentHash": "10c73fb36348936025386b7ee605550836f7fe2625f9f4ec364ccbed95e20e33"
+      }
+    ],
+    "atom:open-source-and-auditable": [
+      {
+        "id": "b-7ebbb40c4399",
+        "tag": "p",
+        "snapshot": "Most privacy promises ask you to trust a company you cannot see inside. myClick&#x27;s are checkable.",
+        "contentHash": "453607872f8d5cf2bee8b794b00851381fc14a2149f4ef87d8e5b5ab92d116a6"
+      },
+      {
+        "id": "b-d502bca54256",
+        "tag": "p",
+        "snapshot": "The iOS app, the server end-to-end-encryption module, and the cryptographic protocol spec are all published and open to audit. Anyone — your DPO, a security researcher, a parent who can read code — can see for themselves how the biometrics are encrypted and how faces are obscured. None of the privacy mechanism is a black box.",
+        "contentHash": "329cfa110d35d9967a6fc2be60e8c405c5edc20df891e628bf28824efa242076"
+      },
+      {
+        "id": "b-65941c080572",
+        "tag": "p",
+        "snapshot": "Privacy is the product here, not a feature bolted on the side. So the code that actually delivers it is open, rather than a claim you have to take on faith.",
+        "contentHash": "432943e5e2f57a33d7855356c08d2df36eb9d0cc6092e0a206a6ab4c607c1cc2"
+      }
+    ],
+    "atom:provenance-stamp": [
+      {
+        "id": "b-9b6997ef1a92",
+        "tag": "p",
+        "snapshot": "Every photo myClick develops — whether you captured it in the app or imported it — carries a small, identity-free stamp written into the file&#x27;s own metadata. It records the obscure mode, the opaque Click ids that set the recognition context (ids only, never names), the kept and obscured face counts, the develop timestamp, and the app version.",
+        "contentHash": "0d99a0c99f6c0b3e5a928fcef0017c2fa9aeba9f977ed2037128160ebd508125"
+      },
+      {
+        "id": "b-6546bbd06b60",
+        "tag": "p",
+        "snapshot": "It says *what consent context this photo was developed under*, without naming a single child.",
+        "contentHash": "15f4fbf6bc5aa016a79bb7500f68e1507c32cea1c1f61d75729116ddb10e95d9"
+      },
+      {
+        "id": "b-5d777e7ce58f",
+        "tag": "p",
+        "snapshot": "It is a marker, not court-proof. Where a downstream pipeline strips metadata — a social upload, some export tools — the stamp is simply absent. myClick never reports that as &quot;tampered&quot;, because a missing stamp and a forged one are not the same thing, and we will not pretend otherwise.",
+        "contentHash": "1f011f60a26cd64f78be3ff8fd55ee6b7d08ec5146cbd0e20e34698a43f024ff"
+      },
+      {
+        "id": "b-09b5339b3e24",
+        "tag": "p",
+        "snapshot": "An on-device report reads the stamps back and resolves the Click ids to names locally, on your device — so the names stay where they always were, with you.",
+        "contentHash": "9d708e39695dd77d4c8b3a04c59f0485bad59154ef65fb5ebdb637c1d128a9ea"
+      }
+    ],
+    "atom:stream-retention-and-expiry": [
+      {
+        "id": "b-d6e69b20b354",
+        "tag": "p",
+        "snapshot": "A photo published to a Stream does not live on our relay forever. Each streamed copy auto-expires on a retention limit — myClick is a distribution path, not an indefinite cloud album, so it does not hold distributed photos for good.",
+        "contentHash": "7cdd033c2b4ea7188e023c4ce7c256c054a98e9d7f691618f625c8ef56eefe59"
+      },
+      {
+        "id": "b-2ae56a62c254",
+        "tag": "p",
+        "snapshot": "If you want to keep one, mark it Loved. When the streamed copy expires, a Loved photo is auto-exported to your My Photos so you do not lose it. You can also download any streamed photo to your own device at any time — you never have to Love it first to save it.",
+        "contentHash": "16768fac32153ed8f79a1885585446205fccd1ba1409ace870620dd742ed1f4d"
+      },
+      {
+        "id": "b-5a205aeb0986",
+        "tag": "p",
+        "snapshot": "The honest limit: the moment a photo is downloaded or auto-saved into My Photos, that copy lives in your Apple Photos, outside myClick&#x27;s boundary. Its lifetime is then yours. The auto-expiry governs the streamed copy on the relay — not the copy you chose to keep.",
+        "contentHash": "589f6dc0d88d7ca6365b48fc8f1e0865f472a8b8482913ddb674f1e967c5e142"
+      }
+    ],
+    "atom:what-deleting-destroys": [
+      {
+        "id": "b-58e5cc7bfb7d",
+        "tag": "p",
+        "snapshot": "Deleting a person is not a soft hide. It destroys that person&#x27;s content key — the single key their biometric material was sealed with — and shredding that key crypto-shreds everything it protected: their face embedding, their name, and their one encrypted face crop, together.",
+        "contentHash": "125964b6595652852eaf611aa979fb17773be12c7c5d1248a567bca8250e4943"
+      },
+      {
+        "id": "b-7593dc95957e",
+        "tag": "p",
+        "snapshot": "That happens in both places at once — on your device, and on our server, where the wrapped key is nulled and the stored object deleted. There is no orphaned copy left behind: deletion is one-to-one with the person, and the app reconciles it to empty on every launch. Once it is done, nothing about that person is recoverable.",
+        "contentHash": "276ee3751eb0e1833c116136cb3e45a385047de29a25673ce3ede26b6bd3290a"
+      },
+      {
+        "id": "b-eb65a5b30a40",
+        "tag": "p",
+        "snapshot": "The honest limit: this reaches everything myClick still holds — but it cannot reach a photo that has already left. A shot developed to Apple Photos, exported, printed, or already published to other members&#x27; devices is out of reach. Deleting the person stops all future recognition of them and destroys the biometric; it does not claw back copies that are already gone. That is the same forward-only truth as revocation.",
+        "contentHash": "63d777e94e25d0c249e0dea245d2a1e81f30e0628ff263bdba6bdcc37ec8e900"
       }
     ]
   }

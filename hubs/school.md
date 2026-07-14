@@ -22,4 +22,5 @@ School overlay: why schools use myClick, the teacher→parents differentiator, A
 - rollout-start-small
 - who-talks-to-whom
 - what-myclick-is-not-for-schools
+- data-processing-agreement
 - beta-offer

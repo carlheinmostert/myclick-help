@@ -16,6 +16,7 @@ Capture and import under a Click: recognition, Mode A and Mode B, review, fail-c
 - mode-b-import
 - fail-closed
 - face-only-obscuring
+- provenance-stamp
 - video-live-photo-expectations
 - finished-photo-and-originals
 - troubleshooting-clear-or-blurred

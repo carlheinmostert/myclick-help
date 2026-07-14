@@ -218,7 +218,9 @@ terms:
   - id: provenance-stamp
     forms: ["provenance stamp"]
     definition: "A small, identity-free record myClick writes into each developed photo — the consent context, obscure mode, counts and date — readable back on-device."
+    atomId: provenance-stamp
 
   - id: loved
     forms: ["Loved"]
     definition: "Marking a received Stream photo as Loved keeps it: when the streamed copy auto-expires, a Loved photo is auto-saved to your My Photos so you do not lose it."
+    atomId: stream-retention-and-expiry

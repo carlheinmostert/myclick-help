@@ -5,12 +5,19 @@ hubs: [looking-after-people, getting-oriented]
 screens: [enrolment, roster, help, settings]
 roles: [guardian, member, school-staff, admin]
 intents: [what-enrolment-stores]
-summary: A face embedding under encryption — not a browsable cloud photo of your child.
+summary: Two encrypted artefacts per person — a face embedding and one tight face crop — on your device and mirrored to our server as ciphertext no one at the company can read.
 ---
 
-The durable biometric artefact is a **face embedding** (a compact vector), encrypted with keys aligned to the account / Click crypto design. That is what recognition compares against.
+For each consented person, the app keeps **two** durable artefacts:
 
-Enrolment is not "upload these JPEGs to myClick's servers so staff can browse faces." Frames are working material for extraction.
+- a **face embedding** — a compact maths vector that recognition compares against; it is not a photo and cannot be turned back into one;
+- **one tight, aligned encrypted face crop** — the exact crop the embedding was computed from, never a wider image and never anyone else in frame.
+
+Both are **end-to-end encrypted**. Both live on your device **and** are mirrored to our server as **ciphertext the company cannot decrypt** — there is no plaintext image column anywhere for a staff member, or for us, to open.
+
+Why keep the crop at all? Three honest reasons: so the owner can **audit** what the roster actually learned about a person; so enrolment **survives a lost or replaced phone**; and so faces can be **re-embedded** if the matching model is upgraded, without dragging everyone back for a fresh enrolment.
+
+It is still **not** a browsable gallery for staff or for the company — only your device holds the keys — and the crop is **crypto-shredded** together with the embedding when you delete the person.
 
 Names and membership metadata exist so humans can administer the Click. Treat displayed names as editable labels, not legal identity documents.
 

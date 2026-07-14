@@ -96,9 +96,9 @@ The duties, in order: guardian consent, protecting children specifically, biomet
 - Raw enrolment frames are discarded after the embedding and crop are made.  [More…](enrolment-frames-discarded)
 - Captured originals are never kept as recoverable cleartext — Flow A never writes it; Flow B holds encrypted scratch only long enough to finish, then shreds it.  [More…](finished-photo-and-originals)
 - Imports keep no copy — the original stays in your own archive, never a second copy inside myClick.  [More…](mode-b-import)
-- Delete a person and their biometric is crypto-shredded — embedding and encrypted crop, on your device and our server.  _(guide coming)_
-- Streamed copies auto-expire — myClick does not hold distributed photos forever. On expiry, photos a parent Loved are auto-exported to their My Photos so nothing valued is lost.  _(guide coming)_
-- Anything on the Light Table can be shredded (cryptographic destroy).  _(guide coming)_
+- Delete a person and their biometric is crypto-shredded — embedding and encrypted crop, on your device and our server.  [More…](what-deleting-destroys)
+- Streamed copies auto-expire — myClick does not hold distributed photos forever. On expiry, photos a parent Loved are auto-exported to their My Photos so nothing valued is lost.  [More…](stream-retention-and-expiry)
+- Anything on the Light Table can be shredded (cryptographic destroy).  [More…](where-photos-go)
 
 **What stays your job:** retention of any copy that has left myClick's boundary — a photo developed to Apple Photos, exported to your CMS, printed, or downloaded or Loved out of a Stream. myClick governs only the copies it still holds (which it auto-expires); once a copy is in someone's Photos, its retention is theirs.
 
@@ -109,7 +109,7 @@ The duties, in order: guardian consent, protecting children specifically, biomet
 **Where myClick helps**
 
 - Withdraw at any time — opt a child out or remove a member and the Click's key rotates immediately; future photos re-obscure them within seconds.  [More…](revocation-forward-only)
-- Delete the person and the biometric is crypto-shredded — embedding and encrypted crop, device and server; nothing recoverable.  _(guide coming)_
+- Delete the person and the biometric is crypto-shredded — embedding and encrypted crop, device and server; nothing recoverable.  [More…](what-deleting-destroys)
 - On withdrawal, the child is re-blurred in photos already streamed in-app — so withdrawal reaches copies receivers are still viewing in myClick, not only future ones.  Subject to → [#458](https://github.com/carlheinmostert/myClick/issues/458)
 
 **What stays your job:** the forward-only limit is structural. Withdrawal and deletion reach everything myClick still controls — but they cannot claw back photos already developed to Apple Photos, downloaded, printed, or posted. Recalling those — pulling a newsletter image, deleting from the CMS or socials — is your job as controller.
@@ -124,7 +124,7 @@ The duties, in order: guardian consent, protecting children specifically, biomet
 - Processing happens on the phone — matching and obscuring run on-device, not on a server that sees faces.  [More…](recognition-plain-english)
 - No cloud photo library the company can open — originals are never persisted unobscured; the Light Table and the relay are encrypted.  [More…](where-photos-go)
 - No third-party tracking, analytics, or crash SDKs — fewer places anything can leak.  [More…](what-we-never-do)
-- The cryptographic design is open-source and auditable — you do not have to take our word for it.  _(guide coming)_
+- The cryptographic design is open-source and auditable — you do not have to take our word for it.  [More…](open-source-and-auditable)
 
 **What stays your job:** securing your own endpoints and people — the phones running myClick, staff access discipline, the shared school Apple ID (a known weak point), and the photos once they are in your CMS or drives. myClick secures its pipeline end-to-end; it cannot secure a shared password or a lost, unlocked phone.
 
@@ -135,7 +135,7 @@ The duties, in order: guardian consent, protecting children specifically, biomet
 **Where myClick helps**
 
 - When a guardian opts in, the app shows what they are agreeing to — recognition in that Click's scope, not a blank cheque.  [More…](consent-what-you-agree)
-- Every developed photo carries an identity-free provenance stamp recording the consent context, so it can be shown on demand.  _(guide coming)_
+- Every developed photo carries an identity-free provenance stamp recording the consent context, so it can be shown on demand.  [More…](provenance-stamp)
 - A parent-facing "your child's data" view — what is held, and where their child has appeared.  Subject to → [#783](https://github.com/carlheinmostert/myClick/issues/783)
 - Proactive notices when photography extends to a new event, with one-tap opt-out.  Subject to → [#784](https://github.com/carlheinmostert/myClick/issues/784)
 
@@ -149,7 +149,7 @@ The duties, in order: guardian consent, protecting children specifically, biomet
 
 - Privacy-by-design lowers the risk your DPIA has to assess — on-device, end-to-end encrypted, no cloud face gallery, minimisation, fail-closed.  [More…](what-we-never-do)
 - Records, not a manual reconstruction — the provenance stamp plus the controller evidence view (who consented, which purposes, what was published).  Subject to → [#782](https://github.com/carlheinmostert/myClick/issues/782)
-- We act as your operator and sign a Data Processing Agreement — and supply the technical facts a DPIA needs (what is stored, where, encryption, lifecycle).  _(guide coming)_
+- We act as your operator and sign a Data Processing Agreement — and supply the technical facts a DPIA needs (what is stored, where, encryption, lifecycle).  [More…](data-processing-agreement)
 
 **What stays your job:** the accountability paperwork itself — commissioning the DPIA, registering with the Information Regulator and appointing an Information Officer (South Africa) or keeping records and a DPO where required (Europe), and executing the DPA. myClick lowers the risk and hands you the evidence; it cannot be the controller or file your paperwork.
 
