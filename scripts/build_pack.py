@@ -15,6 +15,7 @@ from concept_icons import icon_assets_for_pack, load_concept_icons  # noqa: E402
 from glossary import apply_glossary, glossary_for_pack, load_glossary  # noqa: E402
 from help_yaml import safe_load  # noqa: E402
 from review_blocks import assign_blocks, content_hash, load_registry, save_registry  # noqa: E402
+from stamp_web import stamp_web  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 ATOMS = ROOT / "atoms"
@@ -352,6 +353,10 @@ def main() -> None:
 
     print(f"Built {pack_path.relative_to(ROOT)} ({len(atoms_out)} atoms)")
     print(f"latest.json → version={version} sha256={digest[:16]}…")
+
+    stamped = stamp_web()
+    if stamped:
+        print("Stamped cache-busting versions into: " + ", ".join(stamped))
 
 
 if __name__ == "__main__":
