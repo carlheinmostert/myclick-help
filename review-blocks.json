@@ -263,10 +263,10 @@
         "contentHash": "eba5da60f4b58efc6e370287c44c46ae29b65ebbbdf50bd39409c417b6c3d601"
       },
       {
-        "id": "b-46c9e9c39da9",
+        "id": "b-2ba3a5bd61e9",
         "tag": "p",
-        "snapshot": "You are not agreeing that myClick stores a gallery of children&#x27;s face photos in the cloud. Enrolment frames are used to extract an embedding and then discarded. Unrecognised faces encountered during capture or import are matched in memory and zeroed; we do not build a stranger database.",
-        "contentHash": "a39ebb025749dd3079505202d7edcf158a9c6e7c0ac75575af2e50d4def4d26c"
+        "snapshot": "You are not agreeing that myClick keeps a browsable gallery of children&#x27;s face photos. For each person you enrol, the app keeps an embedding and one tight encrypted face crop — on your device, and mirrored to our server only as ciphertext we cannot read; the raw enrolment frames are discarded. Unrecognised faces encountered during capture or import are matched in memory and zeroed; we do not build a stranger database.",
+        "contentHash": "e05be38a27c4cbbab9d9e4cb3c470af91d31b240e4b394afc56b677f6b40240b"
       },
       {
         "id": "b-5266eb40d4c8",
@@ -283,8 +283,8 @@
       {
         "id": "b-2a7df12612fe",
         "tag": "p",
-        "snapshot": "Legal documents (Privacy Policy, Terms, school DPA) live on their own pages. Help explains the product honestly; it is not a substitute for those documents.",
-        "contentHash": "68387c44ab6b34d39bc9e47281fed53d5c68b472c616f2edee3bdb3526f7a646"
+        "snapshot": "The binding legal documents (Privacy Policy, Terms, school DPA) live on their own pages. Help now includes a plain-English legal section — see Your rights &amp; the law — but it *explains*; it is not a substitute for those binding documents.",
+        "contentHash": "0bafa8440f2f2600090e12bef6ac9f9bf12aeb8f431cc0f7c6d46af3951ab071"
       }
     ],
     "atom:creating-a-click": [
@@ -365,10 +365,16 @@
     ],
     "atom:enrolment-frames-discarded": [
       {
-        "id": "b-ff3a57678afd",
+        "id": "b-f71db07eafb2",
         "tag": "p",
-        "snapshot": "During enrolment, the app captures frames to compute an embedding. When extraction succeeds, those frames are discarded from memory / working storage according to the capture posture — they are not retained as a face photo library.",
-        "contentHash": "5785ed53f73f280831e3df356641fb21546bafde9f1e3d0cb77fb189e06aeff1"
+        "snapshot": "During enrolment, the app captures several frames to compute an embedding. When extraction succeeds, those raw frames are discarded from memory and working storage according to the capture posture — myClick does not keep an enrolment reel or a face photo library.",
+        "contentHash": "65980e7ad36f5faf31559944e7a3e97720055acbbca6026f69554f8069387201"
+      },
+      {
+        "id": "b-bb8af1bbbdd9",
+        "tag": "p",
+        "snapshot": "One thing is kept, and it is worth being precise about: a single tight, encrypted face crop per consented person — the exact aligned crop the embedding came from. It is stored end-to-end encrypted on your device and mirrored to our server as ciphertext, so it is not quite &quot;nothing is kept.&quot; It stays so the owner can audit what the roster learned, so myClick can flag when enrolment has gone stale, so faces can be re-embedded on a model upgrade, and so enrolment survives a lost phone. The fuller story is in what enrolment stores.",
+        "contentHash": "5ad6e538927fb6888ababe5af924a01eca5175601801c6401561914eb235944d"
       },
       {
         "id": "b-9e01d13c0db3",
@@ -429,16 +435,34 @@
     ],
     "atom:face-only-obscuring": [
       {
-        "id": "b-3af4da3fa232",
+        "id": "b-e94e5028fc59",
         "tag": "p",
-        "snapshot": "myClick obscures faces, not entire bodies by default. Whole-body silhouettes read as aggressive and often destroy the photo&#x27;s usefulness for the families who *are* consented.",
-        "contentHash": "dfe294d153e42417257db63b2547b7ac2840759a885bfa79265e176615bd7e7b"
+        "snapshot": "How much of an unconsented person gets obscured depends on how the rest of the photo already looks. The policy is context-aware, because one fixed choice looks wrong half the time.",
+        "contentHash": "678930bb52b81a75827962e526a57bfd73065b45f00231d1a4a566b5552153bd"
       },
       {
-        "id": "b-de016f4fc08b",
+        "id": "b-3c11eca4a47e",
+        "tag": "li",
+        "snapshot": "In a normal, sharp photo, obscuring stays face-focused. A whole-body silhouette in a crisp scene reads as aggressive — a witness-protection poster — and often ruins the shot for the families who *are* consented.",
+        "contentHash": "5fb74b36e43b522cb6d94927bea276af31938b887c1b376f6993a21f74084e58"
+      },
+      {
+        "id": "b-d59f6fbd3ee9",
+        "tag": "li",
+        "snapshot": "When the render is already softened, obscuring becomes whole-body. That covers a subject sitting under depth-of-field blur, a stranger being fully melted out, or a consent-excluded person inside a softened destination render. In a soft scene a whole-person melt reads as natural, not a redaction laid over the top.",
+        "contentHash": "60094d566ec1159231b994cdaa234a35d6d8be3c2609fa961da44f842f38157e"
+      },
+      {
+        "id": "b-1f66819eb948",
         "tag": "p",
-        "snapshot": "Configurable treatment (blur vs icon, strength) is a product setting territory — Help will not invent controls that are not shipped. The principle stays: protect identity of unconsented faces without turning every playground photo into a witness-protection poster.",
-        "contentHash": "eb3753b913bc81cb1186e4afb26850d28a366db4c37bda653e05c25e654d77e7"
+        "snapshot": "The choice is fail-closed: coverage never shrinks below the face obscure. If anything is uncertain, you get *more* cover, not less. (Older Help said myClick &quot;obscures faces, not whole bodies&quot; — that was the earlier policy; this context-aware behaviour replaced it in 2026.)",
+        "contentHash": "799b465a20375689c3cd7e9ee4b1586ec1c9ab601ebb599a537032fc85839ac0"
+      },
+      {
+        "id": "b-aff3d7146fd0",
+        "tag": "p",
+        "snapshot": "Configurable treatment — blur versus icon, and strength — is product-setting territory, and Help will not invent controls that are not shipped.",
+        "contentHash": "48c685507c0b40a3f5f3639a658fb7a96203a114268abd9187eb5b5465bd0db7"
       }
     ],
     "atom:fail-closed": [
@@ -1981,16 +2005,40 @@
     ],
     "atom:what-enrolment-stores": [
       {
-        "id": "b-c8fa7a406d2b",
+        "id": "b-fdc8c903bd32",
         "tag": "p",
-        "snapshot": "The durable biometric artefact is a face embedding (a compact vector), encrypted with keys aligned to the account / Click crypto design. That is what recognition compares against.",
-        "contentHash": "66a041d2d7258a5d92e39f2a0a097a364bae7a194ae4bc872194d981283db441"
+        "snapshot": "For each consented person, the app keeps two durable artefacts:",
+        "contentHash": "566fdd3089dea45087ce1b33c8164ddbd9e53cc1e245f9143d8f82afff648ba1"
       },
       {
-        "id": "b-34cbbafe2e88",
+        "id": "b-129b97936328",
+        "tag": "li",
+        "snapshot": "a face embedding — a compact maths vector that recognition compares against; it is not a photo and cannot be turned back into one;",
+        "contentHash": "ec171d74031544db7277a8e23c4ae0077e774627d9b98bc3797a68ddc0be7e4f"
+      },
+      {
+        "id": "b-8bc6f77c2f2d",
+        "tag": "li",
+        "snapshot": "one tight, aligned encrypted face crop — the exact crop the embedding was computed from, never a wider image and never anyone else in frame.",
+        "contentHash": "232c937b70314564322440b644b3da49cfded7f5c9b8356e2bf78341df8a6f71"
+      },
+      {
+        "id": "b-d80bfec00cd8",
         "tag": "p",
-        "snapshot": "Enrolment is not &quot;upload these JPEGs to myClick&#x27;s servers so staff can browse faces.&quot; Frames are working material for extraction.",
-        "contentHash": "7b50dcd72f9f97371040cbd7a53d511f561939cc833cc928685724319a8c06f2"
+        "snapshot": "Both are end-to-end encrypted. Both live on your device and are mirrored to our server as ciphertext the company cannot decrypt — there is no plaintext image column anywhere for a staff member, or for us, to open.",
+        "contentHash": "c845241298f3d90d89dc385361bde7421fa0b72d46c67db1bd8ef6b1e33e71d2"
+      },
+      {
+        "id": "b-05841589ec0f",
+        "tag": "p",
+        "snapshot": "Why keep the crop at all? Three honest reasons: so the owner can audit what the roster actually learned about a person; so enrolment survives a lost or replaced phone; and so faces can be re-embedded if the matching model is upgraded, without dragging everyone back for a fresh enrolment.",
+        "contentHash": "842e7d1c862f059fd7f11fa9ab5bf121bf2517814615c11c37af799bb8ae99b5"
+      },
+      {
+        "id": "b-ec3cecd12c1e",
+        "tag": "p",
+        "snapshot": "It is still not a browsable gallery for staff or for the company — only your device holds the keys — and the crop is crypto-shredded together with the embedding when you delete the person.",
+        "contentHash": "82120a75457029e32273e2140232df6f35597ddd1e4d4960c1e516a7989b8a66"
       },
       {
         "id": "b-9d5fbbb29bfa",
@@ -2425,6 +2473,18 @@
         "contentHash": "a22a47d73af3a221444d67083f3c66b725c5571a338834744ac08291390e4484"
       },
       {
+        "id": "b-8559baec6382",
+        "tag": "li",
+        "snapshot": "Shred — cryptographically destroy a finished photo you do not want to keep. It is gone from the Light Table for good; there is no recycle bin.",
+        "contentHash": "ca650890aff15b12b09554dfe08c8b01719226da7d33d82a2c0c8e99760fe7ec"
+      },
+      {
+        "id": "b-fb44476c244d",
+        "tag": "p",
+        "snapshot": "Nothing on the Light Table is reachable from outside your device — it is encrypted and private. A photo leaves the pocket only by a deliberate act: develop it to My Photos, publish it, or shred it. Do nothing and it simply stays put; myClick never auto-develops and never auto-publishes.",
+        "contentHash": "67870638631cdfc1b6fe42501f07664596bd6ab131fae47f65f0607fc684f05f"
+      },
+      {
         "id": "b-09bfeaed5174",
         "tag": "p",
         "snapshot": "myClick is not your forever cloud photo library. Streaming Publish is a Click distribution path; My Photos is how a finished shot leaves the pocket into Photos when you say so.",
@@ -2719,6 +2779,734 @@
         "tag": "p",
         "snapshot": "Pair with Running a Click for ACL/premises detail and Receiving streams for parent dial questions.",
         "contentHash": "7bbdb852d69de8405c20805be7a3fd9b2b1f8662094a229b8e6648a677f9f26f"
+      }
+    ],
+    "atom:myclick-and-the-law-on-childrens-photos": [
+      {
+        "id": "b-87593de5807b",
+        "tag": "p",
+        "snapshot": "This is a plain-English guide to the shape of your obligations, not legal advice. Confirm specifics with your Information Officer or Data Protection Officer.",
+        "contentHash": "6dae28c4998ad15f01f4cb9e274933395595505d7648059cd8fb448f3ba47d94"
+      },
+      {
+        "id": "b-020769a87724",
+        "tag": "p",
+        "snapshot": "myClick does not make you compliant — no app can. What it does is take on as much of the work of protecting children&#x27;s photos as software honestly can, and show you plainly where the responsibility stays yours.",
+        "contentHash": "5811dd959ae7e3a7d4b02a974939893886c096c9e41c6c70509cb1a71cdff8b5"
+      },
+      {
+        "id": "b-3790f80088fc",
+        "tag": "p",
+        "snapshot": "For each duty the law places on a school photographing children, this guide shows three things:",
+        "contentHash": "7ce80d11831ca139bc480e013533cb09e59a8d4cabe491505630f6204d723ecb"
+      },
+      {
+        "id": "b-78465cce6833",
+        "tag": "li",
+        "snapshot": "What the law asks — the duty in plain English (POPIA in South Africa, GDPR in Europe).",
+        "contentHash": "64817aa4df4941bb1ce819b40b810ac864e0c838641167e2df1f2c2d60b38efe"
+      },
+      {
+        "id": "b-2f71ba38406e",
+        "tag": "li",
+        "snapshot": "Where myClick helps — what the app does about it. A More… link goes to a Help page for a feature that is live today. Subject to → planned marks work that is planned and tracked, but not built yet.",
+        "contentHash": "0f45b4cae3902360aaef4450ad06e6807af6305706ff70549463a737277d0e99"
+      },
+      {
+        "id": "b-17937ec34845",
+        "tag": "li",
+        "snapshot": "What stays your job — the part that remains the school&#x27;s, because it is a decision or an accountability only the controller can hold.",
+        "contentHash": "04c2be764f3e73f30b62c5de3a2ab2b622c01e5424611a48461199130c3d83ae"
+      },
+      {
+        "id": "b-1c3f726edd3d",
+        "tag": "p",
+        "snapshot": "The duties, in order: guardian consent, protecting children specifically, biometrics as special data, collecting as little as possible, using photos only for the agreed purpose, keeping them no longer than needed, letting people withdraw, keeping it secure, telling parents, and accountability.",
+        "contentHash": "00fc589d07e2ee772958f73d6d0e3d28ef3c1ced62cbbfc80d2741a0fe693a8c"
+      },
+      {
+        "id": "b-b16f8f4556f6",
+        "tag": "h2",
+        "snapshot": "1. Guardian consent to photograph and recognise a child",
+        "contentHash": "507c293433eb7b7adcf2956a13ad22d56bcad51395e6bd2ff092122df03d42c6"
+      },
+      {
+        "id": "b-df4d5e9e8e33",
+        "tag": "p",
+        "snapshot": "What the law asks: a child&#x27;s face may only be photographed and recognised with a competent guardian&#x27;s consent.",
+        "contentHash": "6ff35c1db01dde5df38939c10de9d4976455d4b1af95fc4fa9ff2921eec7bedf"
+      },
+      {
+        "id": "b-6646eff23d57",
+        "tag": "p",
+        "snapshot": "Where myClick helps",
+        "contentHash": "951ef86e55f3d066b4d63fc490b2caa2c59d33840e95fde5ba5cdf093e7f14f2"
+      },
+      {
+        "id": "b-df451c7e8728",
+        "tag": "li",
+        "snapshot": "The Click opt-in is a logged consent action — under our model, the lawful basis for recognising the child, recorded in-app (who, when, which Click) as your evidence it happened. More…",
+        "contentHash": "102d78cd2577946dbf93b866564eb4650efc3afa0a5897fd3faa09f32d8999a8"
+      },
+      {
+        "id": "b-c14054a08f1d",
+        "tag": "li",
+        "snapshot": "The opt-in is bound to the guardian contact the school already holds. Subject to → planned",
+        "contentHash": "cc9416cf13466c0899486356520045002c53080d31937353eff878e479a8096f"
+      },
+      {
+        "id": "b-3fc9844c2ca3",
+        "tag": "li",
+        "snapshot": "Consent is captured per publication purpose (public and press default off), not a blanket yes. Subject to → planned",
+        "contentHash": "7a6cf394af51121591a84b50bad151d66ec90cac24dcb31ee9e4c0a6a09e9f09"
+      },
+      {
+        "id": "b-ce89d565a631",
+        "tag": "li",
+        "snapshot": "Those purposes are enforced at the two points we control — develop and the Stream. Subject to → planned",
+        "contentHash": "619cf09f41a7e1e94ecc2e71c8f3de46f8238a0ae9a2134a91134fa01744a216"
+      },
+      {
+        "id": "b-ca97977d9b17",
+        "tag": "li",
+        "snapshot": "Every consent and published photo lands in a per-child evidence trail. Subject to → planned",
+        "contentHash": "3dda671618e3b0eb959cb15497aa7841fe20f07acc7886cb11cf7d62aa2df7ee"
+      },
+      {
+        "id": "b-9c25aa605689",
+        "tag": "p",
+        "snapshot": "What stays your job: being the accountable controller — you decide the purposes and answer to the Regulator. myClick cannot be that for you.",
+        "contentHash": "33d7d6487b53111a5570063e0bedb223429f2a417e3ff8c2478e001db5d0d683"
+      },
+      {
+        "id": "b-82a3b9a088ec",
+        "tag": "h2",
+        "snapshot": "2. Extra protection for children specifically",
+        "contentHash": "fe0866dc364350f94c0775eadf3f42a35fa1b0124456cb108b36c748e31c58f0"
+      },
+      {
+        "id": "b-3964ccb767d2",
+        "tag": "p",
+        "snapshot": "What the law asks: children get heightened protection — a child enters recognition only through a guardian, any child not opted in is protected by default, and no photo is disclosed except by a deliberate decision you own.",
+        "contentHash": "014aa5de6b29522b2072142a0d30ffddde5890365d5e00809c5b288922901555"
+      },
+      {
+        "id": "b-4e17c6798bb0",
+        "tag": "p",
+        "snapshot": "Where myClick helps",
+        "contentHash": "951ef86e55f3d066b4d63fc490b2caa2c59d33840e95fde5ba5cdf093e7f14f2"
+      },
+      {
+        "id": "b-5d4259e4515a",
+        "tag": "li",
+        "snapshot": "A child is recognised only because a guardian opted them in — never assumed from a class list. More…",
+        "contentHash": "9f547d5a0a249111aaca8fd1d85b20c77ca813bb843fcf4fc31ecb545b28386c"
+      },
+      {
+        "id": "b-cc012b48c2fd",
+        "tag": "li",
+        "snapshot": "Staff cannot quietly enrol a child (for example, from a hallway photo) — enrolment runs through the guardian path. More…",
+        "contentHash": "e83997d58273c8da82dd9dae8585251ea087772e35d6954fa19f36dd01acda17"
+      },
+      {
+        "id": "b-14c5d38a088c",
+        "tag": "li",
+        "snapshot": "Any child not opted in is obscured by default (fail-closed). More…",
+        "contentHash": "2394572d28270c60e608394894d37098d6a2bd6e2d787322548beb190f47b1a5"
+      },
+      {
+        "id": "b-7cb03e459931",
+        "tag": "li",
+        "snapshot": "Every finished photo is held privately on the Light Table — nothing there is externally accessible. It leaves only by a deliberate act: publish it out, or shred it. Do nothing and it stays put; myClick never auto-publishes. More…",
+        "contentHash": "c388d73e3b320c89d053c7778d943a428470da60b018b01354ed1bdf037a6eeb"
+      },
+      {
+        "id": "b-d3530ddbff50",
+        "tag": "p",
+        "snapshot": "What stays your job",
+        "contentHash": "72f83148b0abb3ba88c176789be8603e28b7799ce8e76a598362506579e48d2c"
+      },
+      {
+        "id": "b-a1513261d80d",
+        "tag": "li",
+        "snapshot": "Deciding your photography policy — which events and children you photograph, and how you handle a child whose guardian has not opted in.",
+        "contentHash": "c3d0ed137a3b26dc521cc9cfcf1010b526038f4279e304936d2ae301e93460eb"
+      },
+      {
+        "id": "b-3d9142bd89af",
+        "tag": "li",
+        "snapshot": "The publish decision — because a photo leaves the Light Table only when someone deliberately publishes it, the choice of what goes out, and ultimate responsibility for it, is unavoidably yours. Fail-closed lowers the risk; it cannot make the decision for you.",
+        "contentHash": "c391085bb4425b6e517a781a4b4513ddd7ccc3a3190e621add721e091af6ef71"
+      },
+      {
+        "id": "b-42b5fcedbdf2",
+        "tag": "h2",
+        "snapshot": "3. Biometrics are special-category data",
+        "contentHash": "ed02c30c10ac87dc03425bf28187587799229951c496287caad2e2ba2f1a04fc"
+      },
+      {
+        "id": "b-9b67be235aeb",
+        "tag": "p",
+        "snapshot": "What the law asks: a child&#x27;s face data is special-category information — it needs the strongest safeguards, and access must be limited to authorised people.",
+        "contentHash": "efe66fae609a5306eef4688f78fe3c065ea6155ad9f5ca5c02960c5eebca7378"
+      },
+      {
+        "id": "b-cb5fdcf55e88",
+        "tag": "p",
+        "snapshot": "Where myClick helps",
+        "contentHash": "951ef86e55f3d066b4d63fc490b2caa2c59d33840e95fde5ba5cdf093e7f14f2"
+      },
+      {
+        "id": "b-73c2d5126f3b",
+        "tag": "li",
+        "snapshot": "For each consented person, the app keeps a face embedding (a maths vector) plus one tight encrypted face crop — both end-to-end encrypted (on your device and mirrored to our server as ciphertext we cannot read), openable only by your device, and crypto-shredded when you delete the person. More…",
+        "contentHash": "ceaaa9e0b72f2e78fc8e75141c72a174183a903522383a74f9048715e0fb66ae"
+      },
+      {
+        "id": "b-0fb62cd5648d",
+        "tag": "li",
+        "snapshot": "Matching runs on the phone (Neural Engine) — raw face data is not sent to a server to be recognised. More…",
+        "contentHash": "2fb9ee4b9bf3440bc0fc048548f71eded6f3b1f39b6d479740b032d0966849e5"
+      },
+      {
+        "id": "b-6dec0cb6c208",
+        "tag": "li",
+        "snapshot": "The company cannot decrypt your biometrics or use them as a face search engine. More…",
+        "contentHash": "80c9d1d2a388159ac3f6fa1e85951cc68f78ffbadc49802e04aa0510083d8320"
+      },
+      {
+        "id": "b-0946fcc88dd8",
+        "tag": "li",
+        "snapshot": "Who may take and process photos is a two-sided grant (an admin proposes, the person must accept) — no one is silently placed in a biometric-processing role. More…",
+        "contentHash": "66c5671e48692dc627130284df4c31a657070cb81c63cf01b92e024afd790c53"
+      },
+      {
+        "id": "b-b1adde8569f1",
+        "tag": "p",
+        "snapshot": "What stays your job: deciding who you authorise to take and process photos under a Click — and removing them promptly when they leave. myClick enforces the two-sided grant and logs it; the choice of whom to trust is yours.",
+        "contentHash": "2de3e8cde6df665fd811947bc67c90a2a8a6495830f916cfe9ed10d581e4bbdc"
+      },
+      {
+        "id": "b-ea7ae703b13a",
+        "tag": "h2",
+        "snapshot": "4. Collect as little as possible",
+        "contentHash": "0ba9f87f900ab7a4e8c34b49d00f149fef7720edfa66a6330b46842d3f172d34"
+      },
+      {
+        "id": "b-d773b0a8dde5",
+        "tag": "p",
+        "snapshot": "What the law asks: collect and keep only the minimum the purpose needs.",
+        "contentHash": "214d22520542e7747a9b2dc125e156728be922683a48c166e9c6570f927737c4"
+      },
+      {
+        "id": "b-907eb475d5bb",
+        "tag": "p",
+        "snapshot": "Where myClick helps",
+        "contentHash": "951ef86e55f3d066b4d63fc490b2caa2c59d33840e95fde5ba5cdf093e7f14f2"
+      },
+      {
+        "id": "b-ce0fb000f900",
+        "tag": "li",
+        "snapshot": "What is retained is the minimum: per consented person, one embedding plus one tight face crop (the crop cannot contain anyone else). Nothing at all is kept for strangers — their faces are matched in memory and zeroed. More…",
+        "contentHash": "1e49acb5e4e6e579ba27b55c59b65b4148b90471963072dcd96614ef2748533a"
+      },
+      {
+        "id": "b-c672359ba0c7",
+        "tag": "li",
+        "snapshot": "The raw enrolment frames are discarded once that crop and embedding are made. More…",
+        "contentHash": "c46ecf690c1cce1b2514ef919f10ea5c6c61685fdd09481715694a40d4201f0f"
+      },
+      {
+        "id": "b-b71e4a9aac6a",
+        "tag": "li",
+        "snapshot": "No cloud gallery anyone at the company can open — the only image on our server is your own crop, stored as ciphertext only your device can decrypt. More…",
+        "contentHash": "d0a3645cef488f9b5e34d097fa34dc405587a8f36103f3426892e948006b9c81"
+      },
+      {
+        "id": "b-7547eda6e97c",
+        "tag": "p",
+        "snapshot": "What stays your job: not over-collecting outside myClick — no parallel spreadsheets of faces or consent, no side-channel copies. The app keeps its own footprint minimal; it cannot shrink what you keep elsewhere.",
+        "contentHash": "918a6406db9a269234d878a82926a2b1e537328e004fb381dcba78ac425c0962"
+      },
+      {
+        "id": "b-bf3fe481a4a6",
+        "tag": "h2",
+        "snapshot": "5. Use only for the agreed purpose",
+        "contentHash": "c8c0708bcb6e96d835665fd928679afc27088fa994e6b5a0c28176150686b237"
+      },
+      {
+        "id": "b-91cdc36153c3",
+        "tag": "p",
+        "snapshot": "What the law asks: photos taken for one purpose should not be reused for an incompatible one — a photo consented for school-internal use is not automatically fair game for public marketing or the press.",
+        "contentHash": "322b87491903f3611c64ad70794f0e0b245dc3a1e33975706a41cbc8e8ae9f05"
+      },
+      {
+        "id": "b-9da375d036e4",
+        "tag": "p",
+        "snapshot": "Where myClick helps",
+        "contentHash": "951ef86e55f3d066b4d63fc490b2caa2c59d33840e95fde5ba5cdf093e7f14f2"
+      },
+      {
+        "id": "b-5be05fdcb971",
+        "tag": "li",
+        "snapshot": "Recognition is scoped to the Click and its active premises — a face is only kept clear in the context it was consented for, not everywhere you shoot. More…",
+        "contentHash": "76bae146d66a8dcf6186e3e1e84124938f9640ea73490669875f043118a5e85b"
+      },
+      {
+        "id": "b-04bab4dce4c3",
+        "tag": "li",
+        "snapshot": "Premises bind where a Click applies — the school Click does not follow a phone home; off-grounds it goes quiet. More…",
+        "contentHash": "c3489d8b7cc3166ddfd8a96ec01e178c43fcdfb271a0cd6ba22b91ca9b96e3ab"
+      },
+      {
+        "id": "b-fd9223fdd566",
+        "tag": "li",
+        "snapshot": "Consent is captured per publication purpose, and a photo only develops or publishes for the purposes its subjects consented to. Subject to → planned",
+        "contentHash": "26439f61f3449263623a5a1f6ff6fd06ded00737ef9fb6066b0d1d3494f3b67f"
+      },
+      {
+        "id": "b-dcdd00a0d651",
+        "tag": "p",
+        "snapshot": "What stays your job: defining each Click&#x27;s purpose honestly — deciding what a Click&#x27;s photos are genuinely for, and being straight with parents about it. myClick can enforce the purposes you declare (once #780 ships); it cannot decide them for you.",
+        "contentHash": "a56394b48223221f3c099bd25b7409670f613bb1fc2e67fde82cabb67390d40e"
+      },
+      {
+        "id": "b-4ac5b07ab178",
+        "tag": "h2",
+        "snapshot": "6. Keep no longer than needed",
+        "contentHash": "273b343d21984230219c673d5b98c36dc1c6e2c39712dd07c5c0d6a651d1a7cd"
+      },
+      {
+        "id": "b-bfe33d5ea195",
+        "tag": "p",
+        "snapshot": "What the law asks: biometrics and photos kept no longer than the purpose needs, and destroyed when they are not.",
+        "contentHash": "019c765daae80ea248382fb4ecea6e5e0e40f4b3e14b840c157a700229b9454b"
+      },
+      {
+        "id": "b-69c5d12d3f52",
+        "tag": "p",
+        "snapshot": "Where myClick helps",
+        "contentHash": "951ef86e55f3d066b4d63fc490b2caa2c59d33840e95fde5ba5cdf093e7f14f2"
+      },
+      {
+        "id": "b-c227a5e91ab0",
+        "tag": "li",
+        "snapshot": "Raw enrolment frames are discarded after the embedding and crop are made. More…",
+        "contentHash": "8876c1a3511bb8e3d0f2c49b983644974b33cb7dbfd8714e6b93a9bd5aae6f5f"
+      },
+      {
+        "id": "b-a1f886cc6f3e",
+        "tag": "li",
+        "snapshot": "Captured originals are never kept as recoverable cleartext — Flow A never writes it; Flow B holds encrypted scratch only long enough to finish, then shreds it. More…",
+        "contentHash": "547321044d7d1beba79969588936e947054df628b9620654f940ecfe7297e503"
+      },
+      {
+        "id": "b-f6f82c2ea937",
+        "tag": "li",
+        "snapshot": "Imports keep no copy — the original stays in your own archive, never a second copy inside myClick. More…",
+        "contentHash": "467dafa419ac50e33100c0e09f254e2b3bfb08eb03f7c904a6fe7e325eb99e2d"
+      },
+      {
+        "id": "b-731bef25b74b",
+        "tag": "li",
+        "snapshot": "Delete a person and their biometric is crypto-shredded — embedding and encrypted crop, on your device and our server. More…",
+        "contentHash": "3e50cd7412cb69a3f4ce970bc591a21a7d12b8f69b5b8c81e8546c24638f8771"
+      },
+      {
+        "id": "b-7a6a30eabba8",
+        "tag": "li",
+        "snapshot": "Streamed copies auto-expire — myClick does not hold distributed photos forever. On expiry, photos a parent Loved are auto-exported to their My Photos so nothing valued is lost. More…",
+        "contentHash": "71c2c1780fbaeb372cee9a2cc8fc364f0ce6fbf44040f75c058071712bb06ee8"
+      },
+      {
+        "id": "b-afb310f2c45e",
+        "tag": "li",
+        "snapshot": "Anything on the Light Table can be shredded (cryptographic destroy). More…",
+        "contentHash": "fcd9d08c45107f08f5c0d6700f4390b0957c7f005587d4784d46077f5f5a74bd"
+      },
+      {
+        "id": "b-1c6d08208b63",
+        "tag": "p",
+        "snapshot": "What stays your job: retention of any copy that has left myClick&#x27;s boundary — a photo developed to Apple Photos, exported to your CMS, printed, or downloaded or Loved out of a Stream. myClick governs only the copies it still holds (which it auto-expires); once a copy is in someone&#x27;s Photos, its retention is theirs.",
+        "contentHash": "858da185a825aed1d9361f4d932f7fdb5b73cd816be97cc78f1beeccc0d1396a"
+      },
+      {
+        "id": "b-a510e97a5d2b",
+        "tag": "h2",
+        "snapshot": "7. Let people withdraw or be forgotten",
+        "contentHash": "0c7d90b766c467d40e52a9b692b4c775ed5669f8f10c3d72e68d4f72fb2a4627"
+      },
+      {
+        "id": "b-c89e66883ec1",
+        "tag": "p",
+        "snapshot": "What the law asks: a guardian can withdraw consent and ask for a child&#x27;s data to be deleted; the app must stop future processing and destroy what it holds.",
+        "contentHash": "420d0d866ff4905ffb4d9df34550c4a6897e03020a5731197269b7538784774f"
+      },
+      {
+        "id": "b-a5b2f3c6ba23",
+        "tag": "p",
+        "snapshot": "Where myClick helps",
+        "contentHash": "951ef86e55f3d066b4d63fc490b2caa2c59d33840e95fde5ba5cdf093e7f14f2"
+      },
+      {
+        "id": "b-8f02a19f3698",
+        "tag": "li",
+        "snapshot": "Withdraw at any time — opt a child out or remove a member and the Click&#x27;s key rotates immediately; future photos re-obscure them within seconds. More…",
+        "contentHash": "fd39bba022e6cb5a15f7a5925e27c78387210f7ec4222548fdc9288dce2fbca2"
+      },
+      {
+        "id": "b-e93b7a41e9ff",
+        "tag": "li",
+        "snapshot": "Delete the person and the biometric is crypto-shredded — embedding and encrypted crop, device and server; nothing recoverable. More…",
+        "contentHash": "6c781e11103511bd68722773c88be1ad8655d073f0e244351f550d64d70809a3"
+      },
+      {
+        "id": "b-2f1328394c0f",
+        "tag": "li",
+        "snapshot": "On withdrawal, the child is re-blurred in photos already streamed in-app — so withdrawal reaches copies receivers are still viewing in myClick, not only future ones. Subject to → planned",
+        "contentHash": "5caf59f437c817d9d8bfbf421513a90894af10f8c81391e3f2ad55898d937665"
+      },
+      {
+        "id": "b-b8be618fb3ba",
+        "tag": "p",
+        "snapshot": "What stays your job: the forward-only limit is structural. Withdrawal and deletion reach everything myClick still controls — but they cannot claw back photos already developed to Apple Photos, downloaded, printed, or posted. Recalling those — pulling a newsletter image, deleting from the CMS or socials — is your job as controller.",
+        "contentHash": "33dc2319e11c086eea9d22f1c3d1dac08a11566f3e740516d8e9a0721d48d216"
+      },
+      {
+        "id": "b-1679fbe926cf",
+        "tag": "h2",
+        "snapshot": "8. Keep it secure",
+        "contentHash": "0e3c72634a6f6a9dd2fea0dd4653bef98fe344f8ebde0735d7a492b789e60842"
+      },
+      {
+        "id": "b-4b919f2d06a0",
+        "tag": "p",
+        "snapshot": "What the law asks: protect children&#x27;s biometrics and photos with strong security against loss and unauthorised access.",
+        "contentHash": "177948bdbd229b1f9d5ada8af169ce2dece449c077ad8e6009ed2d0593255d41"
+      },
+      {
+        "id": "b-dca5fb2a5166",
+        "tag": "p",
+        "snapshot": "Where myClick helps",
+        "contentHash": "951ef86e55f3d066b4d63fc490b2caa2c59d33840e95fde5ba5cdf093e7f14f2"
+      },
+      {
+        "id": "b-6331c07951a2",
+        "tag": "li",
+        "snapshot": "End-to-end encrypted — biometrics and streamed photos are encrypted with keys held on your device (recoverable only through your own iCloud Keychain, never by us); our servers hold only ciphertext. More…",
+        "contentHash": "046836a10fb859f2310df79ba99f4be4baa4c8b4938b9b9cbd04bb97c4c79931"
+      },
+      {
+        "id": "b-8523c216d907",
+        "tag": "li",
+        "snapshot": "Processing happens on the phone — matching and obscuring run on-device, not on a server that sees faces. More…",
+        "contentHash": "bb7d984b8fc0e42dbbda8739bd6311f5233b9ea10d9dfa3e3b542b42f6f5e226"
+      },
+      {
+        "id": "b-7ec02b6ca7ad",
+        "tag": "li",
+        "snapshot": "No cloud photo library the company can open — originals are never persisted unobscured; the Light Table and the relay are encrypted. More…",
+        "contentHash": "ea90030d337c937b7fe1c5ddf73a5601a5bb0ebf0a98134d3ea4ac89c59aa217"
+      },
+      {
+        "id": "b-423d181bfd1e",
+        "tag": "li",
+        "snapshot": "No third-party tracking, analytics, or crash SDKs — fewer places anything can leak. More…",
+        "contentHash": "b11fb5c59a451ea1071e92bbce3d6397c2152c1c2636bfb941331faab7d2a75a"
+      },
+      {
+        "id": "b-ae224daa592b",
+        "tag": "li",
+        "snapshot": "The cryptographic design is open-source and auditable — you do not have to take our word for it. More…",
+        "contentHash": "42b6e3ae4fd25f06405fb0455329edf534eba6301289e71213243746d08e2c15"
+      },
+      {
+        "id": "b-c8d51ef421d3",
+        "tag": "p",
+        "snapshot": "What stays your job: securing your own endpoints and people — the phones running myClick, staff access discipline, the shared school Apple ID (a known weak point), and the photos once they are in your CMS or drives. myClick secures its pipeline end-to-end; it cannot secure a shared password or a lost, unlocked phone.",
+        "contentHash": "a0a6d0d6308e1d20cae4a2a7a618c6542cd83ad045c11349fd07ef5304567050"
+      },
+      {
+        "id": "b-e69478bf799b",
+        "tag": "h2",
+        "snapshot": "9. Tell parents (transparency)",
+        "contentHash": "94352485234de8e062d7056d9976b573422e1e23907fe72abf73b0dcba5ce925"
+      },
+      {
+        "id": "b-ab00c96d4137",
+        "tag": "p",
+        "snapshot": "What the law asks: parents must be told, in plain terms, what is collected about their child, why, by whom, and their rights — with proactive notice.",
+        "contentHash": "32a661d31c736dec1dffa362512038fe8dadd51077b60981725a9bb4853c935c"
+      },
+      {
+        "id": "b-deb7c917b1ec",
+        "tag": "p",
+        "snapshot": "Where myClick helps",
+        "contentHash": "951ef86e55f3d066b4d63fc490b2caa2c59d33840e95fde5ba5cdf093e7f14f2"
+      },
+      {
+        "id": "b-5db41f5357a6",
+        "tag": "li",
+        "snapshot": "When a guardian opts in, the app shows what they are agreeing to — recognition in that Click&#x27;s scope, not a blank cheque. More…",
+        "contentHash": "e5d6d8dc1377452a972347f16c31b2dff35fa61c476d69895c6b98dbaefafa9b"
+      },
+      {
+        "id": "b-d22d8de4bd89",
+        "tag": "li",
+        "snapshot": "Every developed photo carries an identity-free provenance stamp recording the consent context, so it can be shown on demand. More…",
+        "contentHash": "084f29e4604390b16ccbaeb84aec96d39b113c17687cb90027c28bf5edc1a5d4"
+      },
+      {
+        "id": "b-ea444cfff781",
+        "tag": "li",
+        "snapshot": "A parent-facing &quot;your child&#x27;s data&quot; view — what is held, and where their child has appeared. Subject to → planned",
+        "contentHash": "2e09d24dc63e7f6c9b7112a21422f64e15ae0b02a3065d5e4e4e8ab5dddb1716"
+      },
+      {
+        "id": "b-654ef455ea06",
+        "tag": "li",
+        "snapshot": "Proactive notices when photography extends to a new event, with one-tap opt-out. Subject to → planned",
+        "contentHash": "26eb87e85a87450194c4f6892b617b18bd2ce25da058b6790972da0a7c175837"
+      },
+      {
+        "id": "b-aaa0595ae154",
+        "tag": "p",
+        "snapshot": "What stays your job: the formal, legally-sufficient privacy notice to parents and a published Privacy Policy. myClick surfaces the in-app consent moment and gives parents visibility (#783) and notices (#784), but the controller&#x27;s formal notice and its legal sufficiency remain yours.",
+        "contentHash": "08f40db8897432029ff03495ccdfa48e0663ff963e4abc4235944852d7b84640"
+      },
+      {
+        "id": "b-93a463267d71",
+        "tag": "h2",
+        "snapshot": "10. Accountability",
+        "contentHash": "4efe901bd8fe856d97f0f9f97599729ec22d2605863f24e6d5229206905a265e"
+      },
+      {
+        "id": "b-923a1afdd82f",
+        "tag": "p",
+        "snapshot": "What the law asks: as the accountable controller, you must be able to demonstrate compliance — run a DPIA, keep records of processing, register with the Regulator or appoint an Information Officer, and hold a processing agreement with any processor.",
+        "contentHash": "8fe79c5ec02732081fbc646726283bca3e1c20d04f1581a8dbf816d4e6cce53c"
+      },
+      {
+        "id": "b-4c72becb19f7",
+        "tag": "p",
+        "snapshot": "Where myClick helps",
+        "contentHash": "951ef86e55f3d066b4d63fc490b2caa2c59d33840e95fde5ba5cdf093e7f14f2"
+      },
+      {
+        "id": "b-15e5da9b559b",
+        "tag": "li",
+        "snapshot": "Privacy-by-design lowers the risk your DPIA has to assess — on-device, end-to-end encrypted, no cloud face gallery, minimisation, fail-closed. More…",
+        "contentHash": "fff6069d3d54d306dda4f0ead26402d9b3675c58cdc42d139542c7f0379701e8"
+      },
+      {
+        "id": "b-8f48e9ff9b6e",
+        "tag": "li",
+        "snapshot": "Records, not a manual reconstruction — the provenance stamp plus the controller evidence view (who consented, which purposes, what was published). Subject to → planned",
+        "contentHash": "d96c8b7c0fe948af9a3d71f5dc17c9bf78a8023a0fdb6a485f3e31075e485487"
+      },
+      {
+        "id": "b-9bc7a41bd300",
+        "tag": "li",
+        "snapshot": "We act as your operator and sign a Data Processing Agreement — and supply the technical facts a DPIA needs (what is stored, where, encryption, lifecycle). More…",
+        "contentHash": "5c8b30b4ba542257664a12bed652b8ad0f55d2116699ea65f9778deab22288cc"
+      },
+      {
+        "id": "b-833900ccade3",
+        "tag": "p",
+        "snapshot": "What stays your job: the accountability paperwork itself — commissioning the DPIA, registering with the Information Regulator and appointing an Information Officer (South Africa) or keeping records and a DPO where required (Europe), and executing the DPA. myClick lowers the risk and hands you the evidence; it cannot be the controller or file your paperwork.",
+        "contentHash": "489d9a812cf1a6978c06103b7132242ab8550e9ddb048541350b307bbe36cfe0"
+      },
+      {
+        "id": "b-c0e2db94f757",
+        "tag": "h2",
+        "snapshot": "Where this comes from",
+        "contentHash": "288a167e9932de781c697f637d348705cfaf4075cd075c0c0a853287c4981753"
+      },
+      {
+        "id": "b-1a5e5dae32e2",
+        "tag": "p",
+        "snapshot": "The sections above map to these provisions. This is orientation, not a citation you can rely on in place of advice.",
+        "contentHash": "f9f98c97853c0b573af04e32933258a2ca9180d61b77e6b7c238b8b64ba647d1"
+      },
+      {
+        "id": "b-c9de22c16838",
+        "tag": "li",
+        "snapshot": "Guardian consent → POPIA s.11, s.34–35 · GDPR Art 6, 8, 9",
+        "contentHash": "132a580f1864560bf743cd99b98dddc2db117fe337e708d7de8175832907171d"
+      },
+      {
+        "id": "b-d06974bcc3f1",
+        "tag": "li",
+        "snapshot": "Extra protection for children → POPIA s.34–35 · GDPR Art 8, Recital 38",
+        "contentHash": "bba04b7a91ac346aadc2f4954b368f910e3ae3e49a85da3629a97882e09140b9"
+      },
+      {
+        "id": "b-9021242b4e78",
+        "tag": "li",
+        "snapshot": "Biometrics as special data → POPIA s.26–27 · GDPR Art 9",
+        "contentHash": "649c6fc659ea64e9243c2f527425ba4c91d68a6beed85355b523bd11fcfb82dd"
+      },
+      {
+        "id": "b-82f7ec465ed9",
+        "tag": "li",
+        "snapshot": "Collect as little as possible → POPIA s.10 · GDPR Art 5(1)(c)",
+        "contentHash": "5d8bd9b3d3839e84620f5afdf33029f0c141b64b2eebdbbfa1432769b52a45ec"
+      },
+      {
+        "id": "b-32af05462895",
+        "tag": "li",
+        "snapshot": "Use only for the agreed purpose → POPIA s.13–14 · GDPR Art 5(1)(b)",
+        "contentHash": "ea4d9fb9662e11a54df0ad0d3ffaac831e0dae8bf901e83f5e6c82d49831dbcf"
+      },
+      {
+        "id": "b-7e13994c4b0f",
+        "tag": "li",
+        "snapshot": "Keep no longer than needed → POPIA s.14 · GDPR Art 5(1)(e)",
+        "contentHash": "92bff9670b03c58f09b772358fd5864aaa4c15a1bfa635aa3e29a4566bac797a"
+      },
+      {
+        "id": "b-72ffe43eb0b3",
+        "tag": "li",
+        "snapshot": "Withdraw or be forgotten → POPIA s.11(2), s.24 · GDPR Art 7(3), 17",
+        "contentHash": "2c56123eac489adbd6f07912125d8dc838afa490d7b01255510664c49f0a1766"
+      },
+      {
+        "id": "b-a05923230596",
+        "tag": "li",
+        "snapshot": "Keep it secure → POPIA s.19 · GDPR Art 5(1)(f), 32",
+        "contentHash": "1e3633134411ffe91f8e9a52408a890384edab30f295f1c81846a31eb9393b42"
+      },
+      {
+        "id": "b-d68cc477e69d",
+        "tag": "li",
+        "snapshot": "Tell parents → POPIA s.18 · GDPR Art 5(1)(a), 12–14",
+        "contentHash": "103da9f0862f5ff2387db48bd502d3090bfcf7330261bdc2ee6abbef449ce96c"
+      },
+      {
+        "id": "b-efb6786d4a74",
+        "tag": "li",
+        "snapshot": "Accountability → POPIA s.55, Regulation 4 · GDPR Art 5(2), 30, 35",
+        "contentHash": "513e003290f82f63203e9e3c906f9eb51ad78c1ee73fec9de1d96e80b4667a57"
+      },
+      {
+        "id": "b-e50b54781006",
+        "tag": "p",
+        "snapshot": "Two rules run through all of this: myClick fails closed, and it never pretends to reach a photo once it has left your hands. Where the app can take work off your plate, it does; where it cannot, this page says so plainly.",
+        "contentHash": "913a49ba8355b9b2ccef339d2aa091f055d50652877b4e001815e03b900bf78c"
+      }
+    ],
+    "hub:legal": [
+      {
+        "id": "b-e3c16e14219f",
+        "tag": "p",
+        "snapshot": "Plain-English guide to how myClick helps a school meet its legal duties for photographing children — and, just as plainly, where responsibility stays with the school. Not legal advice; a map you can hand your Information Officer or DPO.",
+        "contentHash": "05683cb601ea71af5e137239bd06e198c75c29dbbb4d54738baf1e65993c4b9d"
+      }
+    ],
+    "atom:data-processing-agreement": [
+      {
+        "id": "b-7380a9e709ff",
+        "tag": "p",
+        "snapshot": "When a school uses myClick, the law splits the roles. The school is the controller — POPIA calls this the responsible party — because the school decides why and how children are photographed. myClick is the operator — GDPR calls this the processor — because we process that data on the school&#x27;s behalf and under its instructions.",
+        "contentHash": "80aac0948c1e5c5e0c1601801ad3dc75ed67c53b3105095284913e18cff99589"
+      },
+      {
+        "id": "b-876b6217e39d",
+        "tag": "p",
+        "snapshot": "We sign a Data Processing Agreement (DPA) that sets out what we process, how we process it, the security posture, and the limits. Alongside it, we can supply the technical facts your DPIA needs: what is stored, where it lives, how it is encrypted, and its lifecycle.",
+        "contentHash": "99780fb4716244c00984dc2db65b27a99425749e46e82e93637d85eefae03b4f"
+      },
+      {
+        "id": "b-0cef62a22f4e",
+        "tag": "p",
+        "snapshot": "What the DPA does not do: it does not move accountability off the school. You remain the controller. The DPA records how the operator handles data on your instructions — it is evidence of a properly-governed relationship, not a transfer of responsibility.",
+        "contentHash": "10c73fb36348936025386b7ee605550836f7fe2625f9f4ec364ccbed95e20e33"
+      }
+    ],
+    "atom:open-source-and-auditable": [
+      {
+        "id": "b-7ebbb40c4399",
+        "tag": "p",
+        "snapshot": "Most privacy promises ask you to trust a company you cannot see inside. myClick&#x27;s are checkable.",
+        "contentHash": "453607872f8d5cf2bee8b794b00851381fc14a2149f4ef87d8e5b5ab92d116a6"
+      },
+      {
+        "id": "b-d502bca54256",
+        "tag": "p",
+        "snapshot": "The iOS app, the server end-to-end-encryption module, and the cryptographic protocol spec are all published and open to audit. Anyone — your DPO, a security researcher, a parent who can read code — can see for themselves how the biometrics are encrypted and how faces are obscured. None of the privacy mechanism is a black box.",
+        "contentHash": "329cfa110d35d9967a6fc2be60e8c405c5edc20df891e628bf28824efa242076"
+      },
+      {
+        "id": "b-65941c080572",
+        "tag": "p",
+        "snapshot": "Privacy is the product here, not a feature bolted on the side. So the code that actually delivers it is open, rather than a claim you have to take on faith.",
+        "contentHash": "432943e5e2f57a33d7855356c08d2df36eb9d0cc6092e0a206a6ab4c607c1cc2"
+      }
+    ],
+    "atom:provenance-stamp": [
+      {
+        "id": "b-9b6997ef1a92",
+        "tag": "p",
+        "snapshot": "Every photo myClick develops — whether you captured it in the app or imported it — carries a small, identity-free stamp written into the file&#x27;s own metadata. It records the obscure mode, the opaque Click ids that set the recognition context (ids only, never names), the kept and obscured face counts, the develop timestamp, and the app version.",
+        "contentHash": "0d99a0c99f6c0b3e5a928fcef0017c2fa9aeba9f977ed2037128160ebd508125"
+      },
+      {
+        "id": "b-6546bbd06b60",
+        "tag": "p",
+        "snapshot": "It says *what consent context this photo was developed under*, without naming a single child.",
+        "contentHash": "15f4fbf6bc5aa016a79bb7500f68e1507c32cea1c1f61d75729116ddb10e95d9"
+      },
+      {
+        "id": "b-5d777e7ce58f",
+        "tag": "p",
+        "snapshot": "It is a marker, not court-proof. Where a downstream pipeline strips metadata — a social upload, some export tools — the stamp is simply absent. myClick never reports that as &quot;tampered&quot;, because a missing stamp and a forged one are not the same thing, and we will not pretend otherwise.",
+        "contentHash": "1f011f60a26cd64f78be3ff8fd55ee6b7d08ec5146cbd0e20e34698a43f024ff"
+      },
+      {
+        "id": "b-09b5339b3e24",
+        "tag": "p",
+        "snapshot": "An on-device report reads the stamps back and resolves the Click ids to names locally, on your device — so the names stay where they always were, with you.",
+        "contentHash": "9d708e39695dd77d4c8b3a04c59f0485bad59154ef65fb5ebdb637c1d128a9ea"
+      }
+    ],
+    "atom:stream-retention-and-expiry": [
+      {
+        "id": "b-d6e69b20b354",
+        "tag": "p",
+        "snapshot": "A photo published to a Stream does not live on our relay forever. Each streamed copy auto-expires on a retention limit — myClick is a distribution path, not an indefinite cloud album, so it does not hold distributed photos for good.",
+        "contentHash": "7cdd033c2b4ea7188e023c4ce7c256c054a98e9d7f691618f625c8ef56eefe59"
+      },
+      {
+        "id": "b-2ae56a62c254",
+        "tag": "p",
+        "snapshot": "If you want to keep one, mark it Loved. When the streamed copy expires, a Loved photo is auto-exported to your My Photos so you do not lose it. You can also download any streamed photo to your own device at any time — you never have to Love it first to save it.",
+        "contentHash": "16768fac32153ed8f79a1885585446205fccd1ba1409ace870620dd742ed1f4d"
+      },
+      {
+        "id": "b-5a205aeb0986",
+        "tag": "p",
+        "snapshot": "The honest limit: the moment a photo is downloaded or auto-saved into My Photos, that copy lives in your Apple Photos, outside myClick&#x27;s boundary. Its lifetime is then yours. The auto-expiry governs the streamed copy on the relay — not the copy you chose to keep.",
+        "contentHash": "589f6dc0d88d7ca6365b48fc8f1e0865f472a8b8482913ddb674f1e967c5e142"
+      }
+    ],
+    "atom:what-deleting-destroys": [
+      {
+        "id": "b-58e5cc7bfb7d",
+        "tag": "p",
+        "snapshot": "Deleting a person is not a soft hide. It destroys that person&#x27;s content key — the single key their biometric material was sealed with — and shredding that key crypto-shreds everything it protected: their face embedding, their name, and their one encrypted face crop, together.",
+        "contentHash": "125964b6595652852eaf611aa979fb17773be12c7c5d1248a567bca8250e4943"
+      },
+      {
+        "id": "b-7593dc95957e",
+        "tag": "p",
+        "snapshot": "That happens in both places at once — on your device, and on our server, where the wrapped key is nulled and the stored object deleted. There is no orphaned copy left behind: deletion is one-to-one with the person, and the app reconciles it to empty on every launch. Once it is done, nothing about that person is recoverable.",
+        "contentHash": "276ee3751eb0e1833c116136cb3e45a385047de29a25673ce3ede26b6bd3290a"
+      },
+      {
+        "id": "b-eb65a5b30a40",
+        "tag": "p",
+        "snapshot": "The honest limit: this reaches everything myClick still holds — but it cannot reach a photo that has already left. A shot developed to Apple Photos, exported, printed, or already published to other members&#x27; devices is out of reach. Deleting the person stops all future recognition of them and destroys the biometric; it does not claw back copies that are already gone. That is the same forward-only truth as revocation.",
+        "contentHash": "63d777e94e25d0c249e0dea245d2a1e81f30e0628ff263bdba6bdcc37ec8e900"
       }
     ]
   }

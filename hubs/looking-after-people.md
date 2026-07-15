@@ -16,6 +16,7 @@ Enrolment, guardians, dependents, leaving, and forward-only revocation — the h
 - co-guardians-honest
 - removing-or-leaving
 - revocation-forward-only
+- what-deleting-destroys
 - re-enrol-when-appearance-changes
 - subject-contributor-role
 - privacy-for-dependents
