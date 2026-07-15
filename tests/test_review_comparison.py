@@ -108,6 +108,7 @@ class ReviewComparisonTests(unittest.TestCase):
                 "id": "navigating-the-app",
                 "title": "Navigating the app",
                 "hubs": ["getting-oriented"],
+                "articles": [],
             },
         )
         self.assertIn("getting-oriented", ALLOWED_HUB_IDS)
