@@ -97,6 +97,12 @@ def atom_snapshot(pack: dict, atom_id: str) -> dict:
             snapshots.append(diagram)
     if snapshots:
         snapshot["diagramSnapshots"] = snapshots
+    snapshot["articles"] = [
+        str(article.get("id"))
+        for article in pack.get("articles", [])
+        if atom_id in (article.get("atomIds") or [])
+        and ID_RE.fullmatch(str(article.get("id") or ""))
+    ]
     return snapshot
 
 
@@ -109,6 +115,7 @@ def not_present_snapshot(after: dict) -> dict:
         "title": str(after.get("title") or ""),
         "summary": "Not present in your reviewed version.",
         "hubs": list(after.get("hubs") or []),
+        "articles": list(after.get("articles") or []),
         "bodyHtml": "",
         "contentHash": hashlib.sha256(
             f"not-present:{atom_id}".encode("utf-8")

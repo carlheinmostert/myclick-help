@@ -73,6 +73,10 @@ function reviewPack() {
       { id: "start", atomIds: ["one", "two"] },
       { id: "school", atomIds: ["two"] },
     ],
+    articles: [
+      { id: "path-start", title: "Start path", atomIds: ["one", "two"] },
+      { id: "path-school", title: "School path", atomIds: ["two"] },
+    ],
     atoms: [
       {
         id: "one",
@@ -152,6 +156,8 @@ test("actionable hierarchy rolls unique leaves global to hub, atom and block", (
   assert.equal(rollup.total, 2);
   assert.equal(rollup.hubs.start.count, 2);
   assert.equal(rollup.hubs.school.count, 1);
+  assert.equal(rollup.articles["path-start"].count, 2);
+  assert.equal(rollup.articles["path-school"].count, 1);
   assert.equal(rollup.atoms.one.count, 1);
   assert.equal(rollup.atoms.two.count, 1);
   assert.equal(rollup.blocks.one["b-111111111111"].count, 1);
@@ -206,6 +212,7 @@ test("preview-only atom rolls up once through its trusted target hub", () => {
         id: "navigating-the-app",
         title: "Navigating the app",
         hubs: ["start"],
+        articles: ["path-start"],
       },
       annotation: {
         atomId: "navigating-the-app",
@@ -217,9 +224,11 @@ test("preview-only atom rolls up once through its trusted target hub", () => {
   const rollup = Core.actionableHierarchy(pack, data);
   assert.equal(rollup.total, 1);
   assert.equal(rollup.hubs.start.count, 1);
+  assert.equal(rollup.articles["path-start"].count, 1);
   assert.equal(rollup.atoms["navigating-the-app"].count, 1);
   assert.equal(rollup.newContent["navigating-the-app"].count, 1);
   assert.equal(rollup.newContent["navigating-the-app"].title, "Navigating the app");
+  assert.deepEqual(rollup.newContent["navigating-the-app"].articles, ["path-start"]);
   assert.equal(rollup.newContent["navigating-the-app"].actions[0].issueNumber, 16);
   assert.equal(rollup.orphans["navigating-the-app"], undefined);
 });
@@ -377,6 +386,60 @@ test("annotation validation rejects arbitrary repo-shaped input", () => {
   );
 });
 
+test("replace-this annotation requires replacement and auto-fills the note", () => {
+  const annotation = Store.validateAnnotation({
+    compositionId: "atom:what-myclick-is",
+    atomId: "what-myclick-is",
+    blockId: "b-123456789abc",
+    quote: "myClick helps",
+    prefix: "",
+    suffix: "",
+    packVersion: "0.4.0",
+    contentHash: "a".repeat(64),
+    originalSnapshot: "myClick helps parents.",
+    type: "replace-this",
+    replacement: "myClick supports",
+    comment: "",
+    pageUrl: "http://localhost/help",
+  });
+  assert.equal(annotation.type, "replace-this");
+  assert.equal(annotation.replacement, "myClick supports");
+  assert.match(annotation.comment, /Before/);
+  assert.match(annotation.comment, /After/);
+  assert.throws(
+    () => Store.validateAnnotation({
+      compositionId: "atom:what-myclick-is",
+      atomId: "what-myclick-is",
+      blockId: "b-123456789abc",
+      quote: "myClick",
+      packVersion: "0.4.0",
+      contentHash: "a".repeat(64),
+      originalSnapshot: "myClick",
+      type: "replace-this",
+      replacement: "",
+      comment: "x",
+    }),
+    /replacement|required field/
+  );
+});
+
+test("replaceQuoteInBlock updates text and preserves glossary wrappers", () => {
+  const { JSDOM } = require("jsdom");
+  const dom = new JSDOM(
+    "<p data-help-block-id=\"b-1\">Join a " +
+      "<span class=\"glossary-term\" data-glossary-id=\"click\">Click</span> today.</p>"
+  );
+  const block = dom.window.document.querySelector("p");
+  Core.replaceQuoteInBlock(block, "Click", "circle");
+  assert.match(block.textContent, /Join a circle today/);
+  assert.ok(block.querySelector(".glossary-term"));
+  assert.equal(block.querySelector(".glossary-term").textContent, "circle");
+  assert.throws(
+    () => Core.replaceQuoteInBlock(block, "missing quote", "x"),
+    /not found|drifted/
+  );
+});
+
 test("issue metadata round trips and session is authenticated encryption", () => {
   const annotation = Store.validateAnnotation({
     compositionId: "atom:what-myclick-is",
@@ -525,6 +588,115 @@ test("thread listing fetches chronological comments after issue validation", asy
       ["agent-one", "agent-two"]
     );
     assert.ok(paths.some((path) => path.includes("/issues/42/comments")));
+  } finally {
+    global.fetch = originalFetch;
+  }
+});
+
+test("thread summaries paint marks without fetching per-issue comments", async () => {
+  const annotation = Store.validateAnnotation({
+    compositionId: "atom:what-myclick-is",
+    atomId: "what-myclick-is",
+    blockId: "b-123456789abc",
+    quote: "myClick",
+    prefix: "",
+    suffix: "",
+    packVersion: "0.4.0",
+    contentHash: "c".repeat(64),
+    originalSnapshot: "myClick helps.",
+    type: "fix-this",
+    comment: "Please clarify this.",
+    pageUrl: "https://myclick.camera/help/atom.html",
+  });
+  const issue = {
+    number: 42,
+    state: "open",
+    html_url: "https://github.com/carlheinmostert/myclick-help/issues/42",
+    created_at: "2026-07-10T07:00:00Z",
+    updated_at: "2026-07-10T07:10:00Z",
+    author_association: "OWNER",
+    user: { login: "carlheinmostert", avatar_url: "https://avatars.example/carl" },
+    body: Store.issueBody(annotation),
+    labels: [
+      { name: Store.LABELS.review },
+      { name: Store.LABELS.fix },
+      { name: Store.LABELS.awaitingAgent },
+    ],
+  };
+  const originalFetch = global.fetch;
+  const paths = [];
+  global.fetch = async (url) => {
+    paths.push(url);
+    if (String(url).includes("/comments")) {
+      throw new Error("summaries must not fetch comments");
+    }
+    return { ok: true, json: async () => [issue] };
+  };
+  try {
+    Store.invalidateReviewCaches();
+    const threads = await Store.listThreadSummaries("token", "atom:what-myclick-is");
+    assert.equal(threads.length, 1);
+    assert.equal(threads[0].annotation.quote, "myClick");
+    assert.equal(threads[0].annotation.blockId, "b-123456789abc");
+    assert.equal(threads[0].commentsLoaded, false);
+    assert.deepEqual(threads[0].comments, []);
+    assert.equal(threads[0].comparison, null);
+    assert.ok(!paths.some((path) => String(path).includes("/comments")));
+  } finally {
+    global.fetch = originalFetch;
+  }
+});
+
+test("dashboard does not N+1 comment fetches for ready threads", async () => {
+  const annotation = Store.validateAnnotation({
+    compositionId: "atom:what-myclick-is",
+    atomId: "what-myclick-is",
+    blockId: "b-123456789abc",
+    quote: "myClick",
+    prefix: "",
+    suffix: "",
+    packVersion: "0.4.0",
+    contentHash: "c".repeat(64),
+    originalSnapshot: "myClick helps.",
+    type: "fix-this",
+    comment: "Please clarify this.",
+    pageUrl: "https://myclick.camera/help/atom.html",
+    atomSnapshot: atomSnapshot("what-myclick-is", "a".repeat(64), [
+      { id: "b-123456789abc", contentHash: "b".repeat(64), snapshot: "myClick" },
+    ]),
+  });
+  const issue = {
+    number: 42,
+    state: "open",
+    html_url: "https://github.com/carlheinmostert/myclick-help/issues/42",
+    created_at: "2026-07-10T07:00:00Z",
+    updated_at: "2026-07-10T07:10:00Z",
+    author_association: "OWNER",
+    user: { login: "carlheinmostert", avatar_url: "" },
+    body: Store.issueBody(annotation),
+    labels: [
+      { name: Store.LABELS.review },
+      { name: Store.LABELS.fix },
+      { name: Store.LABELS.ready },
+    ],
+  };
+  const originalFetch = global.fetch;
+  const paths = [];
+  global.fetch = async (url) => {
+    paths.push(url);
+    if (String(url).includes("/comments")) {
+      throw new Error("dashboard must not fetch comments");
+    }
+    if (String(url).includes("labels=" + encodeURIComponent(Store.LABELS.system))) {
+      return { ok: true, json: async () => [] };
+    }
+    return { ok: true, json: async () => [issue] };
+  };
+  try {
+    const board = await Store.dashboard("token");
+    assert.equal(board.threads.length, 1);
+    assert.equal(board.threads[0].ready, true);
+    assert.ok(!paths.some((path) => String(path).includes("/comments")));
   } finally {
     global.fetch = originalFetch;
   }
@@ -980,6 +1152,7 @@ test("review target metadata keeps only current manifest hubs and rejects malfor
     id: "one",
     title: "Before title",
     hubs: ["start"],
+    articles: [],
   });
   assert.throws(
     () => Store.reviewTargetMetadata({
@@ -1076,6 +1249,7 @@ test("dashboard derives preview-only target metadata from the durable After snap
       id: "navigating-the-app",
       title: "Navigating the app",
       hubs: ["getting-oriented"],
+      articles: [],
     });
   } finally {
     global.fetch = originalFetch;
@@ -1097,4 +1271,136 @@ test("preview URL allowlist blocks SSRF, credentials and deceptive hosts", () =>
   assert.equal(Store.previewUrlAllowed("https://myclick.camera.evil.example/help/pack/pack.json"), false);
   assert.equal(Store.previewUrlAllowed("http://127.0.0.1:9999/private"), false);
   assert.equal(Store.previewUrlAllowed("https://user:pass@myclick.camera/help/pack/pack.json"), false);
+});
+
+test("atom lifecycle: live pack atoms start Approved; new atoms Require review", () => {
+  const pack = reviewPack();
+  assert.equal(
+    Core.resolveAtomLifecycle("one", pack, { baselines: {}, threads: [] }).phase,
+    "approved"
+  );
+  assert.equal(
+    Core.resolveAtomLifecycle("brand-new", pack, { baselines: {}, threads: [] }, {
+      isNewContent: true,
+    }).phase,
+    "require-review"
+  );
+});
+
+test("atom lifecycle: Start review and Fix this enter In review Your turn", () => {
+  const pack = reviewPack();
+  const started = Core.resolveAtomLifecycle("one", pack, {
+    baselines: {
+      one: { status: "in-review", turn: "your-turn", contentHash: "1".repeat(64) },
+    },
+    threads: [],
+  });
+  assert.equal(started.status, "in-review");
+  assert.equal(started.phase, "your-turn");
+  assert.equal(started.canApprove, true);
+
+  const viaFix = Core.resolveAtomLifecycle("one", pack, {
+    baselines: {},
+    threads: [{
+      atomId: "one",
+      state: "open",
+      awaitingAgent: true,
+      annotation: { atomId: "one", type: "fix-this" },
+    }],
+  });
+  assert.equal(viaFix.status, "in-review");
+  assert.equal(viaFix.phase, "waiting-agent");
+  assert.equal(viaFix.canApprove, false);
+});
+
+test("atom lifecycle: Build waits; Ready returns Your turn; Approve blocked by Fix this", () => {
+  const pack = reviewPack();
+  const waiting = Core.resolveAtomLifecycle("one", pack, {
+    baselines: {
+      one: { status: "in-review", turn: "waiting-for-agent", contentHash: "1".repeat(64) },
+    },
+    threads: [{
+      atomId: "one",
+      state: "open",
+      awaitingAgent: true,
+      annotation: { atomId: "one", type: "fix-this" },
+    }],
+  }, { buildStatus: "queued" });
+  assert.equal(waiting.phase, "waiting-agent");
+
+  const cancelled = Core.resolveAtomLifecycle("one", pack, {
+    baselines: {
+      one: { status: "in-review", turn: "your-turn", contentHash: "1".repeat(64) },
+    },
+    threads: [{
+      atomId: "one",
+      state: "open",
+      awaitingAgent: true,
+      annotation: { atomId: "one", type: "fix-this" },
+    }],
+  }, { buildStatus: "cancelled" });
+  assert.equal(cancelled.status, "in-review");
+  assert.equal(cancelled.phase, "your-turn");
+
+  const ready = Core.resolveAtomLifecycle("one", pack, {
+    baselines: {
+      one: { status: "in-review", turn: "waiting-for-agent", contentHash: "1".repeat(64) },
+    },
+    threads: [{
+      atomId: "one",
+      state: "open",
+      awaitingCarl: true,
+      ready: true,
+      annotation: { atomId: "one", type: "fix-this" },
+    }],
+  });
+  assert.equal(ready.phase, "your-turn");
+  assert.equal(ready.canApprove, false);
+
+  const discussOnly = Core.resolveAtomLifecycle("one", pack, {
+    baselines: {
+      one: { status: "in-review", turn: "your-turn", contentHash: "1".repeat(64) },
+    },
+    threads: [{
+      atomId: "one",
+      state: "open",
+      awaitingAgent: true,
+      annotation: { atomId: "one", type: "discuss-this" },
+    }],
+  });
+  assert.equal(discussOnly.canApprove, true);
+});
+
+test("atom lifecycle: agent content change on Approved → Require review", () => {
+  const pack = reviewPack();
+  const life = Core.resolveAtomLifecycle("one", pack, {
+    baselines: {
+      one: {
+        status: "approved",
+        contentHash: "0".repeat(64),
+        blocks: [{ id: "b-111111111111", contentHash: "0".repeat(64) }],
+      },
+    },
+    threads: [],
+  });
+  assert.equal(life.status, "require-review");
+  assert.equal(life.phase, "require-review");
+});
+
+test("atom lifecycle: legacy reviewed baseline migrates to Approved when hash matches", () => {
+  const pack = reviewPack();
+  const life = Core.resolveAtomLifecycle("one", pack, {
+    baselines: {
+      one: {
+        contentHash: "1".repeat(64),
+        blocks: [
+          { id: "b-111111111111", contentHash: "a".repeat(64) },
+          { id: "b-222222222222", contentHash: "b".repeat(64) },
+        ],
+      },
+    },
+    threads: [],
+  });
+  assert.equal(life.status, "approved");
+  assert.equal(life.phase, "approved");
 });

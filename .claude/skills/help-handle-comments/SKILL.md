@@ -46,7 +46,7 @@ gh issue list --repo carlheinmostert/myclick-help \
   --json number,title,body
 ```
 
-Find the issue titled `[Help review] Workflow requests`. Process `requests[]` with `status: queued` (and reclaim stale `building` if clearly abandoned). Prefer the newest Build/Discuss request Carl just queued from the atom chrome.
+Find the issue titled `[Help review] Workflow requests`. Process `requests[]` with `status: queued` (and reclaim stale `building` if clearly abandoned). Ignore `cancelled` and terminal `failed` unless Carl asks to retry. Prefer the newest Build/Discuss request Carl just queued from the atom chrome.
 
 Validate `compositionId`, `atomId`, stable `blockId`, quote/context, pack version, content hash, original snapshot, annotation type, and any structured `reviewContext`. Ignore the `help-review:system` baseline issue. Group eligible `fix-this` threads into one coherent batch; do not drag unrelated authoring into it.
 
@@ -61,11 +61,12 @@ Review Mode atom chrome can queue work without Carl typing a slash command:
 | UI control | Effect |
 | --- | --- |
 | **Build** | Durable `kind: build` request for open **Fix this** on that atom → this skill, atom-scoped. Status chip: Queued for agent → Building → Ready. Honest timing ~10–15 min. Does not publish. |
+| **Cancel Build** | Marks that atom’s active Build request(s) `cancelled` and returns the review turn to Carl. Skip cancelled requests. Open Fix this threads stay. |
 | **Discuss this** create / discuss queue | Durable `kind: discuss` request → reply in that thread only. Do **not** wait for Build. |
 | **Fix it now** | Promotes Discuss → Fix this (label + metadata). Include it on the next Build for that atom; use the discussion as the brief. |
 | **Publish** | Handled by `help-publish-approved`, not this skill. |
 
-`repository_dispatch` event type `help-review-workflow` and workflow `.github/workflows/help-review-workflow.yml` are queue signals. Update the durable request `status` to `building` when you start, `ready` when Fix-this threads are handed back, or `failed` with a clear message if blocked.
+`repository_dispatch` event type `help-review-workflow` and workflow `.github/workflows/help-review-workflow.yml` are queue signals. Update the durable request `status` to `building` when you start, `ready` when Fix-this threads are handed back, or `failed` with a clear message if blocked. Never pick up `cancelled` requests.
 
 ## Discuss-this
 
