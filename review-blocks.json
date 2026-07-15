@@ -2783,6 +2783,12 @@
     ],
     "atom:myclick-and-the-law-on-childrens-photos": [
       {
+        "id": "b-b051131c41c1",
+        "tag": "p",
+        "snapshot": "DRAFT — not yet legally reviewed. This guide is an early working draft, published for feedback while it goes through legal review. Treat it as orientation, not something to rely on yet.",
+        "contentHash": "ec27c2447f806695882a1e71fe16ad38b37cf41ce034dc2499aa2e8c73cb422c"
+      },
+      {
         "id": "b-87593de5807b",
         "tag": "p",
         "snapshot": "This is a plain-English guide to the shape of your obligations, not legal advice. Confirm specifics with your Information Officer or Data Protection Officer.",
@@ -3396,6 +3402,12 @@
       }
     ],
     "hub:legal": [
+      {
+        "id": "b-86de3afaac97",
+        "tag": "p",
+        "snapshot": "Draft — not yet legally reviewed. These pages are an early working draft, published for feedback while they go through legal review.",
+        "contentHash": "6e86188ee1656c1b85d3fb075c72ee1efe4b9a302edb2547aec37bb3b9a7c01e"
+      },
       {
         "id": "b-e3c16e14219f",
         "tag": "p",

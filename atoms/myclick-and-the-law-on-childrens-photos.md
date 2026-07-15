@@ -9,6 +9,8 @@ summary: A plain-English map of your POPIA and GDPR duties for photographing chi
 layout: reference
 ---
 
+**DRAFT — not yet legally reviewed.** This guide is an early working draft, published for feedback while it goes through legal review. Treat it as orientation, not something to rely on yet.
+
 **This is a plain-English guide to the shape of your obligations, not legal advice.** Confirm specifics with your Information Officer or Data Protection Officer.
 
 myClick does not make you compliant — no app can. What it does is take on as much of the work of protecting children's photos as software honestly can, and show you plainly where the responsibility stays yours.
