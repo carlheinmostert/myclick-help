@@ -6,6 +6,7 @@ screens: [help, settings, join]
 roles: [admin, school-staff, guardian]
 intents: [myclick-and-the-law-on-childrens-photos]
 summary: A plain-English map of your POPIA and GDPR duties for photographing children — what myClick does about each, and what stays the school's job.
+layout: reference
 ---
 
 **This is a plain-English guide to the shape of your obligations, not legal advice.** Confirm specifics with your Information Officer or Data Protection Officer.

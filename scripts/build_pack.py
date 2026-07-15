@@ -198,6 +198,7 @@ def main() -> None:
                 "intents": as_list(meta.get("intents")),
                 "summary": meta.get("summary", ""),
                 "diagram": meta.get("diagram"),
+                "layout": meta.get("layout"),
                 "bodyMarkdown": body,
                 "bodyHtml": body_html,
                 "contentHash": content_hash(body),
