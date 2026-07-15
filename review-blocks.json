@@ -263,10 +263,10 @@
         "contentHash": "eba5da60f4b58efc6e370287c44c46ae29b65ebbbdf50bd39409c417b6c3d601"
       },
       {
-        "id": "b-46c9e9c39da9",
+        "id": "b-2ba3a5bd61e9",
         "tag": "p",
-        "snapshot": "You are not agreeing that myClick stores a gallery of children&#x27;s face photos in the cloud. Enrolment frames are used to extract an embedding and then discarded. Unrecognised faces encountered during capture or import are matched in memory and zeroed; we do not build a stranger database.",
-        "contentHash": "a39ebb025749dd3079505202d7edcf158a9c6e7c0ac75575af2e50d4def4d26c"
+        "snapshot": "You are not agreeing that myClick keeps a browsable gallery of children&#x27;s face photos. For each person you enrol, the app keeps an embedding and one tight encrypted face crop — on your device, and mirrored to our server only as ciphertext we cannot read; the raw enrolment frames are discarded. Unrecognised faces encountered during capture or import are matched in memory and zeroed; we do not build a stranger database.",
+        "contentHash": "e05be38a27c4cbbab9d9e4cb3c470af91d31b240e4b394afc56b677f6b40240b"
       },
       {
         "id": "b-5266eb40d4c8",
@@ -283,8 +283,8 @@
       {
         "id": "b-2a7df12612fe",
         "tag": "p",
-        "snapshot": "Legal documents (Privacy Policy, Terms, school DPA) live on their own pages. Help explains the product honestly; it is not a substitute for those documents.",
-        "contentHash": "68387c44ab6b34d39bc9e47281fed53d5c68b472c616f2edee3bdb3526f7a646"
+        "snapshot": "The binding legal documents (Privacy Policy, Terms, school DPA) live on their own pages. Help now includes a plain-English legal section — see Your rights &amp; the law — but it *explains*; it is not a substitute for those binding documents.",
+        "contentHash": "0bafa8440f2f2600090e12bef6ac9f9bf12aeb8f431cc0f7c6d46af3951ab071"
       }
     ],
     "atom:creating-a-click": [
