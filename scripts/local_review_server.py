@@ -59,6 +59,7 @@ ALLOWED_HUB_IDS = {
     "running-a-click",
     "receiving-streams",
     "school",
+    "legal",
 }
 ALLOWED_ARTICLE_IDS = {
     "getting-started",

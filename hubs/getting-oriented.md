@@ -16,5 +16,6 @@ Start here if myClick is new. What it is, what a Click is, where photos go, and 
 - roles-comparison-short
 - where-photos-go
 - what-we-never-do
+- open-source-and-auditable
 - stuck-where-is-help
 - what-is-not-in-v1

@@ -35,7 +35,7 @@ This repo is the **only** authoring home for user-facing myClick product Help: h
 | --- | --- |
 | `myclick-help` corpus | Private `myClick` engineering tree |
 | Published pack at `/help/pack/` | Internal ADRs / handovers as Assistant grounding |
-| In-app Help shell (later) | Legal pages (Privacy / ToS / DPA) — link out, do not duplicate as atoms |
+| In-app Help shell (later) | Binding legal instruments (signed Privacy Policy / ToS / DPA) — link out, don't reproduce. Plain-English *explanation* of legal duties DOES live in Help as atoms (the `legal` hub); see the ADR-0036 amendment. |
 
 The Assistant (#342) is **allowlisted** to this repo and/or the published pack — never the private app tree as its reading room.
 

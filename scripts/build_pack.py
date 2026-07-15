@@ -16,6 +16,7 @@ from glossary import apply_glossary, glossary_for_pack, load_glossary  # noqa: E
 from help_build_id import write_build_id_files  # noqa: E402
 from help_yaml import safe_load  # noqa: E402
 from review_blocks import assign_blocks, content_hash, load_registry, save_registry  # noqa: E402
+from stamp_web import stamp_web  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 ATOMS = ROOT / "atoms"
@@ -199,6 +200,7 @@ def main() -> None:
                 "intents": as_list(meta.get("intents")),
                 "summary": meta.get("summary", ""),
                 "diagram": meta.get("diagram"),
+                "layout": meta.get("layout"),
                 "bodyMarkdown": body,
                 "bodyHtml": body_html,
                 "contentHash": content_hash(body),
@@ -355,6 +357,10 @@ def main() -> None:
     print(f"Built {pack_path.relative_to(ROOT)} ({len(atoms_out)} atoms)")
     print(f"latest.json → version={version} sha256={digest[:16]}…")
     print(f"Help build · {build_id}")
+
+    stamped = stamp_web()
+    if stamped:
+        print("Stamped cache-busting versions into: " + ", ".join(stamped))
 
 
 if __name__ == "__main__":
