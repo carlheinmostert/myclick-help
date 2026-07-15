@@ -25,17 +25,35 @@
   <link rel="stylesheet" href="help-theme.css?v=98577803" />
 </head>
 <body>
-  <div class="help-shell">
-    <nav class="help-nav" aria-label="Breadcrumb">
-      <a href="index.html">Help</a>
-    </nav>
-    <main class="help-main" id="main">
-      <p>Loading…</p>
-    </main>
+  <div class="help-shell" id="help-shell">
+    <div class="help-topbar">
+      <nav class="help-nav" aria-label="Breadcrumb">
+        <a href="index.html">Help</a>
+      </nav>
+      <div class="help-top-actions">
+        <button type="button" class="help-outline-toggle" id="outline-toggle" hidden aria-expanded="false">
+          In this hub
+        </button>
+      </div>
+    </div>
+    <div class="help-body" id="help-body">
+      <aside class="help-outline-rail" id="outline-rail" hidden aria-label="Outline"></aside>
+      <main class="help-main" id="main">
+        <p>Loading…</p>
+      </main>
+    </div>
     <footer class="help-footer">
       <p>Tap diagram hotspots to open related topics. Diagrams teach relationships; screenshots (rare) teach controls.</p>
     </footer>
   </div>
+  <div class="help-drawer-backdrop" id="outline-drawer-backdrop" hidden></div>
+  <aside class="help-outline-drawer" id="outline-drawer" aria-hidden="true" aria-label="Outline">
+    <div class="help-drawer-head">
+      <strong id="outline-drawer-title">In this hub</strong>
+      <button type="button" class="help-drawer-close" id="outline-drawer-close">Close</button>
+    </div>
+    <div id="outline-drawer-body"></div>
+  </aside>
   <script src="app.js?v=2346a7dc"></script>
   <script src="review-core.js?v=e4f95916"></script>
   <script src="review.js?v=514190b1"></script>
