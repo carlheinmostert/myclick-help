@@ -147,42 +147,28 @@
     ],
     "atom:capturer-acl-symmetric-vs-asymmetric": [
       {
-        "id": "b-109265eb5b36",
+        "id": "b-a2ddb5286d04",
         "tag": "p",
-        "snapshot": "Symmetric ACL — adult members (or a defined peer set) can capture. Typical for family and some class parent groups.",
-        "contentHash": "c3328f159d56c246d706d746b68e1c0802ca9f5c9f011ee1e49117cbd155c82a"
+        "snapshot": "Who takes photos is the main thing that changes between kinds of Click, and the kind you choose sets it.",
+        "contentHash": "dd640e8bbb36c085ecf8e04bc19c4fe3c00c6903d98302f992a55caf00ba4ae1"
       },
       {
-        "id": "b-0e26a4c52c24",
-        "tag": "p",
-        "snapshot": "Asymmetric ACL — only admin-selected staff capture; parents are receivers / guardians, not photographers. Typical for school marketing and large institutional Clicks.",
-        "contentHash": "fc642d503bf61fe5ad70ea62be1acabc503019c0314e9da3d66ec7f63d4567f4"
+        "id": "b-bd24450bd55d",
+        "tag": "li",
+        "snapshot": "In a Peer Click — a small group of equals — every adult can take photos, and everyone shares.",
+        "contentHash": "123b8eef6a3ee127fe7735b99db5788fbe6ce97859c66e10faebb3f894c809a9"
+      },
+      {
+        "id": "b-e0109b9cd7d9",
+        "tag": "li",
+        "snapshot": "In an Organisation — a larger group — only admins and the photographers they assign take photos. Everyone else opts their own people in and receives photos rather than taking them.",
+        "contentHash": "5c7a344ca87b99960d260bfffc224de89300feb0e086cd79eb1372ce7ea58e65"
       },
       {
         "id": "b-b7238d0f2fe9",
         "tag": "p",
-        "snapshot": "Asymmetric ACL plus an opted-in children roster is what makes an 800-parent school Click workable. If everyone can capture, you have not simplified consent — you have multiplied it.",
-        "contentHash": "e7e8f142da1f37de9584dff7fc570c138f2117ddc3e49b833aa9f77274d96098"
-      }
-    ],
-    "atom:class-vs-marketing-click": [
-      {
-        "id": "b-727273ca6232",
-        "tag": "p",
-        "snapshot": "Class Click — one class (or tight cohort). Guardians join to opt children in. Teachers capture. Streaming for class life works well.",
-        "contentHash": "f9d17e78f0bfaf772bedee53a7d3f35f53e24d9bea3ba9eea5217959be31e99f"
-      },
-      {
-        "id": "b-b08864ce69ec",
-        "tag": "p",
-        "snapshot": "Marketing / school photo Click — wider roster of opted-in children for newsletters, admissions, social. Capture stays on staff (asymmetric). Premises on school grounds.",
-        "contentHash": "c9869932c2a954358504df6630e7bed64dc723cd5eb36f0dfa67ef7cbd83a1a5"
-      },
-      {
-        "id": "b-706cc4538147",
-        "tag": "p",
-        "snapshot": "You can run both. What hurts is one mega-Click with unclear ACL and every parent as photographer. Separate purpose → separate Click when the audience and blast radius differ.",
-        "contentHash": "a77e90f27f114f9caf86a2dd0253bdf3527cd41e13aad64de286564b9fcc6ce6"
+        "snapshot": "Keeping photography on a few assigned people is what makes a large Organisation Click — say 800 parents — workable. If everyone could take photos, you would not have simplified consent, you would have multiplied it.",
+        "contentHash": "94c95cb826177c0ee3f6a772b2c4fbf65752356b0dd3d2d5a89cf0fdeacd0583"
       }
     ],
     "atom:click-categories": [
@@ -297,50 +283,44 @@
       {
         "id": "b-c680abfa6d4c",
         "tag": "p",
-        "snapshot": "Create a Click from the Clicks list. The product should mint something like a default name immediately, show you the Click, and let you rename inline.",
-        "contentHash": "6443c661f18b81ef5e19432be5517065ffcafc7856d7d0a8696fe5e25b2a5e4b"
+        "snapshot": "Create a Click from the Clicks list. It opens right away with a default name — no blank form to fill in first — and you can rename it in place.",
+        "contentHash": "1fe6442abece6a3f6d7571a41b8fa9f676d29830af275fa4a2da85d45b63e81f"
       },
       {
-        "id": "b-1a97aa94495a",
+        "id": "b-2c21234f7637",
         "tag": "p",
-        "snapshot": "Next steps that usually matter:",
-        "contentHash": "3972db78ea2e63924e55554709bf6c4dc26b65969901dcbc4ef5851bae913aa2"
+        "snapshot": "A few things to decide as you set it up:",
+        "contentHash": "954a8103e6bf7bdb835339a51b356df46b6dcc762fd77b35fe2633ca95a6b058"
       },
       {
-        "id": "b-8a9bcb8ccfbc",
+        "id": "b-6280330d3796",
         "tag": "li",
-        "snapshot": "Decide category / purpose (family, class, marketing — see click categories).",
-        "contentHash": "978877a709d14dff0a99237041518081aa01f1c31df1f3588058730d3bb7f21d"
+        "snapshot": "Choose the kind of Click — Organisation or Peer. This sets who is expected to take photos. (Family is already yours; you don&#x27;t create it from here.) See click categories.",
+        "contentHash": "ec0ad62278faead3412038bc52c2b75be7013d1986af0297f62a8a852bd645bd"
       },
       {
         "id": "b-3eb21638dde6",
         "tag": "li",
-        "snapshot": "Set premises or consciously choose unrestricted.",
-        "contentHash": "617c887dc427250e7268ed46edfacaf69118e6d063a555326fc0bb6035d03aef"
+        "snapshot": "Set its premises — the places where it&#x27;s active for taking photos — or consciously choose unrestricted.",
+        "contentHash": "5fd1d343593dec46264124f0bedd5e783e0a43302bc6ac7c33cd2d8bea166ef9"
       },
       {
-        "id": "b-987d84b975ef",
+        "id": "b-b5ca8f80d83f",
         "tag": "li",
-        "snapshot": "Invite members.",
-        "contentHash": "4529d69eba49de92be869e196347c9ffb6fe4f89202c86914ce77ef02748cf09"
-      },
-      {
-        "id": "b-3896cf1df956",
-        "tag": "li",
-        "snapshot": "Decide capturer ACL pattern before fifty people join.",
-        "contentHash": "86a3afea968d578b3297c9c4c66dba96b32f01e39d5103274bd3cea9b171b66b"
+        "snapshot": "Invite the people who belong in it.",
+        "contentHash": "8e50ffa960ffaeddc16f195baa6c808450fbfe47210fd3b4f0466c8db5613669"
       },
       {
         "id": "b-00a7438223fc",
         "tag": "li",
-        "snapshot": "Only enable streaming when you mean to distribute.",
-        "contentHash": "2d79221fc529f177f0ff5f48441b1a9b4c32feabab4c18704a9773ce90beca1b"
+        "snapshot": "Only turn on streaming when you actually mean to share photos out.",
+        "contentHash": "9fd268f0b2ac96233a60f4b93f5a61cb3e5acc2c603b2e9ab7d52e8981011a72"
       },
       {
         "id": "b-04489cb82828",
         "tag": "p",
-        "snapshot": "Do not create five overlapping Clicks for the same class because naming was unclear. Rename the one you have.",
-        "contentHash": "b11504088e53360d427cebeccf2e4dffd7bdc34416e2012f04f6597b343a37b1"
+        "snapshot": "Don&#x27;t spin up five overlapping Clicks for the same group because the name was unclear. Rename the one you have.",
+        "contentHash": "c93de9d862ce265a94efe1526df311baabcd119942677867923bb64670a6c3fd"
       }
     ],
     "atom:enrolling-a-person": [
@@ -2063,56 +2043,56 @@
       {
         "id": "b-c8445f46737a",
         "tag": "p",
-        "snapshot": "A Click is the universal grouping primitive in myClick. It is a private circle of people who consent to recognise each other&#x27;s children at specified places (premises).",
-        "contentHash": "13a0d3f5a8decebf285e6dca8da9e8467b0fbff707a7203983890bb4e1f136ca"
+        "snapshot": "A Click is the basic way myClick groups people. It is a private circle of people who consent to recognise each other&#x27;s children at specified places (premises).",
+        "contentHash": "067c2013ee4bf26d4fbe94a9c211d0bac619b8231e6532adf5e9699cfc690acf"
       },
       {
-        "id": "b-881ee2e52ce9",
+        "id": "b-03469c1acb75",
         "tag": "p",
-        "snapshot": "Your family can be a Click. A class can be a Click. A school&#x27;s marketing-photo group can be a Click. Same idea whether there are four members or four hundred.",
-        "contentHash": "60f94767113d3bbb76eda182d16769a3507838d82af48f3da226c0eb19a26b9f"
+        "snapshot": "Every Click is one of three kinds — Family, Organisation, or Peer — and the kind mainly sets who takes photos. Your own household is a Family Click. A larger group, like a school or club, is an Organisation. A small group of equals, like a parents&#x27; group or a team, is a Peer Click. Same idea whether there are four members or four hundred. See click categories.",
+        "contentHash": "202ea8b997d2ca3dc86a3089bf17e95e4af6dc833731eb461ab9a3154b27d1d0"
       },
       {
         "id": "b-e267ca7280df",
         "tag": "p",
-        "snapshot": "What a Click carries:",
-        "contentHash": "8a3a9b0d0352f863633800b92278f2396dd13a2e789ae4fa9265ecbd6e083dff"
+        "snapshot": "What a Click holds:",
+        "contentHash": "2219d13459d6ccf416f05d643a5f0b3cbadf353c596302829b9d8031fd833674"
       },
       {
-        "id": "b-6fe8e66942b6",
+        "id": "b-5fd62c7738f9",
         "tag": "li",
-        "snapshot": "Membership — who is in, with roles (admin, photographer rights, biometric enrolment, and so on).",
-        "contentHash": "dc8d27ef357c0b6d50a4f48954af20eed2572677798a10ccadae2c699a75219a"
+        "snapshot": "Members — who is in it, and what each person can do (run it, take photos, enrol the people they&#x27;re responsible for).",
+        "contentHash": "33547190250f57463a3c299da9713174f44ea736671b8f85e29292431810d73c"
       },
       {
         "id": "b-63d2a2aa94b6",
         "tag": "li",
-        "snapshot": "Recognition roster — whose faces the camera is allowed to keep clear when capturing under this Click.",
-        "contentHash": "5a65e11261d8444ca2cd02bedb907a101725b44840d8dabd13e962c911eab8f5"
+        "snapshot": "The people it recognises — whose faces the camera is allowed to keep clear when it takes a photo under this Click.",
+        "contentHash": "68ded09880a8b3a54b10d3b066d57c3bcebc37f8a9f316deac3095012736e4a8"
       },
       {
         "id": "b-8f16e3e84186",
         "tag": "li",
-        "snapshot": "Premises — optional map polygons that scope when the Click is &quot;active&quot; for capture. Some Clicks are unrestricted (anywhere); those come with a stark warning.",
-        "contentHash": "23b5929f96c054df4e1420f9ad012e9f94da61f9358d8bbca2651c6041014fa3"
+        "snapshot": "Premises — the places where the Click is active for taking photos. Some Clicks aren&#x27;t limited to a place; those come with a stark warning.",
+        "contentHash": "98c2d325584c147d854043710696a010e6d8a16c6940284c7ba31acab1bad861"
       },
       {
-        "id": "b-a180070ce6d6",
+        "id": "b-a490600999ab",
         "tag": "li",
-        "snapshot": "Capturer ACL — who may take or process photos under this Click (symmetric peer groups vs asymmetric staff-only patterns).",
-        "contentHash": "dccdb44d4c3fb40060d99ef4022cedb74a2b79fd24aa2dadacd69c54fce61b02"
+        "snapshot": "Who can take photos — set by the kind of Click: in an Organisation only assigned photographers do; in a Peer Click every adult can.",
+        "contentHash": "43c30d214394b0071fc3a6a36abfff2a4f8f9eb61ecd9de69883cc9d386e30de"
       },
       {
         "id": "b-7f21327cb896",
         "tag": "li",
-        "snapshot": "Streaming (when enabled) — whether finished photos can be published to members who chose to receive.",
-        "contentHash": "87c27191b89939cfd9f3e53f7f0067c2550347536ad6dcb7c932932010fd59b1"
+        "snapshot": "Sharing — when it&#x27;s turned on, whether finished photos are published to the members who chose to receive them.",
+        "contentHash": "f686d49c9d1215af1e8bce1039e22f4ea7b08bbc243231d806b2bc8604340f9c"
       },
       {
-        "id": "b-c2a8c1e23098",
+        "id": "b-a16e58fc0653",
         "tag": "p",
-        "snapshot": "There is no separate &quot;Family&quot; entity under the hood. The first Click you create often *feels* like &quot;your family&quot; in the UI; structurally it is still a Click.",
-        "contentHash": "a19d988dd1bb9df8e1d5dd6cd5232b9d597ed0053e1c8f549c09a503323184d3"
+        "snapshot": "Family is its own kind of Click. The &quot;My family&quot; Click is set up for you when you start; its job is to hold your own people&#x27;s faces so the app can recognise them, and nothing is ever shared to it.",
+        "contentHash": "95aa086411902de4b7b19ba9a6490c00de854d70e91b32b6c896eb4f9db2be1b"
       },
       {
         "id": "b-3d1aeb98f9b0",

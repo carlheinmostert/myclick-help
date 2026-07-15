@@ -9,18 +9,18 @@ summary: A private circle of people who consent to recognise each other's childr
 diagram: what-is-a-click
 ---
 
-A **Click** is the universal grouping primitive in myClick. It is a private circle of people who consent to recognise each other's children at specified places (premises).
+A **Click** is the basic way myClick groups people. It is a private circle of people who consent to recognise each other's children at specified places (premises).
 
-Your family can be a Click. A class can be a Click. A school's marketing-photo group can be a Click. Same idea whether there are four members or four hundred.
+Every Click is one of three kinds — Family, Organisation, or Peer — and the kind mainly sets who takes photos. Your own household is a Family Click. A larger group, like a school or club, is an Organisation. A small group of equals, like a parents' group or a team, is a Peer Click. Same idea whether there are four members or four hundred. See click categories.
 
-What a Click carries:
+What a Click holds:
 
-- **Membership** — who is in, with roles (admin, photographer rights, biometric enrolment, and so on).
-- **Recognition roster** — whose faces the camera is allowed to keep clear when capturing under this Click.
-- **Premises** — optional map polygons that scope when the Click is "active" for capture. Some Clicks are unrestricted (anywhere); those come with a stark warning.
-- **Capturer ACL** — who may take or process photos under this Click (symmetric peer groups vs asymmetric staff-only patterns).
-- **Streaming** (when enabled) — whether finished photos can be published to members who chose to receive.
+- **Members** — who is in it, and what each person can do (run it, take photos, enrol the people they're responsible for).
+- **The people it recognises** — whose faces the camera is allowed to keep clear when it takes a photo under this Click.
+- **Premises** — the places where the Click is active for taking photos. Some Clicks aren't limited to a place; those come with a stark warning.
+- **Who can take photos** — set by the kind of Click: in an Organisation only assigned photographers do; in a Peer Click every adult can.
+- **Sharing** — when it's turned on, whether finished photos are published to the members who chose to receive them.
 
-There is no separate "Family" entity under the hood. The first Click you create often *feels* like "your family" in the UI; structurally it is still a Click.
+Family is its own kind of Click. The "My family" Click is set up for you when you start; its job is to hold your own people's faces so the app can recognise them, and nothing is ever shared to it.
 
 Tap the interactive diagram on this topic (web Help) for a whiteboard walkthrough of how people, premises, and recognition fit together.

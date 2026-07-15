@@ -8,14 +8,13 @@ intents: [creating-a-click]
 summary: Mint with a default name, rename inline, then invite — no empty Create form ceremony.
 ---
 
-Create a Click from the Clicks list. The product should mint something like a default name immediately, show you the Click, and let you rename inline.
+Create a Click from the Clicks list. It opens right away with a default name — no blank form to fill in first — and you can rename it in place.
 
-Next steps that usually matter:
+A few things to decide as you set it up:
 
-1. Decide category / purpose (family, class, marketing — see click categories).
-2. Set premises or consciously choose unrestricted.
-3. Invite members.
-4. Decide capturer ACL pattern before fifty people join.
-5. Only enable streaming when you mean to distribute.
+1. Choose the kind of Click — Organisation or Peer. This sets who is expected to take photos. (Family is already yours; you don't create it from here.) See click categories.
+2. Set its premises — the places where it's active for taking photos — or consciously choose unrestricted.
+3. Invite the people who belong in it.
+4. Only turn on streaming when you actually mean to share photos out.
 
-Do not create five overlapping Clicks for the same class because naming was unclear. Rename the one you have.
+Don't spin up five overlapping Clicks for the same group because the name was unclear. Rename the one you have.

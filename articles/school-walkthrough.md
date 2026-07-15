@@ -7,7 +7,6 @@ roles: [school-staff, admin]
 atoms:
   - why-schools-use-myclick
   - every-teacher-photograph-safely-stream-to-parents
-  - class-vs-marketing-click
   - asymmetric-acl-staff
   - opt-in-children-roster
   - mode-b-school-workhorse

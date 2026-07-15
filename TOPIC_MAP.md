@@ -109,21 +109,20 @@ Locked in the ADR-0036 workshop (2026-07-09). Atom ids in `atoms/` match these l
 
 1. `why-schools-use-myclick`
 2. `every-teacher-photograph-safely-stream-to-parents` — **differentiator**
-3. `class-vs-marketing-click`
-4. `asymmetric-acl-staff`
-5. `opt-in-children-roster`
-6. `mode-b-school-workhorse`
-7. `mode-a-on-premises`
-8. `premises-school-grounds`
-9. `shared-school-apple-id-pattern`
-10. `photographer-approval-for-staff`
-11. `streaming-for-guardians-sports-day`
-12. `what-school-promises-parents`
-13. `rollout-start-small`
-14. `who-talks-to-whom`
-15. `what-myclick-is-not-for-schools`
-16. `data-processing-agreement`
-17. `beta-offer` — closed-beta framing only; not a forever public price promise
+3. `asymmetric-acl-staff`
+4. `opt-in-children-roster`
+5. `mode-b-school-workhorse`
+6. `mode-a-on-premises`
+7. `premises-school-grounds`
+8. `shared-school-apple-id-pattern`
+9. `photographer-approval-for-staff`
+10. `streaming-for-guardians-sports-day`
+11. `what-school-promises-parents`
+12. `rollout-start-small`
+13. `who-talks-to-whom`
+14. `what-myclick-is-not-for-schools`
+15. `data-processing-agreement`
+16. `beta-offer` — closed-beta framing only; not a forever public price promise
 
 ## Your rights & the law
 

@@ -8,8 +8,9 @@ intents: [capturer-acl-symmetric-vs-asymmetric]
 summary: Peer cohorts share capture; institutional Clicks keep capture on staff — that is how large school Clicks stay safe.
 ---
 
-**Symmetric ACL** — adult members (or a defined peer set) can capture. Typical for family and some class parent groups.
+Who takes photos is the main thing that changes between kinds of Click, and the kind you choose sets it.
 
-**Asymmetric ACL** — only admin-selected staff capture; parents are receivers / guardians, not photographers. Typical for school marketing and large institutional Clicks.
+- In a **Peer** Click — a small group of equals — every adult can take photos, and everyone shares.
+- In an **Organisation** — a larger group — only admins and the photographers they assign take photos. Everyone else opts their own people in and receives photos rather than taking them.
 
-Asymmetric ACL plus an **opted-in children roster** is what makes an 800-parent school Click workable. If everyone can capture, you have not simplified consent — you have multiplied it.
+Keeping photography on a few assigned people is what makes a large Organisation Click — say 800 parents — workable. If everyone could take photos, you would not have simplified consent, you would have multiplied it.

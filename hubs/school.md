@@ -9,7 +9,6 @@ School overlay: why schools use myClick, the teacher→parents differentiator, A
 
 - why-schools-use-myclick
 - every-teacher-photograph-safely-stream-to-parents
-- class-vs-marketing-click
 - asymmetric-acl-staff
 - opt-in-children-roster
 - mode-b-school-workhorse
