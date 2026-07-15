@@ -16,7 +16,7 @@ myClick does not make you compliant — no app can. What it does is take on as m
 For each duty the law places on a school photographing children, this guide shows three things:
 
 - **What the law asks** — the duty in plain English (POPIA in South Africa, GDPR in Europe).
-- **Where myClick helps** — what the app does about it. A **More…** link goes to a Help page for a feature that is live today. A **Subject to →** link points to work that is planned and tracked, but not built yet.
+- **Where myClick helps** — what the app does about it. A **More…** link goes to a Help page for a feature that is live today. **Subject to → planned** marks work that is planned and tracked, but not built yet.
 - **What stays your job** — the part that remains the school's, because it is a decision or an accountability only the controller can hold.
 
 The duties, in order: guardian consent, protecting children specifically, biometrics as special data, collecting as little as possible, using photos only for the agreed purpose, keeping them no longer than needed, letting people withdraw, keeping it secure, telling parents, and accountability.
@@ -28,10 +28,10 @@ The duties, in order: guardian consent, protecting children specifically, biomet
 **Where myClick helps**
 
 - The Click opt-in is a logged consent action — under our model, the lawful basis for recognising the child, recorded in-app (who, when, which Click) as your evidence it happened.  [More…](consent-what-you-agree)
-- The opt-in is bound to the guardian contact the school already holds.  Subject to → [#781](https://github.com/carlheinmostert/myClick/issues/781)
-- Consent is captured per publication purpose (public and press default off), not a blanket yes.  Subject to → [#780](https://github.com/carlheinmostert/myClick/issues/780)
-- Those purposes are enforced at the two points we control — develop and the Stream.  Subject to → [#780](https://github.com/carlheinmostert/myClick/issues/780)
-- Every consent and published photo lands in a per-child evidence trail.  Subject to → [#782](https://github.com/carlheinmostert/myClick/issues/782)
+- The opt-in is bound to the guardian contact the school already holds.  Subject to → planned
+- Consent is captured per publication purpose (public and press default off), not a blanket yes.  Subject to → planned
+- Those purposes are enforced at the two points we control — develop and the Stream.  Subject to → planned
+- Every consent and published photo lands in a per-child evidence trail.  Subject to → planned
 
 **What stays your job:** being the accountable controller — you decide the purposes and answer to the Regulator. myClick cannot be that for you.
 
@@ -84,7 +84,7 @@ The duties, in order: guardian consent, protecting children specifically, biomet
 
 - Recognition is scoped to the Click and its active premises — a face is only kept clear in the context it was consented for, not everywhere you shoot.  [More…](recognition-set-from-identity)
 - Premises bind where a Click applies — the school Click does not follow a phone home; off-grounds it goes quiet.  [More…](premises-matter)
-- Consent is captured per publication purpose, and a photo only develops or publishes for the purposes its subjects consented to.  Subject to → [#780](https://github.com/carlheinmostert/myClick/issues/780)
+- Consent is captured per publication purpose, and a photo only develops or publishes for the purposes its subjects consented to.  Subject to → planned
 
 **What stays your job:** defining each Click's purpose honestly — deciding what a Click's photos are genuinely for, and being straight with parents about it. myClick can enforce the purposes you declare (once #780 ships); it cannot decide them for you.
 
@@ -111,7 +111,7 @@ The duties, in order: guardian consent, protecting children specifically, biomet
 
 - Withdraw at any time — opt a child out or remove a member and the Click's key rotates immediately; future photos re-obscure them within seconds.  [More…](revocation-forward-only)
 - Delete the person and the biometric is crypto-shredded — embedding and encrypted crop, device and server; nothing recoverable.  [More…](what-deleting-destroys)
-- On withdrawal, the child is re-blurred in photos already streamed in-app — so withdrawal reaches copies receivers are still viewing in myClick, not only future ones.  Subject to → [#458](https://github.com/carlheinmostert/myClick/issues/458)
+- On withdrawal, the child is re-blurred in photos already streamed in-app — so withdrawal reaches copies receivers are still viewing in myClick, not only future ones.  Subject to → planned
 
 **What stays your job:** the forward-only limit is structural. Withdrawal and deletion reach everything myClick still controls — but they cannot claw back photos already developed to Apple Photos, downloaded, printed, or posted. Recalling those — pulling a newsletter image, deleting from the CMS or socials — is your job as controller.
 
@@ -137,8 +137,8 @@ The duties, in order: guardian consent, protecting children specifically, biomet
 
 - When a guardian opts in, the app shows what they are agreeing to — recognition in that Click's scope, not a blank cheque.  [More…](consent-what-you-agree)
 - Every developed photo carries an identity-free provenance stamp recording the consent context, so it can be shown on demand.  [More…](provenance-stamp)
-- A parent-facing "your child's data" view — what is held, and where their child has appeared.  Subject to → [#783](https://github.com/carlheinmostert/myClick/issues/783)
-- Proactive notices when photography extends to a new event, with one-tap opt-out.  Subject to → [#784](https://github.com/carlheinmostert/myClick/issues/784)
+- A parent-facing "your child's data" view — what is held, and where their child has appeared.  Subject to → planned
+- Proactive notices when photography extends to a new event, with one-tap opt-out.  Subject to → planned
 
 **What stays your job:** the formal, legally-sufficient privacy notice to parents and a published Privacy Policy. myClick surfaces the in-app consent moment and gives parents visibility (#783) and notices (#784), but the controller's formal notice and its legal sufficiency remain yours.
 
@@ -149,7 +149,7 @@ The duties, in order: guardian consent, protecting children specifically, biomet
 **Where myClick helps**
 
 - Privacy-by-design lowers the risk your DPIA has to assess — on-device, end-to-end encrypted, no cloud face gallery, minimisation, fail-closed.  [More…](what-we-never-do)
-- Records, not a manual reconstruction — the provenance stamp plus the controller evidence view (who consented, which purposes, what was published).  Subject to → [#782](https://github.com/carlheinmostert/myClick/issues/782)
+- Records, not a manual reconstruction — the provenance stamp plus the controller evidence view (who consented, which purposes, what was published).  Subject to → planned
 - We act as your operator and sign a Data Processing Agreement — and supply the technical facts a DPIA needs (what is stored, where, encryption, lifecycle).  [More…](data-processing-agreement)
 
 **What stays your job:** the accountability paperwork itself — commissioning the DPIA, registering with the Information Regulator and appointing an Information Officer (South Africa) or keeping records and a DPO where required (Europe), and executing the DPA. myClick lowers the risk and hands you the evidence; it cannot be the controller or file your paperwork.

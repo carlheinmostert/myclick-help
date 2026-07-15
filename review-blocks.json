@@ -2809,8 +2809,8 @@
       {
         "id": "b-2f71ba38406e",
         "tag": "li",
-        "snapshot": "Where myClick helps — what the app does about it. A More… link goes to a Help page for a feature that is live today. A Subject to → link points to work that is planned and tracked, but not built yet.",
-        "contentHash": "e340213ff6a1ea908400bb759d32f07326f36d400dd4e7936acbc85cfb437164"
+        "snapshot": "Where myClick helps — what the app does about it. A More… link goes to a Help page for a feature that is live today. Subject to → planned marks work that is planned and tracked, but not built yet.",
+        "contentHash": "0f45b4cae3902360aaef4450ad06e6807af6305706ff70549463a737277d0e99"
       },
       {
         "id": "b-17937ec34845",
@@ -2851,26 +2851,26 @@
       {
         "id": "b-c14054a08f1d",
         "tag": "li",
-        "snapshot": "The opt-in is bound to the guardian contact the school already holds. Subject to → #781",
-        "contentHash": "4a056f6851de978a4a5850fbaed31c94fbd8c367a9abd3365c689f1d2c87658c"
+        "snapshot": "The opt-in is bound to the guardian contact the school already holds. Subject to → planned",
+        "contentHash": "cc9416cf13466c0899486356520045002c53080d31937353eff878e479a8096f"
       },
       {
         "id": "b-3fc9844c2ca3",
         "tag": "li",
-        "snapshot": "Consent is captured per publication purpose (public and press default off), not a blanket yes. Subject to → #780",
-        "contentHash": "71e3af0427faa1568802814bd97b49d3db709c691949bf7c4dbf36257a7fea5d"
+        "snapshot": "Consent is captured per publication purpose (public and press default off), not a blanket yes. Subject to → planned",
+        "contentHash": "7a6cf394af51121591a84b50bad151d66ec90cac24dcb31ee9e4c0a6a09e9f09"
       },
       {
         "id": "b-ce89d565a631",
         "tag": "li",
-        "snapshot": "Those purposes are enforced at the two points we control — develop and the Stream. Subject to → #780",
-        "contentHash": "80ffa61f53e7a5f7a8650c471d1dcf6ef36c103d5afc5bd89a3781d5c166accc"
+        "snapshot": "Those purposes are enforced at the two points we control — develop and the Stream. Subject to → planned",
+        "contentHash": "619cf09f41a7e1e94ecc2e71c8f3de46f8238a0ae9a2134a91134fa01744a216"
       },
       {
         "id": "b-ca97977d9b17",
         "tag": "li",
-        "snapshot": "Every consent and published photo lands in a per-child evidence trail. Subject to → #782",
-        "contentHash": "451967cf2f072d4790f12c5807c8347ac69910d4aa87c3ccf105a07e6b8314dd"
+        "snapshot": "Every consent and published photo lands in a per-child evidence trail. Subject to → planned",
+        "contentHash": "3dda671618e3b0eb959cb15497aa7841fe20f07acc7886cb11cf7d62aa2df7ee"
       },
       {
         "id": "b-9c25aa605689",
@@ -3061,8 +3061,8 @@
       {
         "id": "b-fd9223fdd566",
         "tag": "li",
-        "snapshot": "Consent is captured per publication purpose, and a photo only develops or publishes for the purposes its subjects consented to. Subject to → #780",
-        "contentHash": "59a208b98772de00e69f3d7fcedd5edefad1d5e2638fccbde3005cb34720586f"
+        "snapshot": "Consent is captured per publication purpose, and a photo only develops or publishes for the purposes its subjects consented to. Subject to → planned",
+        "contentHash": "26439f61f3449263623a5a1f6ff6fd06ded00737ef9fb6066b0d1d3494f3b67f"
       },
       {
         "id": "b-dcdd00a0d651",
@@ -3163,8 +3163,8 @@
       {
         "id": "b-2f1328394c0f",
         "tag": "li",
-        "snapshot": "On withdrawal, the child is re-blurred in photos already streamed in-app — so withdrawal reaches copies receivers are still viewing in myClick, not only future ones. Subject to → #458",
-        "contentHash": "c49f592cbe98148700138ad6d29297f3498be4f72c11f6d2b3aa51ba842be1bd"
+        "snapshot": "On withdrawal, the child is re-blurred in photos already streamed in-app — so withdrawal reaches copies receivers are still viewing in myClick, not only future ones. Subject to → planned",
+        "contentHash": "5caf59f437c817d9d8bfbf421513a90894af10f8c81391e3f2ad55898d937665"
       },
       {
         "id": "b-b8be618fb3ba",
@@ -3259,14 +3259,14 @@
       {
         "id": "b-ea444cfff781",
         "tag": "li",
-        "snapshot": "A parent-facing &quot;your child&#x27;s data&quot; view — what is held, and where their child has appeared. Subject to → #783",
-        "contentHash": "d0f9a6272fc84c8413f31797522464409d9da3c112292a78365deea8f4a52e33"
+        "snapshot": "A parent-facing &quot;your child&#x27;s data&quot; view — what is held, and where their child has appeared. Subject to → planned",
+        "contentHash": "2e09d24dc63e7f6c9b7112a21422f64e15ae0b02a3065d5e4e4e8ab5dddb1716"
       },
       {
         "id": "b-654ef455ea06",
         "tag": "li",
-        "snapshot": "Proactive notices when photography extends to a new event, with one-tap opt-out. Subject to → #784",
-        "contentHash": "af685c25ad12b626363c133604a8ddea12be0abbac39c26a33d2c04551f0ace0"
+        "snapshot": "Proactive notices when photography extends to a new event, with one-tap opt-out. Subject to → planned",
+        "contentHash": "26eb87e85a87450194c4f6892b617b18bd2ce25da058b6790972da0a7c175837"
       },
       {
         "id": "b-aaa0595ae154",
@@ -3301,8 +3301,8 @@
       {
         "id": "b-8f48e9ff9b6e",
         "tag": "li",
-        "snapshot": "Records, not a manual reconstruction — the provenance stamp plus the controller evidence view (who consented, which purposes, what was published). Subject to → #782",
-        "contentHash": "1330d21a7bcc677fa23f6d14d627e91cb40cadc59897d479eb3ed8489074e9e3"
+        "snapshot": "Records, not a manual reconstruction — the provenance stamp plus the controller evidence view (who consented, which purposes, what was published). Subject to → planned",
+        "contentHash": "d96c8b7c0fe948af9a3d71f5dc17c9bf78a8023a0fdb6a485f3e31075e485487"
       },
       {
         "id": "b-9bc7a41bd300",
