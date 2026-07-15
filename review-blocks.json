@@ -187,34 +187,40 @@
     ],
     "atom:click-categories": [
       {
-        "id": "b-c333415a3d82",
+        "id": "b-13acbeae54c0",
         "tag": "p",
-        "snapshot": "Under the hood everything is a Click. In practice, shapes differ:",
-        "contentHash": "fe51bcb1b7a6dac04902ee882c406a6f799b5574e99d226e30bd74de55bcf330"
+        "snapshot": "Every Click is one of three kinds — Family, Organisation, or Peer — and the kind mainly sets who takes photos and whether the Click can share.",
+        "contentHash": "823f13f7e0142cbce241dc88432467dae3e17b8f37742f1f06575ddfa5945cc1"
       },
       {
-        "id": "b-d16a9627a973",
+        "id": "b-9e17262a1af5",
         "tag": "li",
-        "snapshot": "Family — small, often symmetric capture, unrestricted or home-centric premises.",
-        "contentHash": "674c84724da020a0dce927269412123606de2ae0a6d2be74138267537a4d0497"
+        "snapshot": "Family — where your own family&#x27;s faces live. It&#x27;s the &quot;My family&quot; Click set up for you when you start, and its whole job is to hold your people&#x27;s enrolments so the app can recognise them. It&#x27;s private: nothing is ever streamed or shared to it.",
+        "contentHash": "2359c84946ec55a5df02e57aa3fb183ff2a76e8c250665b5a133af99d5736f4c"
       },
       {
-        "id": "b-42d524a06733",
+        "id": "b-c6d5b0be9ed6",
         "tag": "li",
-        "snapshot": "Class — guardians opt children in; teachers may capture; streaming for events is common.",
-        "contentHash": "cf4b5bf921f9a135545bf0639498e39fe8986f7a58516caef3d33e487b168966"
+        "snapshot": "Organisation — the shape for a larger group. Because it&#x27;s big, not everyone takes photos: a few assigned photographers do, and everyone else just opts their own people in. Photos can be shared out to the group.",
+        "contentHash": "093bbede73389854d1e286c97f230ca4901292b03fb717c3f38c9056aa7ba4d7"
       },
       {
-        "id": "b-1bfaefd68389",
+        "id": "b-cb3a571acab2",
         "tag": "li",
-        "snapshot": "School marketing / photo group — asymmetric ACL (staff capture), large opted-in roster, premises on school grounds.",
-        "contentHash": "9c9f5dfa6d49847763967b55bb1b77e7b90980d299bc20da3f0b8e824aeec0b4"
+        "snapshot": "Peer — a smaller group of equals, like a parents&#x27; group or a team, where everyone shares. Every adult can take photos.",
+        "contentHash": "129ece5961153bae6f3fa2fa225b19463931fb2fa0dba879847192d8189bc4eb"
       },
       {
-        "id": "b-8e025f16e7ef",
+        "id": "b-3e57ee6dd8d3",
         "tag": "p",
-        "snapshot": "Pick the shape on purpose. A marketing Click with &quot;every parent can capture&quot; is usually the wrong blast radius. A family Click with school-grounds premises only may frustrate weekend photos.",
-        "contentHash": "b0c1b4055041aad33193122224bf33fe847b1661ba9ad3d649f386f7b3e1fcb0"
+        "snapshot": "When you create a Click you&#x27;re choosing Organisation or Peer — Family is already yours. The real difference is scale: an Organisation is large, so photography sits with assigned photographers; a Peer Click is small enough that everyone shares the camera.",
+        "contentHash": "16f4d05bdcc95e233cf17c2d6d80f7fe87d36a9d8c9e0bbaa0cf90a6e2e09ebe"
+      },
+      {
+        "id": "b-892f2098af49",
+        "tag": "p",
+        "snapshot": "Bringing people in works the same either way — by invitation.",
+        "contentHash": "f5554bac328aea909aee68f5ab08b1de918e568726dfdd06eb508317148c4947"
       }
     ],
     "atom:co-guardians-honest": [
