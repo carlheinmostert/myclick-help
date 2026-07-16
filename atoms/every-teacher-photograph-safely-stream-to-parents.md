@@ -5,12 +5,12 @@ hubs: [school]
 screens: [camera, import, stream-prefs, help, home]
 roles: [school-staff, admin, guardian, photographer]
 intents: [every-teacher-photograph-safely-stream-to-parents]
-summary: Differentiator: staff capture under asymmetric school Clicks; guardians receive finished moments without a stranger-face lottery.
+summary: Differentiator: in a school Organisation, staff take the photos and guardians receive finished moments — without a stranger-face lottery.
 ---
 
 This is the school differentiator to say in one breath:
 
-**Any approved teacher (or staff photographer) can shoot or import under the school / class Click, keep opted-in children clear, obscure everyone else, and — when streaming is on — publish finished moments to guardians who chose to receive.**
+**Any approved teacher (or staff photographer) can shoot or import under the school's Click, keep opted-in children clear, obscure everyone else, and — when streaming is on — publish finished moments to guardians who chose to receive.**
 
 Why that matters:
 
@@ -20,4 +20,4 @@ Why that matters:
 
 What it is not: surveillance of classrooms for admin dashboards. Publishing is deliberate. Receiving is opted. Recognition is on-device.
 
-Roll this out with asymmetric ACL (staff capture), guardian opt-in for children, premises on school grounds, and a clear parent explanation of forward-only revocation.
+Roll this out as an Organisation (staff take the photos), with guardian opt-in for children, premises on school grounds, and a clear parent explanation of forward-only revocation.

@@ -1,15 +1,15 @@
 ---
 id: asymmetric-acl-staff
-title: Asymmetric ACL for staff
+title: Keeping photography with staff
 hubs: [school, running-a-click]
 screens: [click-members, click-detail, help]
 roles: [school-staff, admin]
 intents: [asymmetric-acl-staff]
-summary: Staff capture; parents generally do not — required pattern for large school Clicks.
+summary: Staff take the photos; parents generally do not — the safe pattern for a large Organisation.
 ---
 
-For institutional Clicks, set capturer ACL so **staff (and approved photographers)** capture, not the entire parent body.
+In a large Organisation, photography stays with **staff and the photographers they approve** — not the entire parent body.
 
-Parents still matter: they join, enrol children, receive streams, and can be admins in some governance models — but "800 parents may shutter" is not the safe default.
+Parents still matter: they join, enrol their children, receive shared photos, and some can be admins — but "800 parents can all take photos" is not a safe default.
 
-Approve photographer rights per person; require accept; remove capture when staff leave.
+Approve the right to take photos one person at a time, have them accept it, and remove it when staff leave.

@@ -12,9 +12,9 @@ myClick uses an **account-as-principal** model: one human, one account. Always.
 
 That account can wear different hats in different Clicks:
 
-- Biometrically enrolled in a family Click (your face is on the roster).
-- Authenticated-only in a class Click (you manage a child's membership without enrolling your own face).
-- Admin + photographer in a school marketing Click without being on the recognition roster yourself.
+- Enrolled in your Family Click — your face is on the roster.
+- A member of an Organisation who opted a child in, without enrolling your own face.
+- An admin and photographer in an Organisation, without being on the recognition roster yourself.
 
 Schools often use a shared Apple ID pattern for an institutional account (for example a marketing mailbox). That is still one account principal — treat shared credentials with the same care you would any school system login.
 

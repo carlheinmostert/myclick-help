@@ -12,6 +12,6 @@ summary: Membership and biometric enrolment are different — a parent can join 
 
 **Enrolling** puts a face on the recognition roster (`is_biometrically_enrolled` for that person record).
 
-A parent often joins a class Click to opt a child in without enrolling themselves. A marketing officer may administer and capture without ever enrolling their own face.
+A parent often joins an Organisation Click to opt a child in without enrolling themselves. A staff photographer may administer and take photos without ever enrolling their own face.
 
 Do not confuse "they are in the member list" with "the camera will keep them clear." Only enrolment (for that person) does the second job.

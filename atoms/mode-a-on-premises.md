@@ -14,5 +14,5 @@ Checklist:
 
 - Photographer grant accepted on the right Click.
 - Premises cover where you are standing.
-- Viewfinder chip shows the school / class Click.
+- Viewfinder chip shows the school's Click.
 - Streaming publish is a separate deliberate step if parents should receive the moment.

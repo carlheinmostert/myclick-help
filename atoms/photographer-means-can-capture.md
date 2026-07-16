@@ -16,6 +16,6 @@ How you get there:
 2. **You explicitly accept.** Admins cannot drop people into biometric-processing capture roles without that accept step.
 3. Until then, you may still be a member, guardian, or receiver — just not a capturer.
 
-School pattern: staff are often photographers on an asymmetric ACL (staff capture; parents generally do not). Family / class peer groups are often symmetric (adults can capture).
+School pattern: in an Organisation, staff are the photographers and parents generally are not. In a small Peer group, every adult can take photos.
 
 If the shutter or import path refuses you, check membership and whether your photographer grant is accepted — not only whether you "feel like" the photographer.

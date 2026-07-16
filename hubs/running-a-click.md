@@ -3,7 +3,7 @@ id: running-a-click
 title: Running a Click
 ---
 
-Admin stewardship: create, invite, ACL, premises, streaming toggle, remove, point people at Help.
+Admin stewardship: create, invite, decide who can take photos, premises, streaming toggle, remove, point people at Help.
 
 ## Topics
 

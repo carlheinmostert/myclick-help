@@ -8,9 +8,9 @@ intents: [joining-to-opt-child-in]
 summary: Parents join the Click, enrol the child, and usually stay authenticated-only themselves.
 ---
 
-Common school / class pattern:
+Common school pattern:
 
-1. Guardian receives an invite to the class or school Click.
+1. Guardian receives an invite to the school's Click.
 2. Guardian joins (their own face not required).
 3. Guardian enrols the child who should be recognisable.
 4. Guardian sets receive preferences if the Click streams (sports day, concerts).

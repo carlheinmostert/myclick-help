@@ -14,12 +14,12 @@ Inside a Click, three attributes matter most — and they are independent:
 | --- | --- |
 | **Biometrically enrolled** | This person's face is on the recognition roster. |
 | **Can capture** | This person may take or process photos under this Click (photographer). Two-sided grant. |
-| **Admin** | This person can invite, remove, configure premises, manage capturer ACL, toggle streaming, and so on. |
+| **Admin** | This person can invite, remove, configure premises, manage who can take photos, toggle streaming, and so on. |
 
 Examples:
 
-- A school marketing officer: can capture + admin, **not** enrolled.
-- A parent in a class Click: authenticated member, child enrolled, parent not enrolled, receive stream on.
-- A family peer: enrolled + can capture, maybe admin.
+- A staff member in an Organisation: takes photos and is an admin, but **not** enrolled.
+- A parent in an Organisation: a member who opted a child in — the child is enrolled, the parent is not, and the stream is on.
+- An adult in a Peer group: enrolled, takes photos, and maybe an admin.
 
 Help also uses soft role tags for ranking articles (`new`, `photographer`, `receiver`, `admin`, `guardian`, `school-staff`, `member`). Those tags do not lock you out of reading other hubs — they help surface the right starting points.

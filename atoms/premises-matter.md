@@ -16,4 +16,4 @@ If you are a photographer and recognition seems empty outdoors, check:
 - Is location permission available to the app when the build requires it for premises?
 - Are you relying on an unrestricted Click by mistake?
 
-Unrestricted (always-on, anywhere) Clicks exist for real family needs — and they carry a stark warning because the blast radius is larger. Admins should not make a whole school Click unrestricted "for convenience."
+Unrestricted (always-on, anywhere) Clicks exist for real family needs — and they carry a stark warning because they take in far more places and people. Admins should not make a whole school Click unrestricted "for convenience."
