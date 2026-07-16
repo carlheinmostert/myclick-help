@@ -14,7 +14,7 @@ Typical first paths:
 
 1. **You were invited** — open the invite / join flow, accept membership, then follow whatever the admin asked (opt a child in, request photographer rights, set receive preferences).
 2. **You are starting fresh** — create a Click with a sensible default name, rename it inline, invite the people who belong there.
-3. **You are school staff onboarding** — join or create the school / class Click your lead described; do not invent a parallel Click "just to try" if your school already has one.
+3. **You are school staff onboarding** — join or create the school's Click your lead described; do not invent a parallel Click "just to try" if your school already has one.
 
 You will not be forced to enrol a face on day one. Enrolment is deliberate and consent-shaped. Photographer rights are two-sided: someone proposes, you accept.
 

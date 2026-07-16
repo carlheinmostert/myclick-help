@@ -3,13 +3,13 @@ id: school
 title: School / institutional
 ---
 
-School overlay: why schools use myClick, the teacher→parents differentiator, ACL, Mode B, rollout, beta framing.
+School overlay: why schools use myClick, the teacher→parents differentiator, who can take photos, Mode B, rollout, beta framing.
 
 ## Topics
 
 - why-schools-use-myclick
 - every-teacher-photograph-safely-stream-to-parents
-- class-vs-marketing-click
+- click-categories
 - asymmetric-acl-staff
 - opt-in-children-roster
 - mode-b-school-workhorse

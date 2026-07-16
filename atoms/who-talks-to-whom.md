@@ -10,7 +10,7 @@ summary: Admins own Click configuration; guardians own child enrolment; staff ph
 
 RACI in plain English:
 
-- **School admin / Click admin** — premises, ACL, streaming toggle, invites, staff photographer grants.
+- **School admin / Click admin** — premises, who can take photos, streaming toggle, invites, staff photographer grants.
 - **Guardians** — join, enrol dependents, receive dial, questions about their child.
 - **Staff photographers** — Mode A/B practice, review before publish.
 - **myClick Help** — product how-to (this site).

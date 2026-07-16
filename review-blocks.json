@@ -17,20 +17,20 @@
       {
         "id": "b-ff4a2f1d4c37",
         "tag": "li",
-        "snapshot": "Biometrically enrolled in a family Click (your face is on the roster).",
-        "contentHash": "27ebf37fd81dc7ea17c4f0840736d3438c70741402ae0f7aa35f5097962e1db6"
+        "snapshot": "Enrolled in your Family Click — your face is on the roster.",
+        "contentHash": "625c7d5fa185239c67e70e8b469c3c61b2509063f8ff0bda842be77b3ac80f88"
       },
       {
-        "id": "b-8e7393f27679",
+        "id": "b-ac3c1588206f",
         "tag": "li",
-        "snapshot": "Authenticated-only in a class Click (you manage a child&#x27;s membership without enrolling your own face).",
-        "contentHash": "ef33d75a8af05a75fc3d1ab4c7fc111558b4bbc388009b1f7395b3b606cacfcb"
+        "snapshot": "A member of an Organisation who opted a child in, without enrolling your own face.",
+        "contentHash": "45b1f7d9af56499029577e60a00dc8c17de47dd3566d50a37a706c6224c43a55"
       },
       {
         "id": "b-79bf7f0335cf",
         "tag": "li",
-        "snapshot": "Admin + photographer in a school marketing Click without being on the recognition roster yourself.",
-        "contentHash": "4936e245352da0129b0f9fd803b6f5e0d7dd398f39199c219991ce007839d00f"
+        "snapshot": "An admin and photographer in an Organisation, without being on the recognition roster yourself.",
+        "contentHash": "9fea60f138ecd06af55fee52c146fc35e89fc06892df304dec089a2495f6299b"
       },
       {
         "id": "b-143db4ce3c8d",
@@ -61,8 +61,8 @@
       {
         "id": "b-84021fbca2b2",
         "tag": "p",
-        "snapshot": "A parent often joins a class Click to opt a child in without enrolling themselves. A marketing officer may administer and capture without ever enrolling their own face.",
-        "contentHash": "b4812cf7034f9badfc6d103f113bfa8562200d9e368c64dd9e66b2cdbfea6467"
+        "snapshot": "A parent often joins an Organisation Click to opt a child in without enrolling themselves. A staff photographer may administer and take photos without ever enrolling their own face.",
+        "contentHash": "be6b12465c8bdba1bd1e58dc7816a25c59d6c72efac6f8511976a82876e5880c"
       },
       {
         "id": "b-59162b445a5c",
@@ -109,20 +109,20 @@
       {
         "id": "b-cf2ea00d5e7d",
         "tag": "p",
-        "snapshot": "For institutional Clicks, set capturer ACL so staff (and approved photographers) capture, not the entire parent body.",
-        "contentHash": "aae82e69d42ae24aa5bddd9313677f0d84fbaff97eeae0011e555d1716e721e9"
+        "snapshot": "In a large Organisation, photography stays with staff and the photographers they approve — not the entire parent body.",
+        "contentHash": "8c367e8e61e7f3f4717041123f7622e20d1933291f1ade1cdaa1db2dcf428aa1"
       },
       {
         "id": "b-47f68219f026",
         "tag": "p",
-        "snapshot": "Parents still matter: they join, enrol children, receive streams, and can be admins in some governance models — but &quot;800 parents may shutter&quot; is not the safe default.",
-        "contentHash": "f08bbfbe6accbd68a4d0c788f66be44a2a2fccb1eb89899195e41b920adf0734"
+        "snapshot": "Parents still matter: they join, enrol their children, receive shared photos, and some can be admins — but &quot;800 parents can all take photos&quot; is not a safe default.",
+        "contentHash": "6bfe8c10380bc55d1fa2608f5392910873914341857910691d97e866fd6bd956"
       },
       {
         "id": "b-730a78f0ed07",
         "tag": "p",
-        "snapshot": "Approve photographer rights per person; require accept; remove capture when staff leave.",
-        "contentHash": "de288d46f0a3bdd4e27b2d2e2f95c57ab4b64d3b200977793c2712424e88d20c"
+        "snapshot": "Approve the right to take photos one person at a time, have them accept it, and remove it when staff leave.",
+        "contentHash": "47492f435350982b4aac0feded045f1156b8da839f8b2947e68eecc057f5ad45"
       }
     ],
     "atom:beta-offer": [
@@ -147,42 +147,28 @@
     ],
     "atom:capturer-acl-symmetric-vs-asymmetric": [
       {
-        "id": "b-109265eb5b36",
+        "id": "b-d0e776ea7555",
         "tag": "p",
-        "snapshot": "Symmetric ACL — adult members (or a defined peer set) can capture. Typical for family and some class parent groups.",
-        "contentHash": "c3328f159d56c246d706d746b68e1c0802ca9f5c9f011ee1e49117cbd155c82a"
+        "snapshot": "Who is expected to take photos is the main thing a Click&#x27;s category sets.",
+        "contentHash": "39e8b9b91e258fdcfdc6ca1e189420e02fc1eeb5ef00854a584ea064d43b275f"
       },
       {
-        "id": "b-0e26a4c52c24",
-        "tag": "p",
-        "snapshot": "Asymmetric ACL — only admin-selected staff capture; parents are receivers / guardians, not photographers. Typical for school marketing and large institutional Clicks.",
-        "contentHash": "fc642d503bf61fe5ad70ea62be1acabc503019c0314e9da3d66ec7f63d4567f4"
+        "id": "b-0af53de47a2a",
+        "tag": "li",
+        "snapshot": "Peer — a small group of equals, like a parents&#x27; group or a team. Every adult can take photos, and everyone shares.",
+        "contentHash": "e5a9c1a4fb6054b6f56593cfef4fcf803de4eb2001eaca3f7a0ef60271687108"
       },
       {
-        "id": "b-b7238d0f2fe9",
-        "tag": "p",
-        "snapshot": "Asymmetric ACL plus an opted-in children roster is what makes an 800-parent school Click workable. If everyone can capture, you have not simplified consent — you have multiplied it.",
-        "contentHash": "e7e8f142da1f37de9584dff7fc570c138f2117ddc3e49b833aa9f77274d96098"
-      }
-    ],
-    "atom:class-vs-marketing-click": [
-      {
-        "id": "b-727273ca6232",
-        "tag": "p",
-        "snapshot": "Class Click — one class (or tight cohort). Guardians join to opt children in. Teachers capture. Streaming for class life works well.",
-        "contentHash": "f9d17e78f0bfaf772bedee53a7d3f35f53e24d9bea3ba9eea5217959be31e99f"
+        "id": "b-bd29c208dfa6",
+        "tag": "li",
+        "snapshot": "Organisation — a larger group. Only admins and the photographers they assign take photos; everyone else opts their own people in and receives what is shared.",
+        "contentHash": "e96fc05858b59c3a39dab6469b523301ba48bf1be52a1dee8f43eb0183946ae4"
       },
       {
-        "id": "b-b08864ce69ec",
+        "id": "b-5e5e2fb79474",
         "tag": "p",
-        "snapshot": "Marketing / school photo Click — wider roster of opted-in children for newsletters, admissions, social. Capture stays on staff (asymmetric). Premises on school grounds.",
-        "contentHash": "c9869932c2a954358504df6630e7bed64dc723cd5eb36f0dfa67ef7cbd83a1a5"
-      },
-      {
-        "id": "b-706cc4538147",
-        "tag": "p",
-        "snapshot": "You can run both. What hurts is one mega-Click with unclear ACL and every parent as photographer. Separate purpose → separate Click when the audience and blast radius differ.",
-        "contentHash": "a77e90f27f114f9caf86a2dd0253bdf3527cd41e13aad64de286564b9fcc6ce6"
+        "snapshot": "That difference is what makes a large group workable. In an 800-parent school, letting everyone take photos does not simplify consent — it multiplies it. Keeping photography with assigned photographers, alongside a roster of opted-in children, is what keeps a big Organisation safe.",
+        "contentHash": "96b70d2178f3b6b04e9bf72ed37994f157a40d4925ca94e60da7fbc08bdf7102"
       }
     ],
     "atom:click-categories": [
@@ -307,10 +293,10 @@
         "contentHash": "3972db78ea2e63924e55554709bf6c4dc26b65969901dcbc4ef5851bae913aa2"
       },
       {
-        "id": "b-8a9bcb8ccfbc",
+        "id": "b-61b28d74064a",
         "tag": "li",
-        "snapshot": "Decide category / purpose (family, class, marketing — see click categories).",
-        "contentHash": "978877a709d14dff0a99237041518081aa01f1c31df1f3588058730d3bb7f21d"
+        "snapshot": "Choose the category — Organisation or Peer (your Family Click already exists). The category sets who takes photos; see click categories.",
+        "contentHash": "47e8ddbe003284731618393a6a675c13c1732d32137ae6bddd092cfae226fef7"
       },
       {
         "id": "b-3eb21638dde6",
@@ -325,10 +311,10 @@
         "contentHash": "4529d69eba49de92be869e196347c9ffb6fe4f89202c86914ce77ef02748cf09"
       },
       {
-        "id": "b-3896cf1df956",
+        "id": "b-183c408e8152",
         "tag": "li",
-        "snapshot": "Decide capturer ACL pattern before fifty people join.",
-        "contentHash": "86a3afea968d578b3297c9c4c66dba96b32f01e39d5103274bd3cea9b171b66b"
+        "snapshot": "Sort out who takes photos before many people join — assigned photographers for a larger Organisation, every adult for a small Peer.",
+        "contentHash": "88022312e5141ecc7d468ae2be98659232e833217380e10702eff98c1021dd36"
       },
       {
         "id": "b-00a7438223fc",
@@ -339,8 +325,8 @@
       {
         "id": "b-04489cb82828",
         "tag": "p",
-        "snapshot": "Do not create five overlapping Clicks for the same class because naming was unclear. Rename the one you have.",
-        "contentHash": "b11504088e53360d427cebeccf2e4dffd7bdc34416e2012f04f6597b343a37b1"
+        "snapshot": "Do not create five overlapping Clicks for the same group because naming was unclear. Rename the one you have.",
+        "contentHash": "2b519ffd1fb29edb21bcfb1717864e98433bafa57bfc56680060a5785d22c528"
       }
     ],
     "atom:enrolling-a-person": [
@@ -399,8 +385,8 @@
       {
         "id": "b-061d25f6d158",
         "tag": "p",
-        "snapshot": "Any approved teacher (or staff photographer) can shoot or import under the school / class Click, keep opted-in children clear, obscure everyone else, and — when streaming is on — publish finished moments to guardians who chose to receive.",
-        "contentHash": "53d750cdab8a1eaa55aed64ec735401014d6d3d38968c36faa0d938c560ea3b8"
+        "snapshot": "Any approved teacher (or staff photographer) can shoot or import under the school&#x27;s Click, keep opted-in children clear, obscure everyone else, and — when streaming is on — publish finished moments to guardians who chose to receive.",
+        "contentHash": "18903aedd2faf14543fcc4d5f9b9b230a8d146696426437dc514c1ffbac6f249"
       },
       {
         "id": "b-80a824f21be8",
@@ -435,8 +421,8 @@
       {
         "id": "b-dbbbc181665c",
         "tag": "p",
-        "snapshot": "Roll this out with asymmetric ACL (staff capture), guardian opt-in for children, premises on school grounds, and a clear parent explanation of forward-only revocation.",
-        "contentHash": "c77e84790fef838d4bcb1fe77e7c46269b82f68e918f375da6cb0d12a400bcbe"
+        "snapshot": "Roll this out as an Organisation (staff take the photos), with guardian opt-in for children, premises on school grounds, and a clear parent explanation of forward-only revocation.",
+        "contentHash": "fc0fefd05ee52f5d1a0c38098bc21fdb2c257186bbbf5c8338e8f35dd234ec5b"
       }
     ],
     "atom:face-only-obscuring": [
@@ -569,8 +555,8 @@
       {
         "id": "b-c45790fb05a1",
         "tag": "li",
-        "snapshot": "You are school staff onboarding — join or create the school / class Click your lead described; do not invent a parallel Click &quot;just to try&quot; if your school already has one.",
-        "contentHash": "d6f79cb6346111a994f638f3de1a28c5cbf8cbe3e707c564ede48579ad30701d"
+        "snapshot": "You are school staff onboarding — join or create the school&#x27;s Click your lead described; do not invent a parallel Click &quot;just to try&quot; if your school already has one.",
+        "contentHash": "8fa38b960adce8805d88f7df182620721a081ec12bb83371c5e2cac10954668b"
       },
       {
         "id": "b-c3336b8ca6a5",
@@ -665,14 +651,14 @@
       {
         "id": "b-968206a0d090",
         "tag": "p",
-        "snapshot": "Common school / class pattern:",
-        "contentHash": "9f020a1b80ea0bb16f7e2252fed579c929d1a91c905d21bb0d72cf652cd73514"
+        "snapshot": "Common school pattern:",
+        "contentHash": "5e6eba49ee0a2e4a35262498acdecff31cdce8e86696a2652ab9f377a16abefd"
       },
       {
         "id": "b-c23e5ab2147d",
         "tag": "li",
-        "snapshot": "Guardian receives an invite to the class or school Click.",
-        "contentHash": "cb68dd48e7f23642258e186a6b5923b3f125c38ee0dbf83bf7f3a8f6d49299d0"
+        "snapshot": "Guardian receives an invite to the school&#x27;s Click.",
+        "contentHash": "7b84773cd8b224455e5a9d2d414da3489482e09f6462cdbec843b5240c6f3f5f"
       },
       {
         "id": "b-6621ce2d8353",
@@ -765,8 +751,8 @@
       {
         "id": "b-25b02457044a",
         "tag": "li",
-        "snapshot": "Viewfinder chip shows the school / class Click.",
-        "contentHash": "60384a038316eb87a3f1a13597a0513b4636c0455e64a16ca1bce0a2b5f37a24"
+        "snapshot": "Viewfinder chip shows the school&#x27;s Click.",
+        "contentHash": "982863df976d54ee664c484babda31e4e56c55054ec9a2a2007395c646f6a19d"
       },
       {
         "id": "b-870d2b4ccd8a",
@@ -1021,8 +1007,8 @@
       {
         "id": "b-8b965e4081d6",
         "tag": "p",
-        "snapshot": "School pattern: staff are often photographers on an asymmetric ACL (staff capture; parents generally do not). Family / class peer groups are often symmetric (adults can capture).",
-        "contentHash": "44cfeed0e74f18c6f6f36823648f14f348032d6044be2fb53bcfa14aa5180932"
+        "snapshot": "School pattern: in an Organisation, staff are the photographers and parents generally are not. In a small Peer group, every adult can take photos.",
+        "contentHash": "9c61207d1f4d37a3e55ff9587edf196a25f5e0c9d5a6d403a94df356805a8e9c"
       },
       {
         "id": "b-2c753c16d958",
@@ -1229,8 +1215,8 @@
       {
         "id": "b-85c7607452a8",
         "tag": "p",
-        "snapshot": "Unrestricted (always-on, anywhere) Clicks exist for real family needs — and they carry a stark warning because the blast radius is larger. Admins should not make a whole school Click unrestricted &quot;for convenience.&quot;",
-        "contentHash": "c934fcc1d702a9904a9ef2a4805d8c87dd3bd2ca343515f7e31241d86a17a06b"
+        "snapshot": "Unrestricted (always-on, anywhere) Clicks exist for real family needs — and they carry a stark warning because they take in far more places and people. Admins should not make a whole school Click unrestricted &quot;for convenience.&quot;",
+        "contentHash": "003bbce29c367bf0f8d7f874148675d15ad32ffdca230e8008f6f2a23d53b320"
       }
     ],
     "atom:premises-school-grounds": [
@@ -1461,8 +1447,8 @@
       {
         "id": "b-cc69992e6563",
         "tag": "table",
-        "snapshot": "AttributePlain English Biometrically enrolledThis person&#x27;s face is on the recognition roster. Can captureThis person may take or process photos under this Click (photographer). Two-sided grant. AdminThis person can invite, remove, configure premises, manage capturer ACL, toggle streaming, and so on.",
-        "contentHash": "71ef8e8c2e7210d6b6a43adc6d17b472a2ed7dcce3f13ad23ae0496e0106c58b"
+        "snapshot": "AttributePlain English Biometrically enrolledThis person&#x27;s face is on the recognition roster. Can captureThis person may take or process photos under this Click (photographer). Two-sided grant. AdminThis person can invite, remove, configure premises, manage who can take photos, toggle streaming, and so on.",
+        "contentHash": "e8694c2cd46ad00800ab75d8a393d015fc225b46e858a612207ea0965fd39b2e"
       },
       {
         "id": "b-9b83737855bc",
@@ -1471,22 +1457,22 @@
         "contentHash": "1889f03338b79bbad8bdcdc925ef5e83069569c17e433174ef9a49f62e7d5ee7"
       },
       {
-        "id": "b-4f8b7e0f5249",
+        "id": "b-7db90005cdeb",
         "tag": "li",
-        "snapshot": "A school marketing officer: can capture + admin, not enrolled.",
-        "contentHash": "0075ba3c2b1a4f14cee625e0dc2e2e151948c3a2eb02cee0046063c5a7632c60"
+        "snapshot": "A staff member in an Organisation: takes photos and is an admin, but not enrolled.",
+        "contentHash": "7b32eb03621a594f705e62948b119e323dc80e5aa7dd13e6db6ff07e035c027c"
       },
       {
         "id": "b-58f84f454167",
         "tag": "li",
-        "snapshot": "A parent in a class Click: authenticated member, child enrolled, parent not enrolled, receive stream on.",
-        "contentHash": "1a049b50793ce0d4c9d2291b842c13542277495e43ef4bba86ea4302fe477861"
+        "snapshot": "A parent in an Organisation: a member who opted a child in — the child is enrolled, the parent is not, and the stream is on.",
+        "contentHash": "cc31f0a82b7cee128ff85726c34e956e297eb6b8de61b93e0436bcac3852b28c"
       },
       {
         "id": "b-67b9495c780b",
         "tag": "li",
-        "snapshot": "A family peer: enrolled + can capture, maybe admin.",
-        "contentHash": "5bfae6940374c6de2145c2c9da8432581a00dfbf9f470242f0aac7b73e1182fb"
+        "snapshot": "An adult in a Peer group: enrolled, takes photos, and maybe an admin.",
+        "contentHash": "039f383db342d1c00d1e06e62e046e9935acc89cd147bfa98948b2a3524a0aab"
       },
       {
         "id": "b-4b2659c50182",
@@ -1853,8 +1839,8 @@
       {
         "id": "b-828d68d1814b",
         "tag": "p",
-        "snapshot": "It is a bad default for a school marketing Click. The recognition universe should not follow a teacher to a weekend mall without a deliberate, warned choice.",
-        "contentHash": "867ed57d1db5aa8e32555472a53d195b51513a77e53c58a5a1ecec27d5f7de07"
+        "snapshot": "It is a bad default for a school Organisation. The recognition universe should not follow a teacher to a weekend mall without a deliberate, warned choice.",
+        "contentHash": "4bf84a15eeb082a90e38b605044758880a8dfda10ed368b9417f956256c958fa"
       },
       {
         "id": "b-e561714c6298",
@@ -1929,14 +1915,14 @@
       {
         "id": "b-78cb65c28766",
         "tag": "li",
-        "snapshot": "Multiple Clicks? That can be correct (family + class on the same grounds). Post-shutter review can exclude one if a particular shot should not use both.",
-        "contentHash": "0f73e93d0c31fbdc6089f445156d8a59def79eb24696192c8dc6358a11983242"
+        "snapshot": "Multiple Clicks? That can be correct (your Family Click and a school Click on the same grounds). Post-shutter review can exclude one if a particular shot should not use both.",
+        "contentHash": "9a3d1b3ba966faa2a7dfec657d8fe78d4b0915f2bc829633c9a8f7e685524102"
       },
       {
         "id": "b-213561cc09e8",
         "tag": "p",
-        "snapshot": "The chip is orientation, not a deep settings panel. For premises and ACL changes, go to the Click.",
-        "contentHash": "2e9438cc917835e41b752616c9c81a507910e61a2c30fb735245ec8b0b5e8615"
+        "snapshot": "The chip is orientation, not a deep settings panel. For premises and photographer changes, go to the Click.",
+        "contentHash": "7770444a36e68cd87d6031889d4ab88bf9bbe5bfbc09be3ac00d859171074716"
       }
     ],
     "atom:vs-airdrop-albums": [
@@ -1979,10 +1965,10 @@
         "contentHash": "7b24f332bfbfb097511dcfed24c73b533e6f26678bda2140bda2925f9a5f965f"
       },
       {
-        "id": "b-0863176c9da8",
+        "id": "b-9d85a4673724",
         "tag": "li",
-        "snapshot": "Manage who may capture (symmetric vs asymmetric ACL patterns).",
-        "contentHash": "1c85c86f076d213a7d297161dda863aa8163adbcb32fc946a3ac7adcf6395b11"
+        "snapshot": "Manage who can take photos (everyone, or just assigned photographers).",
+        "contentHash": "c93578dccb2623df3b16a9ee09bb6d0857a62a9ff8d3511d80d65718a417b0bf"
       },
       {
         "id": "b-c9dea636e970",
@@ -2063,14 +2049,14 @@
       {
         "id": "b-c8445f46737a",
         "tag": "p",
-        "snapshot": "A Click is the universal grouping primitive in myClick. It is a private circle of people who consent to recognise each other&#x27;s children at specified places (premises).",
-        "contentHash": "13a0d3f5a8decebf285e6dca8da9e8467b0fbff707a7203983890bb4e1f136ca"
+        "snapshot": "A Click is the single way myClick groups people. It is a private circle of people who consent to recognise each other&#x27;s children at specified places (premises).",
+        "contentHash": "345aacce415a8a5ef21f8c390119fc0c9b6d2b23f1ef0f29e170091d0f4a6dcf"
       },
       {
         "id": "b-881ee2e52ce9",
         "tag": "p",
-        "snapshot": "Your family can be a Click. A class can be a Click. A school&#x27;s marketing-photo group can be a Click. Same idea whether there are four members or four hundred.",
-        "contentHash": "60f94767113d3bbb76eda182d16769a3507838d82af48f3da226c0eb19a26b9f"
+        "snapshot": "Your family is a Click. A parents&#x27; group can be a Click. A whole school can be a Click. Same idea whether there are four members or four hundred.",
+        "contentHash": "08b1dff4c658d9adf66229aa6848627d4dba521dd19ad7ed867e441bf956b6db"
       },
       {
         "id": "b-e267ca7280df",
@@ -2097,10 +2083,10 @@
         "contentHash": "23b5929f96c054df4e1420f9ad012e9f94da61f9358d8bbca2651c6041014fa3"
       },
       {
-        "id": "b-a180070ce6d6",
+        "id": "b-99e5a9eaa708",
         "tag": "li",
-        "snapshot": "Capturer ACL — who may take or process photos under this Click (symmetric peer groups vs asymmetric staff-only patterns).",
-        "contentHash": "dccdb44d4c3fb40060d99ef4022cedb74a2b79fd24aa2dadacd69c54fce61b02"
+        "snapshot": "Who can take photos — every adult in a small Peer group, or just assigned photographers in a larger Organisation.",
+        "contentHash": "b22bd527859f78e9eb818cd9965b07390f617bbefc66cf17e89ce41a646cfdaa"
       },
       {
         "id": "b-7f21327cb896",
@@ -2109,10 +2095,10 @@
         "contentHash": "87c27191b89939cfd9f3e53f7f0067c2550347536ad6dcb7c932932010fd59b1"
       },
       {
-        "id": "b-c2a8c1e23098",
+        "id": "b-a14aa7f6ca75",
         "tag": "p",
-        "snapshot": "There is no separate &quot;Family&quot; entity under the hood. The first Click you create often *feels* like &quot;your family&quot; in the UI; structurally it is still a Click.",
-        "contentHash": "a19d988dd1bb9df8e1d5dd6cd5232b9d597ed0053e1c8f549c09a503323184d3"
+        "snapshot": "A Family Click is not a separate kind of product — it is still a Click, in the Family category. The &quot;My family&quot; Click is set up for you when you start; it is private (nothing is streamed to it) and its job is to hold your own people&#x27;s faces so the app can recognise them.",
+        "contentHash": "9485127a0f3d500f61750530fe4bdcf05ba56e240507d958f4953955912b1c8a"
       },
       {
         "id": "b-3d1aeb98f9b0",
@@ -2571,8 +2557,8 @@
       {
         "id": "b-b4841d8e8425",
         "tag": "li",
-        "snapshot": "School admin / Click admin — premises, ACL, streaming toggle, invites, staff photographer grants.",
-        "contentHash": "759e7d60ef85eb27caca82a413bd00dfdc763d688939abc7a0693cf14a53431b"
+        "snapshot": "School admin / Click admin — premises, who can take photos, streaming toggle, invites, staff photographer grants.",
+        "contentHash": "e38b0d4c937c832d3a0b03e8c35fd0f177540fbedb59cd2bb1b128698ba5c732"
       },
       {
         "id": "b-25ba3ae4afa6",
@@ -2705,16 +2691,16 @@
       {
         "id": "b-918f8e811ac5",
         "tag": "p",
-        "snapshot": "Admin stewardship: create, invite, ACL, premises, streaming toggle, remove, point people at Help.",
-        "contentHash": "c22bb05436b19e5f044f6865ba40da2d08d01c3051c3f6afac0f6b05d60a19bf"
+        "snapshot": "Admin stewardship: create, invite, decide who can take photos, premises, streaming toggle, remove, point people at Help.",
+        "contentHash": "cb7b6b358c265aa2d48ae9b8e48c3896ee3b0c712a456e084aacde5def4ce1aa"
       }
     ],
     "hub:school": [
       {
         "id": "b-a71c68bd6022",
         "tag": "p",
-        "snapshot": "School overlay: why schools use myClick, the teacher→parents differentiator, ACL, Mode B, rollout, beta framing.",
-        "contentHash": "42ad8914d7b7091ecf8f5b3253190afc592587820ae5f802e85f049fde882956"
+        "snapshot": "School overlay: why schools use myClick, the teacher→parents differentiator, who can take photos, Mode B, rollout, beta framing.",
+        "contentHash": "03c0f0cf5380352050aca5e95cc0ba5574fd089c51617ea685dff4081cae3193"
       }
     ],
     "article:getting-started": [
@@ -2783,8 +2769,8 @@
       {
         "id": "b-ab0868e9972f",
         "tag": "p",
-        "snapshot": "Pair with Running a Click for ACL/premises detail and Receiving streams for parent dial questions.",
-        "contentHash": "7bbdb852d69de8405c20805be7a3fd9b2b1f8662094a229b8e6648a677f9f26f"
+        "snapshot": "Pair with Running a Click for photographer and premises detail, and Receiving streams for parent dial questions.",
+        "contentHash": "a6f2787cb0db7faa59f6e5e65e411941a53a1ecf1f4a2bc18d667ab8ba6a1da1"
       }
     ],
     "atom:myclick-and-the-law-on-childrens-photos": [

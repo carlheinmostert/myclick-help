@@ -109,7 +109,7 @@ Locked in the ADR-0036 workshop (2026-07-09). Atom ids in `atoms/` match these l
 
 1. `why-schools-use-myclick`
 2. `every-teacher-photograph-safely-stream-to-parents` — **differentiator**
-3. `class-vs-marketing-click`
+3. `click-categories`
 4. `asymmetric-acl-staff`
 5. `opt-in-children-roster`
 6. `mode-b-school-workhorse`
