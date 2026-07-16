@@ -270,8 +270,19 @@
       ],
       "reviewed_hash": "924b6a5b8900c989b8278e8a0f7c00270cedf8bea153d787df02e70463fd478a"
     },
+    "stream-publish-receive.live-photo-aggregate": {
+      "atoms": [
+        "live-photos-in-streams",
+        "receive-scope-dial",
+        "what-streaming-is",
+        "what-you-see-when-receiving",
+        "who-publishes"
+      ],
+      "reviewed_hash": "a49f9840b7fb9d893d2bd5268a85bf878d00438555e4d78e638fde817d2345f4"
+    },
     "stream-publish-receive.publish-destination-bands": {
       "atoms": [
+        "live-photos-in-streams",
         "receive-scope-dial",
         "what-streaming-is",
         "what-you-see-when-receiving",
@@ -281,6 +292,7 @@
     },
     "stream-publish-receive.receive-scope": {
       "atoms": [
+        "live-photos-in-streams",
         "receive-scope-dial",
         "what-streaming-is",
         "what-you-see-when-receiving",
@@ -290,6 +302,7 @@
     },
     "stream-publish-receive.stream-local-cache": {
       "atoms": [
+        "live-photos-in-streams",
         "receive-scope-dial",
         "what-streaming-is",
         "what-you-see-when-receiving",
