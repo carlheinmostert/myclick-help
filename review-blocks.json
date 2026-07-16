@@ -3526,6 +3526,26 @@
         "snapshot": "The honest limit: this reaches everything myClick still holds — but it cannot reach a photo that has already left. A shot developed to Apple Photos, exported, printed, or already published to other members&#x27; devices is out of reach. Deleting the person stops all future recognition of them and destroys the biometric; it does not claw back copies that are already gone. That is the same forward-only truth as revocation.",
         "contentHash": "63d777e94e25d0c249e0dea245d2a1e81f30e0628ff263bdba6bdcc37ec8e900"
       }
+    ],
+    "atom:live-photos-in-streams": [
+      {
+        "id": "b-9caa37602a61",
+        "tag": "p",
+        "snapshot": "When you publish a Live Photo (Apple&#x27;s still-plus-motion), it travels through a Stream in one piece: the still frame and the short burst of motion stay together. It arrives as a real Live Photo you can press and hold, and it saves to your Apple Photos as a genuine Live Photo — not a flattened still.",
+        "contentHash": "ab723b55d28405168ca8bd288ce3a161434e400ab37b4a6e85c766e3300b7a4b"
+      },
+      {
+        "id": "b-a81b90ac3b0c",
+        "tag": "p",
+        "snapshot": "If either half can&#x27;t make it through, myClick refuses the whole item rather than quietly sending a plain photo instead. So a Live Photo you receive is the real thing, or nothing.",
+        "contentHash": "bba8e81b83010a62abfad0c95ef59a684e521d4bdb5ef778306b117417510795"
+      },
+      {
+        "id": "b-dbd3740adf4b",
+        "tag": "p",
+        "snapshot": "One limit worth knowing: someone whose app is older than Live sharing sees a &quot;can&#x27;t display&quot; note for that item rather than a wrong or flattened version — the app won&#x27;t fake it.",
+        "contentHash": "88dac1510bc5e6a42d5a161563195561fa744e5bf2191fbb8f75bfd9ddc025c4"
+      }
     ]
   }
 }
