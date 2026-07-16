@@ -62,17 +62,18 @@ Locked in the ADR-0036 workshop (2026-07-09). Atom ids in `atoms/` match these l
 
 1. `who-this-hub-is-for`
 2. `enrolling-a-person`
-3. `what-enrolment-stores`
-4. `enrolment-frames-discarded`
-5. `adding-vs-enrolling`
-6. `joining-to-opt-child-in`
-7. `co-guardians-honest`
-8. `removing-or-leaving`
-9. `revocation-forward-only`
-10. `what-deleting-destroys`
-11. `re-enrol-when-appearance-changes`
-12. `subject-contributor-role`
-13. `privacy-for-dependents`
+3. `person-surname`
+4. `what-enrolment-stores`
+5. `enrolment-frames-discarded`
+6. `adding-vs-enrolling`
+7. `joining-to-opt-child-in`
+8. `co-guardians-honest`
+9. `removing-or-leaving`
+10. `revocation-forward-only`
+11. `what-deleting-destroys`
+12. `re-enrol-when-appearance-changes`
+13. `subject-contributor-role`
+14. `privacy-for-dependents`
 
 ## Running a Click
 

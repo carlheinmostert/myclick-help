@@ -9,6 +9,7 @@ Enrolment, guardians, dependents, leaving, and forward-only revocation — the h
 
 - who-this-hub-is-for
 - enrolling-a-person
+- person-surname
 - what-enrolment-stores
 - enrolment-frames-discarded
 - adding-vs-enrolling
