@@ -18,6 +18,8 @@ Expectations to hold:
 
 **Naming a person in a clip is not built yet.** Tapping a face on a video, or on a Live Photo, does not offer roster names; naming still works normally on a still photo. You can show someone for the whole clip or blur them again, but showing them is editorial only — it says nothing about who they are, so they stay blurred in anything you publish.
 
+**You do not have to pause first.** Tap the face where you can see it, on a clip that is playing as much as on one that is paused. The clip stops as the menu opens, so the face you are acting on is still the one under your finger.
+
 **The honest limit:** the blur holds through a brief drop, not a long one. If detection loses someone for a sustained stretch mid-clip, frames past the hold can still show them.
 
 For school sports and assemblies, prefer the capture modes your build documents as supported for Mode A; use Mode B when the footage already lives elsewhere.

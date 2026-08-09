@@ -15,6 +15,7 @@ Capture and import under a Click: recognition, Mode A and Mode B, review, fail-c
 - sound-and-the-microphone
 - recording-holds-its-orientation
 - post-shutter-review
+- working-on-the-light-table
 - mode-a-capture
 - mode-b-import
 - fail-closed

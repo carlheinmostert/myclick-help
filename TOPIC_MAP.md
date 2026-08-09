@@ -52,15 +52,16 @@ Locked in the ADR-0036 workshop (2026-07-09). Atom ids in `atoms/` match these l
 6. `sound-and-the-microphone`
 7. `recording-holds-its-orientation`
 8. `post-shutter-review`
-9. `mode-a-capture`
-10. `mode-b-import`
-11. `fail-closed`
-12. `face-only-obscuring`
-13. `provenance-stamp`
-14. `video-live-photo-expectations`
-15. `finished-photo-and-originals`
-16. `troubleshooting-clear-or-blurred`
-17. `premises-matter`
+9. `working-on-the-light-table`
+10. `mode-a-capture`
+11. `mode-b-import`
+12. `fail-closed`
+13. `face-only-obscuring`
+14. `provenance-stamp`
+15. `video-live-photo-expectations`
+16. `finished-photo-and-originals`
+17. `troubleshooting-clear-or-blurred`
+18. `premises-matter`
 
 ## Looking after people
 

@@ -131,6 +131,18 @@ terms:
     iconId: can-capture
     iconRequired: true
 
+  # --- Light Table surfaces (Help vocabulary; no concept icon yet) ---
+
+  - id: film-strip
+    forms: ["film strip"]
+    definition: "The Light Table's run of frames — everything you have taken, one after the next, the way a roll of film reads. Double-tap a frame to open it in the loupe."
+    atomId: working-on-the-light-table
+
+  - id: loupe
+    forms: ["loupe"]
+    definition: "One frame from the film strip opened full screen, close enough to zoom into and work on — fix who a face is, place a blur, or check the result before you develop or publish."
+    atomId: working-on-the-light-table
+
   # --- Legal & governance terms (introduced by the legal hub) ---
 
   - id: popia
