@@ -14,6 +14,8 @@ How published photos reach members: enablement, the receive dial, troubleshootin
 - my-family-vs-everything
 - admin-must-enable-streaming
 - what-you-see-when-receiving
+- live-photos-in-streams
+- sound-and-the-microphone
 - turning-off
 - privacy-receiving-not-enrolling
 - troubleshooting-receive

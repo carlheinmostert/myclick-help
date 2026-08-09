@@ -32,31 +32,35 @@ Locked in the ADR-0036 workshop (2026-07-09). Atom ids in `atoms/` match these l
 2. `what-is-a-click`
 3. `account-one-human`
 4. `first-open`
-5. `joining-a-click`
-6. `consent-what-you-agree`
-7. `roles-comparison-short`
-8. `where-photos-go`
-9. `what-we-never-do`
-10. `open-source-and-auditable`
-11. `stuck-where-is-help`
-12. `what-is-not-in-v1`
+5. `signup-trial-and-seats`
+6. `joining-a-click`
+7. `consent-what-you-agree`
+8. `roles-comparison-short`
+9. `where-photos-go`
+10. `what-we-never-do`
+11. `open-source-and-auditable`
+12. `stuck-where-is-help`
+13. `what-is-not-in-v1`
 
 ## Photographing
 
 1. `photographer-means-can-capture`
-2. `recognition-plain-english`
-3. `recognition-set-from-identity`
-4. `viewfinder-chip`
-5. `post-shutter-review`
-6. `mode-a-capture`
-7. `mode-b-import`
-8. `fail-closed`
-9. `face-only-obscuring`
-10. `provenance-stamp`
-11. `video-live-photo-expectations`
-12. `finished-photo-and-originals`
-13. `troubleshooting-clear-or-blurred`
-14. `premises-matter`
+2. `signup-trial-and-seats`
+3. `recognition-plain-english`
+4. `recognition-set-from-identity`
+5. `viewfinder-chip`
+6. `sound-and-the-microphone`
+7. `recording-holds-its-orientation`
+8. `post-shutter-review`
+9. `mode-a-capture`
+10. `mode-b-import`
+11. `fail-closed`
+12. `face-only-obscuring`
+13. `provenance-stamp`
+14. `video-live-photo-expectations`
+15. `finished-photo-and-originals`
+16. `troubleshooting-clear-or-blurred`
+17. `premises-matter`
 
 ## Looking after people
 
@@ -98,12 +102,14 @@ Locked in the ADR-0036 workshop (2026-07-09). Atom ids in `atoms/` match these l
 5. `my-family-vs-everything`
 6. `admin-must-enable-streaming`
 7. `what-you-see-when-receiving`
-8. `turning-off`
-9. `privacy-receiving-not-enrolling`
-10. `troubleshooting-receive`
-11. `vs-airdrop-albums`
-12. `stream-retention-and-expiry`
-13. `pointers-other-hubs`
+8. `live-photos-in-streams`
+9. `sound-and-the-microphone`
+10. `turning-off`
+11. `privacy-receiving-not-enrolling`
+12. `troubleshooting-receive`
+13. `vs-airdrop-albums`
+14. `stream-retention-and-expiry`
+15. `pointers-other-hubs`
 
 ## School / institutional
 

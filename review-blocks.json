@@ -1001,8 +1001,8 @@
       {
         "id": "b-925dd497dbd4",
         "tag": "li",
-        "snapshot": "Until then, you may still be a member, guardian, or receiver — just not a capturer.",
-        "contentHash": "0ca34ee0863864a2589843b5572f18ea0f49cfd3421c08d62b2aa525aef42bba"
+        "snapshot": "Until then, you may still be a member, guardian, or receiver — just not a photographer.",
+        "contentHash": "5940de9395a92c84e6e6e50da444df61f225d77889eab3c362f3f071520ffe76"
       },
       {
         "id": "b-8b965e4081d6",
@@ -1863,10 +1863,10 @@
         "contentHash": "64e450ea2dafdc52b8df639cc978ad640f7cd6efbcc70916dbac33c00d54c7b2"
       },
       {
-        "id": "b-a9637cf55d70",
+        "id": "b-368da06d3136",
         "tag": "li",
-        "snapshot": "Processing can take longer; review may be scrub- or batch-oriented rather than instant.",
-        "contentHash": "b6c22237e7a74020e3b222489a066ea7797f12dd72d282d6ba81535ee4cd0bc7"
+        "snapshot": "Someone the clip blurs stays blurred on the frames where face detection loses them for a moment. The blur holds their last known position rather than blinking off — a frame the app could not read is a frame it covers.",
+        "contentHash": "325d659ec8d0a1d91af1024b97dee1abcd0b8c3cd7d88be0b1a977c9bab4d0fc"
       },
       {
         "id": "b-82b9660b21d6",
@@ -1875,10 +1875,22 @@
         "contentHash": "080c9a6c20b746de7c1e98b33ff6c8db91571321ddb93ff9a925e3736ecb1c51"
       },
       {
-        "id": "b-70521335e271",
+        "id": "b-1f19f77fbd9b",
         "tag": "li",
-        "snapshot": "If a mode cannot meet the privacy posture, it should not silently degrade into keeping clear originals.",
-        "contentHash": "5df64462b5dcd52a5891d248d2d9990f1663042302b7ce7c1129f3157b7e1498"
+        "snapshot": "A clip that is still finishing can be opened and watched while it works: you see the frame being processed, how far along it is, and which stage it is in. myClick finishes one clip at a time, so anything recorded behind a long one waits its turn, and you cannot edit a clip until it is done.",
+        "contentHash": "68e02d123480d075e31d43140a757cebd1810b7c9baf4a27cbdbb2340753abc5"
+      },
+      {
+        "id": "b-0384462e6f84",
+        "tag": "p",
+        "snapshot": "Naming a person in a clip is not built yet. Tapping a face on a video, or on a Live Photo, does not offer roster names; naming still works normally on a still photo. You can show someone for the whole clip or blur them again, but showing them is editorial only — it says nothing about who they are, so they stay blurred in anything you publish.",
+        "contentHash": "d0d6c9cf14619b41c43fde9ade236917235ce04f4595569d89347c1189d4f703"
+      },
+      {
+        "id": "b-de1eaa586471",
+        "tag": "p",
+        "snapshot": "The honest limit: the blur holds through a brief drop, not a long one. If detection loses someone for a sustained stretch mid-clip, frames past the hold can still show them.",
+        "contentHash": "6d832d7737f08e33d2647245ca21a14ee0d37b154af7d6bdb2e9677978680689"
       },
       {
         "id": "b-eaa10d2221c8",
@@ -2529,22 +2541,34 @@
     ],
     "atom:who-publishes": [
       {
-        "id": "b-961a49f5068c",
+        "id": "b-c6abeff22855",
         "tag": "p",
-        "snapshot": "Publishing into a stream is a contributor action — tied to photographer / publish capability on a streaming-enabled Click.",
-        "contentHash": "099f0352ad27e3620de1ec602078e2fab7461f25c248c0bab61463c5d2484747"
+        "snapshot": "Publishing into a stream is a photographer action. When you go to publish, the destinations you see are the Clicks you are a photographer for and that have streaming turned on. Nothing else is offered.",
+        "contentHash": "9de8e09d471116c1d6731133195c28eec9dec9ebcaa698c0c83ca9e20abe3091"
+      },
+      {
+        "id": "b-f96f6f05fb2c",
+        "tag": "p",
+        "snapshot": "Being in a Click and taking photos for it are two different things. Your child can be in a class Click — recognised, opted in, exactly as you agreed — without you being one of the people who puts photos into it. That is a separate right: someone offers it to you and you accept it.",
+        "contentHash": "66ef6d2d2d7843bf11736dfaa6e6a77d089b5662c3bc9eb6668a40777a5e3364"
+      },
+      {
+        "id": "b-db494c811206",
+        "tag": "p",
+        "snapshot": "So a Click you are in but do not photograph for is not a place you can publish. It is not hidden from you and nothing has been taken away; you are just not the one who fills it.",
+        "contentHash": "91a64fe3677819d32d991d22ea985d7d4187d4be36d63a2b2c9435952fb0e8aa"
       },
       {
         "id": "b-42033a78f485",
         "tag": "p",
-        "snapshot": "Receivers consume. Guardians should not need capture rights only to see their child&#x27;s sports day photos.",
-        "contentHash": "703c779217f0faff34e4c201e23b78bf166268af3ac6781c26c523744940bb6a"
+        "snapshot": "Receivers consume. Guardians should not need photographer rights only to see their child&#x27;s sports day photos.",
+        "contentHash": "6cb8af2bc1690bd77f2c11a35b7a37aede34c7e1d7eb0983afb2f69aaa5de197"
       },
       {
-        "id": "b-48e57dc211b2",
+        "id": "b-4a37fb2cd5cc",
         "tag": "p",
-        "snapshot": "If you can capture but cannot publish, check whether streaming is enabled on the Click and whether your build separates capture from publish destinations.",
-        "contentHash": "8d28a80ade19d77d786f23cc592333e2522720de3fd51430014eb08b6fe75861"
+        "snapshot": "If a Click you *do* photograph for is missing, check that streaming is turned on for it, and that your photographer grant was accepted rather than only proposed.",
+        "contentHash": "56ccb8eca5a20f0b778f224fa93f43ef3b3df9bdb4a7f797b1de8ce7406c5800"
       }
     ],
     "atom:who-talks-to-whom": [
@@ -3531,6 +3555,132 @@
         "tag": "p",
         "snapshot": "One limit worth knowing: someone whose app is older than Live sharing sees a &quot;can&#x27;t display&quot; note for that item rather than a wrong or flattened version — the app won&#x27;t fake it.",
         "contentHash": "88dac1510bc5e6a42d5a161563195561fa744e5bf2191fbb8f75bfd9ddc025c4"
+      }
+    ],
+    "atom:recording-holds-its-orientation": [
+      {
+        "id": "b-b1427fcf7a82",
+        "tag": "p",
+        "snapshot": "Start recording upright and the clip is upright; start sideways and it is sideways. A clip carries one orientation, fixed at the moment recording starts.",
+        "contentHash": "57f2c16647b76e02daed357fa945f2c5e9927104a4377ff8307e3b6ac44b6d21"
+      },
+      {
+        "id": "b-f8599e210aec",
+        "tag": "p",
+        "snapshot": "So while a video is recording, myClick holds the orientation you started in. Turning the phone does not rotate the camera controls or the live preview, and a short line on the recording display says why. Rotation works normally again the moment you stop.",
+        "contentHash": "f8450f75764e04623635acadd21b4d086bd54fa969f4688ad3d10685e1d0d363"
+      },
+      {
+        "id": "b-4bca2c50ea5d",
+        "tag": "p",
+        "snapshot": "The recording countdown stays readable either way up: the floating toolbar steps out of its way while a clip runs, and back to where it was when it stops. Expect to see it move — that is the countdown being kept clear, not a glitch.",
+        "contentHash": "100bbbd3a5f0b6da1a4aa099e4f318b12177de9ad20c70debd191c35294d74b4"
+      },
+      {
+        "id": "b-fcd7561f8b17",
+        "tag": "p",
+        "snapshot": "The honest limit: Live Photos are not held. They finish in about a second and a half and have no recording display on which to explain a hold. And at very large text sizes the countdown can outgrow the room kept for it, so the toolbar may sit closer to it than intended.",
+        "contentHash": "742b9da44ded276fbcb950d05b586ff1d881a857392722b84319015d628277b9"
+      }
+    ],
+    "atom:signup-trial-and-seats": [
+      {
+        "id": "b-44b48b9b6269",
+        "tag": "p",
+        "snapshot": "When you sign up, myClick gives you a photographer licence free for 30 days. It starts the day you sign up — not the day you buy anything — and it is the whole product while it runs: take photos in any Click you are a photographer for, publish them, and receive what others publish to you.",
+        "contentHash": "88840c53e848366a161bac5f6625d3df60a8e3e6a1a3f5041ddc9699e1e5ecba"
+      },
+      {
+        "id": "b-2a10ceaff87f",
+        "tag": "p",
+        "snapshot": "When the 30 days are up, one thing stops: sending.",
+        "contentHash": "3408541752c91a6cdd333fd9b5d6ca986ef36d7d61e8474651cc0e5d450d9025"
+      },
+      {
+        "id": "b-81604ee05f00",
+        "tag": "li",
+        "snapshot": "Your camera still opens, still recognises your own people, and still blurs everyone else.",
+        "contentHash": "47a1bffa9dcef364589e290af6a176045a636f170185b609bb854956ad8f775c"
+      },
+      {
+        "id": "b-09a00ba51560",
+        "tag": "li",
+        "snapshot": "Photos you have already sent are unaffected.",
+        "contentHash": "886f056e1af0436e1fe0bfe41e2a5d567b099a4b0faefdd304cd279a1ec19a73"
+      },
+      {
+        "id": "b-33a2e683e6a3",
+        "tag": "li",
+        "snapshot": "What stops is photos leaving your phone.",
+        "contentHash": "336fe0814c383d64b352f11125a6b9d1bc2f09e4ba1539a3a1498c844eb4c6af"
+      },
+      {
+        "id": "b-a63946cbb93e",
+        "tag": "p",
+        "snapshot": "That split is deliberate. Money should stop you sending, never stop you seeing — the alternative is blurring a parent&#x27;s own children over an unpaid invoice.",
+        "contentHash": "2ca657783fc8c1d782d6a82033c8c0a457ded1805d5352235c9310205601931e"
+      },
+      {
+        "id": "b-1822d2529a3f",
+        "tag": "p",
+        "snapshot": "Two seats, and they are not the same thing:",
+        "contentHash": "c7e0d86539a9b3c93ffe06832b7c51c33266786fbceb9267aabbd49f48c37fa1"
+      },
+      {
+        "id": "b-dc433baf4e5b",
+        "tag": "li",
+        "snapshot": "A photographer seat lets you take photos and send them, and includes receiving. This is the one that turns sending back on.",
+        "contentHash": "ea9c3e98c11c63efbd69535bd07ae9445aaebc8682fb66bed71bd61d98deb2a1"
+      },
+      {
+        "id": "b-24b62f9bcd50",
+        "tag": "li",
+        "snapshot": "A streaming seat only lets you receive. It does not let you send, in any Click.",
+        "contentHash": "0b3ffe3ef6d854c505670772bd6a8586198a939e0f9f465fe3e45f87c270daf5"
+      },
+      {
+        "id": "b-0306f426f8e2",
+        "tag": "p",
+        "snapshot": "Being photographed costs nothing. Enrolling a child and being a protected subject stay free — a subject never pays.",
+        "contentHash": "f5f7eedec33c78207283634d805f0021202cb904a310060d7ce8a7b8d7101075"
+      },
+      {
+        "id": "b-3316d4603834",
+        "tag": "p",
+        "snapshot": "The honest limit: there is no permanent free right to send photos. What a seat costs is shown where you buy it, and anything your school agreed separately is between you and your school.",
+        "contentHash": "e9ea1a8b07d485ce08a09fa5197a9e23bd5f145103336909718a26e23fda5715"
+      }
+    ],
+    "atom:sound-and-the-microphone": [
+      {
+        "id": "b-a98c64330746",
+        "tag": "p",
+        "snapshot": "Recording sound. The microphone control sits under Format &gt; Audio. It is there in every capture mode, Photo included, and it is the only microphone control on the camera — so wherever you are you can see whether the mic is On or Muted, and change it.",
+        "contentHash": "e598b2de810e62c9b7a96600886df24d85bcb9408e6a84bed47077890210d364"
+      },
+      {
+        "id": "b-0e7cecb4a92d",
+        "tag": "p",
+        "snapshot": "Muted is the default, and that is what lets music or a podcast keep playing while the camera is open.",
+        "contentHash": "c38412663e91cf1ce519c14c8113e7926e4a1a7de4fcf8bff2c29dec6ffad441"
+      },
+      {
+        "id": "b-23cc3e01dee2",
+        "tag": "p",
+        "snapshot": "The honest limit: with the mic On, myClick holds the phone&#x27;s audio for as long as the camera is open — in Photo mode too, where a still cannot record sound anyway. A mic left On pauses your music the moment you open the camera. Switching back to Muted hands the audio straight back.",
+        "contentHash": "d578f6693f5b35729257484b3896038f4e3818424385c4f60a9a0913ebecace6"
+      },
+      {
+        "id": "b-8b3ba74ebf6b",
+        "tag": "p",
+        "snapshot": "Playing sound back. The speaker on a clip has three answers, not two: sound is on, you turned it off, or this clip never had any. A clip with no audio shows a dimmed speaker you cannot press — otherwise a silent clip and a muted clip look identical, and you would have no way to tell which you were looking at.",
+        "contentHash": "8904a02067b52e1ebcbc038132ba766f35e12e748da6e7b9a5147de2f447f632"
+      },
+      {
+        "id": "b-9ae536bf6875",
+        "tag": "p",
+        "snapshot": "In your Stream the choice is per clip and every clip opens quiet, so paging through the feed never starts sound at you.",
+        "contentHash": "31c9c5fba3b4cb2a3170e91e65cfe84c49ab7a2fcc17b81b025f91ddb83382cd"
       }
     ]
   }
