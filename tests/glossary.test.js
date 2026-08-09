@@ -226,6 +226,45 @@ test("glossary popup keeps the clicked heading with Review Mode off", () => {
   assert.equal(popup(body).getAttribute("aria-label"), "Normal Mode definition");
 });
 
+test("a coined term says it is our word; an ordinary term says nothing extra", () => {
+  const coined = loadApp();
+  const coinedTrigger = glossaryTrigger("film strip", "film-strip");
+  bind(coined.hooks, coinedTrigger, {
+    id: "film-strip",
+    forms: ["film strip"],
+    definition: "The Light Table's run of frames.",
+    coined: true,
+  });
+
+  coinedTrigger.click();
+
+  const note = popup(coined.body).children.find((child) =>
+    child.classList.contains("glossary-popup-coined")
+  );
+  assert.ok(note, "a coined term must disclose that the app does not label it");
+  assert.equal(
+    note.textContent,
+    "Our word for this. The app does not label it on screen."
+  );
+
+  const plain = loadApp();
+  const plainTrigger = glossaryTrigger("Normal Mode");
+  bind(plain.hooks, plainTrigger, {
+    id: "normal-mode",
+    forms: ["Normal Mode"],
+    definition: "The exception.",
+  });
+
+  plainTrigger.click();
+
+  assert.equal(
+    popup(plain.body).children.find((child) =>
+      child.classList.contains("glossary-popup-coined")
+    ),
+    undefined
+  );
+});
+
 test("nested Review Comment controls and icon labels never enter accessible names", () => {
   const { body, hooks } = loadApp();
   const trigger = glossaryTrigger("Normal Mode");

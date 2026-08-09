@@ -119,6 +119,8 @@ Review Mode keeps the left outline free and keeps the review drawer/composer on 
 
 [`glossary.yaml`](glossary.yaml) defines acronyms and coined product terms (Mode A, Light Table, ACL, and so on). Pack build wraps matching phrases in atom/hub/article `bodyHtml` / `introHtml` with `<span class="glossary-term">`; the web shell shows a short definition popup (optional link to an atom). The pack also ships a top-level `glossary` array for the Assistant and offline shells.
 
+A term may set `coined: true`. That marks a word Help uses for a surface the app does **not** label on screen — `film strip` and `loupe` are the first two. The popup then says so under the definition, so a reader never hunts the screen for a control by a name that is not there. Absence of the flag means "unmarked", not "app label"; an app label is written in the app's own string and set in bold in atom prose.
+
 ## Concept icons
 
 [`concept-icons.yaml`](concept-icons.yaml) is the single registry connecting a stable Help concept id to the icon identity used by the iOS app. A glossary term opts in with `iconId`; `iconRequired: true` makes validation fail if that defined product concept loses its icon. Ordinary words do not need icons.

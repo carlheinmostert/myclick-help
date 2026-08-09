@@ -18,7 +18,8 @@ Anchors: founder voice ([`README.md`](README.md)), the evidence model
 3. [Part 3 — Accuracy: agent-authored, so verify](#part-3--accuracy-agent-authored-so-verify)
 4. [Worked example — the click-categories atom](#worked-example--the-click-categories-atom)
 5. [Current reality](#current-reality)
-6. [Author checklist](#author-checklist)
+6. [Open obligations register](#open-obligations-register)
+7. [Author checklist](#author-checklist)
 
 ## Part 1 — Voice: plain decision-support
 
@@ -114,6 +115,63 @@ full projection. Until ADR-0037's pipeline is built: ground against the bootstra
 slice, flag orphans by hand, and treat every load-bearing claim as a test
 obligation rather than a settled fact.
 
+## Open obligations register
+
+This standard has named the **test obligation** since it was written (Part 3) without
+ever saying where one is written down. It is written down here. This section is the
+register, and it is the only place in this repo that holds one.
+
+The rules:
+
+- **Cut the claim first.** An obligation is not a licence to leave the sentence up
+  while someone gets round to the test. Cut it, then record it.
+- **One row per claim**, naming what was cut, the atom it came out of, the app-side
+  fact it leans on, and what would let it ship.
+- **Delete the row in the same PR that restores the sentence.** A row that outlives
+  its claim is worse than no register.
+
+Two kinds of row:
+
+- **Test** (Part 3) — a load-bearing claim with no test asserting exactly it.
+- **Grounding** (Part 2) — a claim with no projected, acknowledged fact behind it.
+
+The app repo keeps its own record for a conflict between a contract, the code and
+Help: `help-contracts/discrepancies/`. That is the app side of the same problem, it
+is never written from this repo, and a row here that also needs one says so.
+
+### Open rows
+
+**1. Test — "a refusal appears on the surface you are actually on."**
+Cut 2026-08-09 from [`atoms/working-on-the-light-table.md`](atoms/working-on-the-light-table.md),
+from both the body and the card `summary`. The cut wording was: *"the message
+appears on the surface you are actually on: over the table itself when you are on
+the film strip, and over the open photo when you have one in the loupe."*
+App fact: `light-table-editing` / `refusal-shows-where-you-are`, load-bearing. Its
+only cited test is `ios/MyClickTests/LightTable/LightTableNoticeTests.swift`, whose
+own header disclaims exactly this claim — it does not prove any view mounts the
+banner, and a render site that read the message without gating on the surface would
+pass every test in the file. **Clears when** a test, or a signed-off device check,
+asserts that the render site gates on the notice surface.
+Also needs an app-repo discrepancy record; not filed from here.
+
+**2. Test — "a Publish notice no longer covers a refusal or clears it early."**
+Cut 2026-08-09 from the same atom. The cut wording was: *"A Publish notice arriving
+at the same moment sits alongside it rather than covering it or clearing it early."*
+Same fact, same test file, whose header records that the fix is the absence of a
+`.task` in a SwiftUI view plus an injected dismiss handler, and that no unit test
+can observe either. **Clears when** something can observe it.
+Also needs an app-repo discrepancy record; not filed from here.
+
+**3. Grounding — how a frame is opened.** Standing, not cut. The same atom says
+only the centred frame opens, by double-tap or pinch, and that a still-developing
+clip is reached by paging once you are already in the loupe. That is true of the
+code, and no projected fact covers it. **Clears when** the app publishes a fact for
+it, or the sentence goes.
+
+Note for rows 1 and 2: the app-side fact statement itself still asserts both cut
+claims. Cutting the Help copy narrows what a reader is promised; it does not fix
+the contract.
+
 ## Author checklist
 
 - [ ] Every sentence changes what the reader does or decides — no owner/engineer
@@ -124,6 +182,11 @@ obligation rather than a settled fact.
 - [ ] Every load-bearing claim (privacy, permissions, retention, recognition,
       destinations) has a test asserting exactly it — otherwise it is a written
       test obligation, not shipped prose.
+- [ ] Read the cited test's own header before trusting it. A test that opens by
+      listing what it does not prove is not evidence for those things.
+- [ ] Every claim cut for want of evidence has a row in the
+      [Open obligations register](#open-obligations-register); every restored claim
+      deletes its row in the same PR.
 - [ ] Ordinary UI facts cite code and pass an adversarial-verification pass.
 - [ ] Owner has signed off the load-bearing facts.
 - [ ] Founder voice; honest about limits; no emoji; no coral.

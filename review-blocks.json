@@ -3691,34 +3691,40 @@
     ],
     "atom:working-on-the-light-table": [
       {
-        "id": "b-00296644f0e1",
+        "id": "b-9d81bac32c9f",
         "tag": "p",
-        "snapshot": "The Light Table lays out what you have taken as a film strip — one frame after the next, the way a roll of film reads. Double-tap a frame, or pinch it open, and it fills the screen by itself. That is the loupe: the same item, close enough to zoom into and work on.",
-        "contentHash": "bf7a286158a2ebaee232dd499d631f840f00c65462ffbae8bce5eca7e6edef1c"
+        "snapshot": "The Light Table lays out everything on it — what you photographed with myClick and what you imported — as a run of frames, one after the next, the way a roll of film reads. We call that run the film strip, and we call one frame opened full screen the loupe. Both are our words, for talking about the two places you work; neither is a label you will find anywhere on screen. Only the frame in the centre opens: double-tap it, or pinch it open, and it fills the screen. The frames either side of it are there to be paged to, not tapped. A clip that is still developing does not open from the strip at all — page onto it once you are already in the loupe, and you can watch it finish.",
+        "contentHash": "bdfc022e2f08049809225cecbaf03a6473ababa8d716ec31d64fc02e7b4b92e0"
       },
       {
-        "id": "b-1b32020f0179",
+        "id": "b-62c6e9da3846",
         "tag": "p",
-        "snapshot": "Tapping a face needs Face markers on. Face markers are the boxes myClick draws around the faces it found, and they are on to begin with. Tap one and a menu opens — on the film strip and in the loupe alike. Switch Face markers off and there is no marker to tap, so no menu opens on either surface. The tap still does whatever it would otherwise have done: on a clip it plays or pauses, and with Face blur on it still places a blur on a photo.",
-        "contentHash": "13d8054a8579a8413830bdcab6b24c41ce36a34160924c48922f218be533c8c5"
+        "snapshot": "Tapping a face needs Face markers on. Face markers are the boxes myClick draws around the faces it found, and they are on to begin with. Tap a marker and, in most cases, a menu opens — the same menu on the film strip and in the loupe. Switch Face markers off and there is no marker to tap, so no menu opens on either surface.",
+        "contentHash": "3bdd32ee180d556866b1932529ea0f6c0a25e80c1ec9bf616f3382f717861aa7"
+      },
+      {
+        "id": "b-d597597cfbe9",
+        "tag": "p",
+        "snapshot": "A tap that lands on no marker carries on to whatever else that tap does — and that is not the same everywhere. On the film strip, a tap on the centred clip plays or pauses it, once it has finished developing and while you are looking at your own copy rather than previewing what a Click would receive. A Live Photo does not play on a tap anywhere; hold it on the strip instead and it plays through once. In the loupe nothing plays on a tap at all — video and Live Photos share one play button in the bar along the bottom. And with Face blur on, a tap on clear picture still places a blur on a photo; do that on the film strip and myClick opens the photo in the loupe with the new blur already selected.",
+        "contentHash": "8788d3dee49cdee4aa00703269a60bfa3a07a31277445634085c896dc14bdda6"
       },
       {
         "id": "b-01d7dc5d3595",
         "tag": "p",
-        "snapshot": "A blur you have just placed stays tappable. It keeps its outline and stays touchable even with Face markers off, so the one you are working on is never something you can see but cannot reach.",
-        "contentHash": "895d0e998b78833b52466940fcd25a112ae6fe84e66623470e2c04a5a4c6087e"
+        "snapshot": "A blur you have just placed stays reachable — in the loupe. myClick selects a blur the moment you place one, and the selected blur keeps its outline and stays tappable even with Face markers off, so the one you are working on is never something you can see but cannot reach. That is a loupe promise only. On the film strip a blur is never something you tap, markers on or off; open the photo to move, resize or delete it.",
+        "contentHash": "7d24495ba8afb13000bc4a3d654e44521a2c454dfb095166e9f97c94b45cf863"
       },
       {
-        "id": "b-7233ef92775b",
+        "id": "b-1b416b22d400",
         "tag": "p",
-        "snapshot": "A refused edit says so where you are looking. When myClick will not do what you asked, the message appears on the surface you are actually on: over the table itself when you are on the film strip, and over the open photo when you have one in the loupe. It shows up whatever the item is and whatever tool you have on. It stays long enough to read, and it clears when you tap it or on its own. A Publish notice arriving at the same moment sits alongside it rather than covering it or clearing it early.",
-        "contentHash": "f26c523b61e16b63ecc2a6deca7ea5cce791b2cedbf8a476be83fb96ce1a6e1a"
+        "snapshot": "A refused edit says so rather than failing quietly. When myClick will not do what you asked, it tells you instead of doing nothing. The message stays long enough to read and clears when you tap it or on its own, and asking for the same thing twice gets you a second message with a full turn of its own rather than the tail end of the first.",
+        "contentHash": "f75eb5b7761ee47621f94c9b9c7a4bcb1fc3c252baa0a0b35975ba1481dd0960"
       },
       {
-        "id": "b-10f5acf6fa5b",
+        "id": "b-e5225fb29466",
         "tag": "p",
-        "snapshot": "The honest limit: Face markers is a display switch with a real consequence — turn it off and you lose the menu, not just the boxes. If tapping a face suddenly does nothing, that is the first thing to check.",
-        "contentHash": "4b925363c9479f62b03e20cba328ac91489084ed70eaba4bf857efdc76d7e59f"
+        "snapshot": "The honest limit: Face markers is a display switch with a real consequence — turn it off and you lose the menu, not just the boxes. It is not the only reason a tap on a face opens nothing, though. A face you have erased offers no menu on either surface. In the loupe, neither does someone the app first saw partway through a clip: that tap only highlights them, and on a detected face the highlight looks no different, so it reads as a dead tap. An older clip can behave the same way there, or open nothing at all. The film strip is the more forgiving of the two on clips — it opens the menu and tells you plainly when there is nothing to change. And while an import or another panel is up, taps on the table are ignored altogether; while a brush tool is armed in the loupe, the brush owns them.",
+        "contentHash": "0d509e08ed3db8a4899d8ff9e7ea284b3cb50dc264231929c69cc5d140b1c94f"
       }
     ]
   }
