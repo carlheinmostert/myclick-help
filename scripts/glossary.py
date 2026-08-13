@@ -55,6 +55,11 @@ def load_glossary(path: Path | None = None) -> list[dict]:
             entry["iconId"] = str(t["iconId"])
         if t.get("iconRequired") is not None:
             entry["iconRequired"] = bool(t["iconRequired"])
+        # `coined` marks a Help-only word for a surface the app does not label. The
+        # shell says so in the popup, so a reader never goes hunting the screen for
+        # a control called "film strip". Absent means "unmarked", not "app label".
+        if t.get("coined") is not None:
+            entry["coined"] = bool(t["coined"])
         out.append(entry)
     return out
 

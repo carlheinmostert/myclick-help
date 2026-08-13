@@ -1,6 +1,8 @@
 # myClick Help glossary — acronyms + coined product concepts.
 # Build wraps matching terms in body HTML; shell shows a popup definition.
 # Optional atomId / articleId link to the best related Help card.
+# Optional coined: true — Help's own word for something the app does NOT label on
+# screen. The popup says so, so a reader never hunts for a control by our name.
 # Founder voice. No emoji. Not coral.
 # Note: help_yaml is a subset parser — use quoted single-line definitions (no >-).
 
@@ -130,6 +132,21 @@ terms:
     atomId: photographer-means-can-capture
     iconId: can-capture
     iconRequired: true
+
+  # --- Light Table surfaces (Help vocabulary; no concept icon yet) ---
+  # `coined: true` marks a word that is OURS, not an app label — see the header note above.
+
+  - id: film-strip
+    forms: ["film strip"]
+    definition: "The Light Table's run of frames — everything you photographed and everything you imported, one after the next, the way a roll of film reads. Double-tap the centred frame, or pinch it open, to work on it in the loupe."
+    coined: true
+    atomId: working-on-the-light-table
+
+  - id: loupe
+    forms: ["loupe"]
+    definition: "One frame opened full screen, close enough to zoom into and work on — fix who a face is, place a blur, or check the result before you develop or publish."
+    coined: true
+    atomId: working-on-the-light-table
 
   # --- Legal & governance terms (introduced by the legal hub) ---
 

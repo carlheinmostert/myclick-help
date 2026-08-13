@@ -209,6 +209,16 @@ button:focus-visible {
   color: var(--help-ink-soft);
 }
 
+/* A coined term is Help's word for a surface the app does not label on screen.
+   Set apart from the definition, never dressed up as a UI label. */
+.glossary-popup-coined {
+  margin: 0 0 var(--help-space-3);
+  padding-top: var(--help-space-2);
+  border-top: 1px solid var(--help-border);
+  color: var(--help-ink-soft);
+  font-style: italic;
+}
+
 .glossary-popup-link {
   font-weight: 600;
 }

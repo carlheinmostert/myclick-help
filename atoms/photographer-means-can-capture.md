@@ -14,7 +14,7 @@ How you get there:
 
 1. An admin proposes photographer rights (or you request them, depending on the flow shipped).
 2. **You explicitly accept.** Admins cannot drop people into biometric-processing capture roles without that accept step.
-3. Until then, you may still be a member, guardian, or receiver — just not a capturer.
+3. Until then, you may still be a member, guardian, or receiver — just not a photographer.
 
 School pattern: in an Organisation, staff are the photographers and parents generally are not. In a small Peer group, every adult can take photos.
 

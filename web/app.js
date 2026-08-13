@@ -546,6 +546,15 @@
     def.textContent = term.definition;
     pop.appendChild(def);
 
+    // A coined term is OUR word for a surface the app does not label. Say so, or a
+    // reader goes looking on screen for a control by a name that is not there.
+    if (term.coined) {
+      const note = document.createElement("p");
+      note.className = "glossary-popup-coined";
+      note.textContent = "Our word for this. The app does not label it on screen.";
+      pop.appendChild(note);
+    }
+
     if (term.atomId) {
       const link = document.createElement("a");
       link.className = "glossary-popup-link";

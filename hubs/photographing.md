@@ -8,10 +8,14 @@ Capture and import under a Click: recognition, Mode A and Mode B, review, fail-c
 ## Topics
 
 - photographer-means-can-capture
+- signup-trial-and-seats
 - recognition-plain-english
 - recognition-set-from-identity
 - viewfinder-chip
+- sound-and-the-microphone
+- recording-holds-its-orientation
 - post-shutter-review
+- working-on-the-light-table
 - mode-a-capture
 - mode-b-import
 - fail-closed
