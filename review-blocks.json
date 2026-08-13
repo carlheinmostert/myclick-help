@@ -1899,6 +1899,30 @@
         "contentHash": "6d832d7737f08e33d2647245ca21a14ee0d37b154af7d6bdb2e9677978680689"
       },
       {
+        "id": "b-783ec3239c58",
+        "tag": "p",
+        "snapshot": "A face shown clear proves itself, frame by frame. Deciding once who someone is and then showing every frame of them used to be enough, and a real clip showed why it is not: two people crossed, one slipped behind the other, and the app came out the far side following the wrong person — a stranger shown clear for around nine seconds on the strength of a decision made about somebody else. Now a recognised person is shown clear only on the frames where recognition itself backs it being them: either the frame recognised them outright, or it scored against that person — and only that person — above a bar measured from what strangers actually score. Resembling somebody else in the circle does not count. A dip of a frame or two between solid sightings rides through rather than flickering; anything longer is covered, and a clip has to recognise a face on at least two frames before it treats it as a known person at all. Choosing to show someone yourself is the deliberate exception: that reveals them for the whole clip on your say-so, and they still stay blurred in anything you publish.",
+        "contentHash": "e21411b0ffbe07bce27e31afa9d73a0976611f912b7dab3f76cca20b676481ce"
+      },
+      {
+        "id": "b-c8692143bda8",
+        "tag": "p",
+        "snapshot": "The cost runs the safe way. Someone the clip correctly recognises can blur for a stretch where the match genuinely drops — a long look away from the camera is the usual case. On those frames the score cannot tell them from a stranger, and myClick covers what it cannot back rather than extending trust across it. That trade is deliberate: an extra blur on the right person costs less than a stranger shown clear.",
+        "contentHash": "9986ffe1d5e4c672df56f9ec830af95709254741e0cddfb2158cbfedc56f53bc"
+      },
+      {
+        "id": "b-a687484fa5a6",
+        "tag": "p",
+        "snapshot": "Clips finished before this check carry older records. The check runs when a clip is drawn, not when it was first analysed, so a clip already on your Light Table gets it too when it renders again — but it can only read what that clip&#x27;s records kept, and records written under the old rule kept less. On such a clip, a stranger who merely resembles someone in the circle can still pass, and that cannot be repaired after the fact, because the measurements that would tell the difference were never kept. A clip only lives on the Light Table until you develop or discard it, which bounds how long this lasts. New recordings keep the right measurements from the start.",
+        "contentHash": "805fe2700b76499358a5084ddef20975854226bc0e15d58bbc3b19a46c3d269b"
+      },
+      {
+        "id": "b-ddb2befca2fd",
+        "tag": "p",
+        "snapshot": "Render again develops a finished clip once more. A finished clip or Live Photo on the Light Table has a Render again action in the toolbar, under Edit. It develops the clip again from the sealed original kept on this phone, applying the app&#x27;s current obscuring rules to the people it already found — useful when an update has improved those rules, because a clip developed earlier keeps its old treatment until you ask. Asking changes none of your decisions: anyone you chose to show or blur stays exactly as you chose. While the new version develops, the clip wears the same developing treatment as any clip that is finishing, and becomes the new version the moment the work lands. If developing again fails, the clip says so and keeps the version you have, with the choice to try again or keep it. It is not offered on a photo — a photo is corrected in place; there is nothing to develop again — nor on a clip so old it predates the development record it would need. While a clip is still developing, the action waits and says so.",
+        "contentHash": "c5378632068af5c6c00c7e63faa4e3e329ef361fbc50f4d47c65224954a1b4dd"
+      },
+      {
         "id": "b-eaa10d2221c8",
         "tag": "p",
         "snapshot": "For school sports and assemblies, prefer the capture modes your build documents as supported for Mode A; use Mode B when the footage already lives elsewhere.",
@@ -3707,6 +3731,12 @@
         "tag": "p",
         "snapshot": "A tap that lands on no marker carries on to whatever else that tap does — and that is not the same everywhere. On the film strip, a tap on the centred clip plays or pauses it, once it has finished developing and while you are looking at your own copy rather than previewing what a Click would receive. A Live Photo does not play on a tap anywhere; hold it on the strip instead and it plays through once. In the loupe nothing plays on a tap at all — video and Live Photos share one play button in the bar along the bottom. And with Face blur on, a tap on clear picture still places a blur on a photo; do that on the film strip and myClick opens the photo in the loupe with the new blur already selected.",
         "contentHash": "8788d3dee49cdee4aa00703269a60bfa3a07a31277445634085c896dc14bdda6"
+      },
+      {
+        "id": "b-40e188ffac02",
+        "tag": "p",
+        "snapshot": "A playing Live Photo never takes the film strip away. Hold a Live Photo on the strip and it plays through once, then returns to its key photo. Lifting your finger does not stop it — it plays to the end. The strip stays yours the whole time: a swipe works exactly as it always does, and swiping is also how you stop the clip early. There is no play button and no scrubber on the strip. Changing which frame is the key photo happens in the loupe, with Make Key Photo after scrubbing there.",
+        "contentHash": "04b67fc3c0447f11f64f8972ec5508fe6ffcb18a18c0820798a573d67a9961f2"
       },
       {
         "id": "b-01d7dc5d3595",
