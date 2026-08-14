@@ -611,6 +611,18 @@
         "contentHash": "2222b6070bf0f43c2fd6326b61577e084c6989968de722435fffc2c1d982670a"
       },
       {
+        "id": "b-fa4e5e1612e7",
+        "tag": "p",
+        "snapshot": "An Organisation invitation is a link, and the link opens in the app. Tap it in an email or in a browser and the invitation itself comes up. Tapped while you are signed out, it is not lost: the app keeps it for 14 days and brings it up on its own once you are signed in. Signing out forgets it — an invitation belongs to the account it was sent to, not to the phone it was tapped on, so it does not wait around for whoever signs in next.",
+        "contentHash": "7c94f8a254b4b9024b7203cc91ee7ddc30c867ac25cc3ee510e7a0acce7e8c1f"
+      },
+      {
+        "id": "b-73233bd13282",
+        "tag": "p",
+        "snapshot": "The invitation says what it offers before asking anything of you. It names the Organisation and the role you are being offered, and joining happens only when you accept. Accepting makes you a member of that Organisation under your own account, and a licence held for you becomes active at the same moment — nothing further to buy or switch on. An invitation that has expired, been cancelled, or already been used reads simply as not available. We deliberately do not say which, because a link can end up in hands it was never meant for, and a dead one should not teach a stranger anything about your Organisation.",
+        "contentHash": "8261ec5b2cbe981b2f0a43bfe6be841f9f1ac6278330d7e68922ee0991758de1"
+      },
+      {
         "id": "b-4418a7d94c3f",
         "tag": "p",
         "snapshot": "After you join:",
@@ -1893,6 +1905,12 @@
         "contentHash": "5bfbf1551c4a9d662707ddf029e9cf5c229beeb30ad625788e33bac2f68e3311"
       },
       {
+        "id": "b-50112421e9ae",
+        "tag": "p",
+        "snapshot": "Face markers keep time with the movie. The boxes myClick draws around faces stay over those faces to the end of a playing clip. They used to fall behind through playback — around two seconds adrift by the end of a longer clip — because time was counted against the last frame where a face was seen rather than against the movie itself. A clip now writes down, as it develops, exactly how many frames its movie holds and how fast they play, and the markers run on that record. A clip developed before the record existed is measured as it plays instead, which reads the same in all but a brief moment while the movie is still loading.",
+        "contentHash": "2b4b4178f9ff6756c65f33ae9ca99d4c8c1c42432847d7c832c798af8c9ef590"
+      },
+      {
         "id": "b-de1eaa586471",
         "tag": "p",
         "snapshot": "The honest limit: the blur holds through a brief drop, not a long one. If detection loses someone for a sustained stretch mid-clip, frames past the hold can still show them.",
@@ -1921,6 +1939,18 @@
         "tag": "p",
         "snapshot": "Render again develops a finished clip once more. A finished clip or Live Photo on the Light Table has a Render again action in the toolbar, under Edit. It develops the clip again from the sealed original kept on this phone, applying the app&#x27;s current obscuring rules to the people it already found — useful when an update has improved those rules, because a clip developed earlier keeps its old treatment until you ask. Asking changes none of your decisions: anyone you chose to show or blur stays exactly as you chose. While the new version develops, the clip wears the same developing treatment as any clip that is finishing, and becomes the new version the moment the work lands. If developing again fails, the clip says so and keeps the version you have, with the choice to try again or keep it. It is not offered on a photo — a photo is corrected in place; there is nothing to develop again — nor on a clip so old it predates the development record it would need. While a clip is still developing, the action waits and says so.",
         "contentHash": "c5378632068af5c6c00c7e63faa4e3e329ef361fbc50f4d47c65224954a1b4dd"
+      },
+      {
+        "id": "b-95fdb1297a07",
+        "tag": "p",
+        "snapshot": "Developing again never re-decides who was seen. Whether it follows a correction or your own Render again, developing a clip once more re-applies the current obscuring rules to the decisions already sealed with the clip — it never runs recognition afresh over them. It used to, quietly, in one corner, and that could re-decide who was shown and wipe a choice you had made about a person. Now, if the sealed record cannot be read, the attempt refuses and says so, and the clip keeps the version it has. Nothing about who was recognised, or who you chose to show or blur, can change behind a control whose promise is that it changes nothing.",
+        "contentHash": "da83bc820d730374af660499f586352533a6856752aee992a88e702a8ef14d81"
+      },
+      {
+        "id": "b-1985fea82afd",
+        "tag": "p",
+        "snapshot": "Asking to develop again survives a force-quit. The ask is written down with the clip the moment you make it, and crossed out only when the new version lands or the attempt fails with a message. Force-quit the app in between and nothing is forgotten — the next launch reads what was asked and finishes it. A failed attempt does not retry itself; the way back is the clip&#x27;s own try-again, and choosing to keep the version you have clears the ask with it.",
+        "contentHash": "76ea416a481dd4f4a3c30379c7db3ce7cef4185bd641ededd9653b89d491d4f8"
       },
       {
         "id": "b-eaa10d2221c8",
