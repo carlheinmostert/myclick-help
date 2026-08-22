@@ -2563,8 +2563,32 @@
       {
         "id": "b-fb44476c244d",
         "tag": "p",
-        "snapshot": "Nothing on the Light Table is reachable from outside your device — it is encrypted and private. A photo leaves the pocket only by a deliberate act: develop it to My Photos, publish it, or shred it. Do nothing and it simply stays put; myClick never auto-develops and never auto-publishes.",
-        "contentHash": "67870638631cdfc1b6fe42501f07664596bd6ab131fae47f65f0607fc684f05f"
+        "snapshot": "Nothing on the Light Table is reachable from outside your device — it is encrypted and private. A photo leaves the pocket only by a deliberate act: develop it to My Photos, publish it, or shred it. Do nothing and it simply stays put; myClick never sends a photo to My Photos on its own, and never publishes on its own. It may remake the picture of a clip where it lies, as the next section describes — but that is the picture being redrawn in the pocket, never a photo leaving it.",
+        "contentHash": "67d1f256c51f30c0ad7ff6d42600b85186b336df60e527100a5ecf989b6d3928"
+      },
+      {
+        "id": "b-4649ec08520e",
+        "tag": "p",
+        "snapshot": "A tightened rule reaches clips you already finished, and myClick does that part itself. Sometimes an app update raises the bar a face has to clear before it is shown clear in a clip. Clips already sitting on your Light Table were drawn under the old bar, and leaving them there would mean a clip still showing a face today&#x27;s rule would cover. So myClick looks over the finished clips and, where today&#x27;s rule reaches one, draws it again. It starts this on its own, in the background, the next time you open the app — it does not wait to be asked, and it does not wait for you to open the Light Table, so clips may already be working by the time you get there.",
+        "contentHash": "40c101287ff2238d83e8b7fc6b4937ea4b28405b96c03b1fb5f734dc508f95dc"
+      },
+      {
+        "id": "b-47019d412f3c",
+        "tag": "p",
+        "snapshot": "Your own decisions ride along. Who is shown and who is blurred is replayed from what the clip already recorded, not worked out afresh, so anyone you chose to show or blur stays exactly as you chose. The sealed original is never touched, and a clip only counts as brought up to date once the new version has actually landed — so force-quitting part-way through loses nothing, and the next launch picks it up. One kind of clip is deliberately left out: one whose last develop failed, because re-running what has already failed only fails again. The way back there is the clip&#x27;s own Retry.",
+        "contentHash": "c0a8eac799289e31b3a336a86a10dd93ecc9e912f14b6f64571ef23dd9a5e260"
+      },
+      {
+        "id": "b-795431149b39",
+        "tag": "p",
+        "snapshot": "While a clip is being redrawn it wears the same working look as a clip finishing for the first time — the grey picture, the progress ring, the stage it is at, and a pause. That grey working picture covers the version you have; what is on the tile is the picture being made. You can open the clip and page to it, but you cannot play or scrub it, because what would play is the version being replaced.",
+        "contentHash": "469134418ae844fe1e5eee6d64123a740e2ba1a91494697f6b812fbe531419e8"
+      },
+      {
+        "id": "b-3676d0f67bfa",
+        "tag": "p",
+        "snapshot": "The honest limits. myClick can tell that today&#x27;s rule reaches a clip, not that the new picture will come out different — so a clip can be redrawn and look the same. Nothing on screen says a clip is being brought up to date, or why; there is no notice and no list. And this only ever changes the copy in your pocket. Anything that already left — saved to My Photos, or published into a Click — keeps the picture it left with, and is not reached. That is the same forward-only limit that applies everywhere else in myClick, and it is the reason the bar is worth raising promptly rather than at leisure.",
+        "contentHash": "327f5bf9564b17a9192b12a2e561559efbb03b9d8325e1d0ef47fe55a3c58774"
       },
       {
         "id": "b-09bfeaed5174",
