@@ -17,7 +17,34 @@ From the Light Table you choose what happens next:
 3. **Publish** — send it to one or more Click streams over the E2EE relay so members who chose to receive can see it in-app. That is in-product distribution, not a cleartext cloud album myClick runs for everyone.
 4. **Shred** — cryptographically destroy a finished photo you do not want to keep. It is gone from the Light Table for good; there is no recycle bin.
 
-Nothing on the Light Table is reachable from outside your device — it is encrypted and private. A photo leaves the pocket only by a deliberate act: develop it to My Photos, publish it, or shred it. Do nothing and it simply stays put; myClick never auto-develops and never auto-publishes.
+Nothing on the Light Table is reachable from outside your device — it is encrypted and private. A photo leaves the pocket only by a deliberate act: develop it to My Photos, publish it, or shred it. Do nothing and it simply stays put; myClick never sends a photo to My Photos on its own, and never publishes on its own. It may remake the picture of a clip where it lies, as the next section describes — but that is the picture being redrawn in the pocket, never a photo leaving it.
+
+**A tightened rule reaches clips you already finished, and myClick does that part itself.**
+Sometimes an app update raises the bar a face has to clear before it is shown clear in a clip. Clips
+already sitting on your Light Table were drawn under the old bar, and leaving them there would mean a
+clip still showing a face today's rule would cover. So myClick looks over the finished clips and, where
+today's rule reaches one, draws it again. It starts this on its own, in the background, the next time
+you open the app — it does not wait to be asked, and it does not wait for you to open the Light Table,
+so clips may already be working by the time you get there.
+
+Your own decisions ride along. Who is shown and who is blurred is replayed from what the clip already
+recorded, not worked out afresh, so anyone you chose to show or blur stays exactly as you chose. The
+sealed original is never touched, and a clip only counts as brought up to date once the new version has
+actually landed — so force-quitting part-way through loses nothing, and the next launch picks it up.
+One kind of clip is deliberately left out: one whose last develop failed, because re-running what has
+already failed only fails again. The way back there is the clip's own Retry.
+
+While a clip is being redrawn it wears the same working look as a clip finishing for the first time —
+the grey picture, the progress ring, the stage it is at, and a pause. That grey working picture covers
+the version you have; what is on the tile is the picture being made. You can open the clip and page to
+it, but you cannot play or scrub it, because what would play is the version being replaced.
+
+**The honest limits.** myClick can tell that today's rule reaches a clip, not that the new picture will
+come out different — so a clip can be redrawn and look the same. Nothing on screen says a clip is being
+brought up to date, or why; there is no notice and no list. And this only ever changes the copy in your
+pocket. Anything that already left — saved to My Photos, or published into a Click — keeps the picture
+it left with, and is not reached. That is the same forward-only limit that applies everywhere else in
+myClick, and it is the reason the bar is worth raising promptly rather than at leisure.
 
 myClick is not your forever cloud photo library. Streaming Publish is a Click distribution path; My Photos is how a finished shot leaves the pocket into Photos when you say so.
 
