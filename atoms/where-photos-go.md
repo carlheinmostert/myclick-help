@@ -32,14 +32,26 @@ recorded, not worked out afresh, so anyone you chose to show or blur stays exact
 sealed original is never touched, and a clip only counts as brought up to date once the new version has
 actually landed — so force-quitting part-way through loses nothing, and the next launch picks it up.
 One kind of clip is deliberately left out: one whose last develop failed, because re-running what has
-already failed only fails again. The way back there is the clip's own Retry.
+already failed only fails again. The way back there is the clip's own Retry, and choosing to keep the
+version you have settles it — you are not asked about that clip again for that rule, though a later
+update that moves the rule again will ask afresh. One consequence worth knowing: a clip whose redraw
+failed is no longer held back, so its older picture can be sent out. Holding those back for good would
+trap every clip too old to carry a note of which rule it matches, and that is the worse trade.
 
 While a clip is being redrawn it wears the same working look as a clip finishing for the first time —
 the grey picture, the progress ring, the stage it is at, and a pause. That grey working picture covers
 the version you have; what is on the tile is the picture being made. You can open the clip and page to
-it, but you cannot play or scrub it, because what would play is the version being replaced.
+it, but you cannot play or scrub it, and you cannot send it out — to a Click, or to My Photos — until it
+is done. Same reason for all three: what would play, and what would leave, is the version being replaced,
+and out is a one-way door. Throwing the clip away is the exception and stays available: the upward cut
+works at any point. If you try to send one out mid-redraw, myClick says so rather than quietly doing
+nothing.
 
-**The honest limits.** myClick can tell that today's rule reaches a clip, not that the new picture will
+**The honest limits.** The check reads only the faces a clip showed clear. It never looks at a face the
+clip already covered, so a change to how long a cover is held after someone has left the picture is
+invisible to it, and a clip where everyone was covered is recorded as up to date whatever such a change
+does. Those clips keep the picture they have. myClick can also tell only that today's rule reaches a
+clip, not that the new picture will
 come out different — so a clip can be redrawn and look the same. Nothing on screen says a clip is being
 brought up to date, or why; there is no notice and no list. And this only ever changes the copy in your
 pocket. Anything that already left — saved to My Photos, or published into a Click — keeps the picture
