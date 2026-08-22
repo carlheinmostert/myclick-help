@@ -54,16 +54,25 @@ jobs:
           echo "Assembled deploy/help ($(find deploy/help -type f | wc -l) files)"
           echo "To go live: sync into myClick web/help/ and deploy myclick-web."
 
+      # Both uploads are convenience copies: the site is deployed by syncing this repo
+      # into myClick web/help/, not by downloading these. They stay unconditional because
+      # this is the publish workflow and its build output is the point - but neither may
+      # decide the job's verdict. A full Actions artifact store failed this job once after
+      # 106/106 tests had already passed, which is a storage bill vetoing a green build.
       - name: Upload help-site artifact
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: help-site
           path: deploy/help
           if-no-files-found: error
+          retention-days: 14
 
       - name: Upload pack artifact
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: help-pack
           path: dist/pack
           if-no-files-found: error
+          retention-days: 14
