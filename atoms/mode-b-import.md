@@ -21,4 +21,6 @@ Workflow shape:
 5. Review, then develop to **My Photos** and/or **Publish** to Click streams as you choose.
 6. myClick does not retain the imported original as its own library copy.
 
+**Tidying up after older versions.** When you pick photos through the Files app, iOS makes its own copy for myClick to read. Earlier versions could leave that copy behind in the app's temporary area if an import was interrupted part-way through. The first time you open myClick after updating, it clears those strays out. It runs once rather than on every launch, and it only reaches temporary folders, only image files, and only ones old enough to belong to an import that has already finished. Nothing you are currently working on is touched.
+
 For schools, Mode B is the upgrade path away from manual spreadsheet cross-reference and Photoshop redaction. It is positioned as improving a workflow where originals already exist — not as a concession that weakens Mode A's capture guarantee.

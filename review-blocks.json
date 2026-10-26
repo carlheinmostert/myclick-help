@@ -847,6 +847,12 @@
         "contentHash": "d36cb0e683bcef26d543454fb5ed44dca2a6dacf7d21262c5a09b5e302282f32"
       },
       {
+        "id": "b-519d3e5f79ab",
+        "tag": "p",
+        "snapshot": "Tidying up after older versions. When you pick photos through the Files app, iOS makes its own copy for myClick to read. Earlier versions could leave that copy behind in the app&#x27;s temporary area if an import was interrupted part-way through. The first time you open myClick after updating, it clears those strays out. It runs once rather than on every launch, and it only reaches temporary folders, only image files, and only ones old enough to belong to an import that has already finished. Nothing you are currently working on is touched.",
+        "contentHash": "86cc71477c99688f81c416065744b9623c7e6638503143b04ebcc49178d269e8"
+      },
+      {
         "id": "b-23a75d0f726d",
         "tag": "p",
         "snapshot": "For schools, Mode B is the upgrade path away from manual spreadsheet cross-reference and Photoshop redaction. It is positioned as improving a workflow where originals already exist — not as a concession that weakens Mode A&#x27;s capture guarantee.",
@@ -2433,6 +2439,12 @@
         "tag": "p",
         "snapshot": "Admin must enable streaming on the Click. Receivers choose scope. Photographers publish deliberately from the Light Table (Publish to Click streams, as shipped).",
         "contentHash": "94b6ddf62bd559b201b6506ff9d5171ac75ddd175ef9af914ed5652f1fb7dcf6"
+      },
+      {
+        "id": "b-5432c58636da",
+        "tag": "p",
+        "snapshot": "When a notification arrives without its picture. A Stream notification usually carries a small preview of the photo. Your phone will only open that preview with keys it has confirmed belong to the same myClick it is talking to. On a brand-new install — before you have opened the app for the first time — there is nothing to confirm against yet, so the notification arrives with no preview rather than opening the picture with that check quietly skipped. Open the app once and previews start appearing. The photo itself follows the same rule: if it does not match, it does not open. We would rather show you less than show you something we have not fully checked.",
+        "contentHash": "b37b6b836e619130aeef298af982cbf282be2aeb3c9d144892fe1504af91a841"
       }
     ],
     "atom:what-we-never-do": [
@@ -2589,6 +2601,18 @@
         "tag": "p",
         "snapshot": "The honest limits. The check reads only the faces a clip showed clear. It never looks at a face the clip already covered, so a change to how long a cover is held after someone has left the picture is invisible to it, and a clip where everyone was covered is recorded as up to date whatever such a change does. Those clips keep the picture they have. myClick can also tell only that today&#x27;s rule reaches a clip, not that the new picture will come out different — so a clip can be redrawn and look the same. Nothing on screen says a clip is being brought up to date, or why; there is no notice and no list. And this only ever changes the copy in your pocket. Anything that already left — saved to My Photos, or published into a Click — keeps the picture it left with, and is not reached. That is the same forward-only limit that applies everywhere else in myClick, and it is the reason the bar is worth raising promptly rather than at leisure.",
         "contentHash": "276d70b878602ae3dfecfb252b2ddcbdb6768b41eb9287502af7235e3c0e06db"
+      },
+      {
+        "id": "b-96b26737d14e",
+        "tag": "p",
+        "snapshot": "When a shred cannot finish. Occasionally it can&#x27;t — the phone locks at the wrong moment, storage is full, a file has gone missing underneath us. When that happens the photo comes back to the Light Table and myClick tells you why it is back. That is the behaviour we want: the photo is still sealed in the pocket where you can try again, and nothing was written out to Apple Photos in the meantime. A shred either finishes or leaves the photo exactly as it was; there is no in-between where a photo looks discarded but the original is still sitting on the phone. Shred a whole selection and you get one message covering however many came back, not one per photo — and the ones that did shred stay shredded.",
+        "contentHash": "12eb363290ece2312de4f42aeaa4fcbd988843ba464a4e080b4e71759ad9be89"
+      },
+      {
+        "id": "b-b7e82888365b",
+        "tag": "p",
+        "snapshot": "Publishing to several Clicks at once is one send. If part of it fails, use the retry myClick offers you: it re-sends only the Clicks that missed out. Sending the photo again by hand instead starts a fresh send, so a Click that already received it gets a second copy. We chose that on purpose over keeping a running record of who has already been sent what — a stale record would quietly skip a Click that never actually got the photo, and a duplicate you can see and delete is the smaller problem of the two.",
+        "contentHash": "d7644624dd014944f69e7161ec506d3f14a4b15ddef1cad71987686c168a6b86"
       },
       {
         "id": "b-09bfeaed5174",
