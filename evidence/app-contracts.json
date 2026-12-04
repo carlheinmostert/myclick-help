@@ -4,6 +4,21 @@
       "build": "current",
       "facts": [
         {
+          "hash": "f188a8ce6e0690f8344f8b53d90f53ffb5357b585c687b17e52ef43a0e6c45e7",
+          "id": "bean-handle-placement",
+          "load_bearing": false,
+          "roles": [
+            "member",
+            "photographer"
+          ],
+          "screens": [
+            "camera",
+            "capture-review",
+            "home"
+          ],
+          "statement": "A Bean handle slides up and down its own screen edge, so you can put it where your thumb actually falls. Each handle keeps its own height — separately for every edge on every surface — and is still there the next time you come back; a double-tap puts it back where it started. A handle cannot be parked under the notch or the home indicator."
+        },
+        {
           "hash": "ef6dec0c1a3358625fd94ff9652309f6f1018b1ceebd8131c5efb1c88bc13c01",
           "id": "bean-handles-and-floating-toolbar",
           "load_bearing": false,
@@ -19,7 +34,34 @@
           "statement": "Bean edge handles and the floating tool pill expose the same depth-based routes from the camera-centred shell."
         },
         {
-          "hash": "cdbbe595e745b24815425012f06045bc5b718d15df5e4e06a410fb3bdc512bc0",
+          "hash": "2a950f376c858745cf8ed876ad252bd0072aa577087cf6f408585c52b42670a2",
+          "id": "one-mark-across-the-branded-surfaces",
+          "load_bearing": false,
+          "roles": [
+            "member"
+          ],
+          "screens": [
+            "settings",
+            "whats-new"
+          ],
+          "statement": "The three places the app shows its own name as a mark — the sign-in screen, the What's New header, and the cover the app switcher shows in place of your last screen — now draw the same mark, so they cannot drift apart. It reads my in the surrounding colour and Click in the app's accent colour, and VoiceOver still reads it as one word, myClick. The treatment belongs to the mark only. The word myClick inside an ordinary sentence is left alone, because colouring half a word mid-sentence reads as a mistake rather than as branding."
+        },
+        {
+          "hash": "941d0cb7a691854b7bcecbf4e9be9791a3dd56d1df77aa5cdc784697fcbb8f78",
+          "id": "organisation-invitation-link-opens-in-the-app",
+          "load_bearing": true,
+          "roles": [
+            "member",
+            "new"
+          ],
+          "screens": [
+            "home",
+            "join"
+          ],
+          "statement": "An Organisation invitation link opens in the app when tapped, from an email or a browser alike, and brings up the invitation itself. Tapped while signed out, the invitation is kept and comes up on its own once you are signed in. It keeps for fourteen days, and signing out forgets it, because an invitation belongs to the account it was sent to and not to the phone it was tapped on. There is one exception and you have to ask for it — if you take the app's offer to sign out and come back on the address an invitation was sent to, that one invitation is carried across that one sign-out and comes back up when you return. Nothing else survives a sign-out, a second sign-out carries nothing, and the carried invitation lapses after about an hour."
+        },
+        {
+          "hash": "9086193bf9e1543524d0b3dc086ebef1c3f5a9e3eac1584fe58901e015e67e0d",
           "id": "orientation-aware-shell",
           "load_bearing": true,
           "roles": [
@@ -28,7 +70,22 @@
           "screens": [
             "camera"
           ],
-          "statement": "Navigation chrome and camera controls adapt to device orientation."
+          "statement": "Navigation chrome and camera controls adapt to device orientation. Whichever way the phone is held, the floating toolbar keeps clear of the recording countdown rather than resting on top of it."
+        },
+        {
+          "hash": "9bb7010d291ac0d22aa72bc5f82ad26ab0fb7f2d6e8209470e3c45107c17ba1e",
+          "id": "red-is-a-claim-that-something-is-destroyed",
+          "load_bearing": false,
+          "roles": [
+            "admin",
+            "guardian",
+            "member"
+          ],
+          "screens": [
+            "click-detail",
+            "roster"
+          ],
+          "statement": "An act with real consequences asks twice in place, on the row itself, rather than in a pop-up: the first tap arms it and says what will happen, the second does it, and it disarms on its own if you leave it alone. Red is reserved for the ones that actually destroy something — leaving, archiving, removing, deleting. An act that is consequential but destroys nothing gets the same two taps and the same warning in the ordinary colour, so the colour keeps meaning \"this is gone\" instead of meaning \"this is serious\". The first act to use the quieter form is stopping the onward handout of photos a Click has already streamed, which deletes nothing."
         },
         {
           "hash": "e2fad53ea694c1ef9c0f21fc3a81b6033d7d508447c6b48a0d6fa17aeef19dc4",
@@ -45,7 +102,33 @@
           "statement": "The app shell routes among camera, Clicks, Stream, Settings and Light Table surfaces without creating separate app roots."
         },
         {
-          "hash": "e74a3219cca05f8f519379cfbab3251f411c81baf81d506f6b130422f3aca4ae",
+          "hash": "e4ba005737855e3c031fb16dcfc58914a93119bf73f69ba1a64b590770dcd2c6",
+          "id": "rotation-held-while-recording",
+          "load_bearing": true,
+          "roles": [
+            "photographer"
+          ],
+          "screens": [
+            "camera"
+          ],
+          "statement": "While a video is recording, the app holds the orientation the clip started in — turning the phone does not rotate the camera chrome or the live preview, and a short line on the recording HUD says so. Rotation works normally again as soon as the recording stops. Because a clip keeps the orientation it started in for its whole length, the countdown has to stay readable in that orientation, so while a clip records — held upright or sideways — the floating toolbar is kept out of the countdown's band for as long as the clip runs. Expect the toolbar to step down the screen as recording starts and back to where it was when it stops."
+        },
+        {
+          "hash": "a690ff84f00cd3c1209ba5ac38df4283d111d4c54452b9d747fb31d3553eca27",
+          "id": "shell-steady-under-live-camera",
+          "load_bearing": false,
+          "roles": [
+            "member",
+            "photographer"
+          ],
+          "screens": [
+            "camera",
+            "home"
+          ],
+          "statement": "The navigation shell holds still while the camera is running. The live preview no longer repaints the ring, the Bean handles and the floating tool pill on every camera frame, so dragging a handle tracks your finger instead of stuttering against the preview."
+        },
+        {
+          "hash": "cf78f4d3f1415b93791c10618c2afcdcae7727f7a5643e1413839c7bae48dc18",
           "id": "tap-only-ring-handles",
           "load_bearing": false,
           "roles": [
@@ -57,7 +140,7 @@
             "capture-review",
             "home"
           ],
-          "statement": "Each primary surface has tap-only Bean edge handles that route directly to the destination shown, including wrapping between Stream and Light Table."
+          "statement": "A tap is the only thing that moves you between surfaces. Tapping a Bean edge handle routes straight to the destination drawn on it, including wrapping between Stream and Light Table. Dragging a handle moves the handle itself and never navigates."
         }
       ],
       "failures": [],
@@ -70,7 +153,11 @@
         "icons": []
       },
       "honest_limits": [
-        "Some development-only diagnostics are intentionally outside the user contract."
+        "One invitation can outlive a sign-out, which is a deliberate exception to the rule that nothing belonging to one account is left sitting in front of the next. It only happens when the person asks for it, it carries one invitation once, and it lapses after about an hour.",
+        "A recorded clip carries one orientation, fixed at the moment recording starts, so turning the phone mid-clip cannot change how that clip plays back. The app holds the chrome still and says why rather than letting controls turn on a promise the recording cannot keep. Live Photos are not held — they finish in about a second and a half and have no recording HUD to explain a hold.",
+        "Some development-only diagnostics are intentionally outside the user contract.",
+        "The two-tap gate has no automated test at all — not for the arming, not for the timeout, and not for the rule that only a genuine deletion is drawn in red. It is recorded here as ordinary behaviour rather than as a load-bearing claim for exactly that reason. What is owed is a test over InlineConfirmButton that pins the two taps, the self-disarm, and that a non-destructive site does not carry the destructive role.",
+        "The shell's steadiness depends on which camera state each view observes. A view that observes the whole viewfinder model wholesale can reintroduce per-frame repaints, so this is a property to re-check rather than one the structure guarantees on its own."
       ],
       "id": "app-shell",
       "mental_model": "The ring, Bean handles, and floating tool pill are one depth-based navigation system.",
@@ -126,7 +213,77 @@
           "statement": "My Clicks Hub shows the account's Clicks and routes pending membership, photographer, guardian and opt-in work to the relevant detail surface."
         },
         {
-          "hash": "bce863904f93ef9e242eda26a5a80415a250b249bdab1a6c93328834b9dd7352",
+          "hash": "41b437037b93be85fa267ec0aa12829d98a5b9b697630b090f0f42f9eab37760",
+          "id": "organisation-invitation-accept",
+          "load_bearing": true,
+          "roles": [
+            "member",
+            "new"
+          ],
+          "screens": [
+            "join"
+          ],
+          "statement": "An Organisation invitation names the Organisation and the role it offers before asking anything of you, and joining happens only when you accept. Accepting makes you a member of that Organisation under your own account. If your invitation email named a licence, the Organisation that invited you is paying for it — nothing is billed to you, and it starts working the moment you accept. An invitation that has expired, been cancelled or already been used reads as not available — the app deliberately does not say which, because the link may be in hands it was never meant for."
+        },
+        {
+          "hash": "9549308e6d672bdf95a81800257078492268154c3ae258d4f589270238da2b67",
+          "id": "organisation-invitation-invited-address-decides",
+          "load_bearing": true,
+          "roles": [
+            "admin",
+            "member",
+            "new"
+          ],
+          "screens": [
+            "join"
+          ],
+          "statement": "An Organisation invitation that was sent to a named address can only be accepted by that address. Already being a member of the Organisation, or one of its admins, does not change the answer. Tap one while signed in on a different account and the app tells you so plainly instead of appearing to work. It names the address you are signed in as, and never the address the invitation was sent to — the person it was meant for already knows that, so printing it could only tell the wrong person something new. A refused tap costs the invitation nothing. It is still there for whoever it was sent to."
+        },
+        {
+          "hash": "3c904f129ced103eeb920b06fa208152b9f4ad5f056f7ef8be5d43b5b3ffc80a",
+          "id": "organisation-invitation-sheet-reads-in-full",
+          "load_bearing": false,
+          "roles": [
+            "member",
+            "new"
+          ],
+          "screens": [
+            "join"
+          ],
+          "statement": "The Organisation invitation sheet is as tall as its own words. It used to open at a fixed height that cut its explanation to a single truncated line, so the part a reader most needed was the part they could not see. Its buttons now sit side by side on one row, the action for the state you are in beside Close, except just after you have joined, where Done stands alone rather than next to a Close that would mean the same thing."
+        },
+        {
+          "hash": "dd7a0c6d502567d09d3a69b65c3b83c85cd9de4747b553b79d0788e4e8f99edf",
+          "id": "organisation-invitation-switch-account-offer",
+          "load_bearing": true,
+          "roles": [
+            "member",
+            "new"
+          ],
+          "screens": [
+            "join"
+          ],
+          "statement": "When an invitation is refused because you are on the wrong account, the app offers to sign you out so you can come back on the invited address. It is an offer and never happens on its own — signing out costs you a re-authentication, and the account you are on may well be the one you want. The card says what it will do before you agree to it. Take it and your invitation is held while you sign back in with your passkey, and it comes straight back up when you return. Signing back in proves you control the invited address rather than simply claiming it."
+        },
+        {
+          "hash": "7b11fa50af276cf22a8de3ff3eb511666521002a31c1e4f360c0c09329c5a0dd",
+          "id": "organization-click-category",
+          "load_bearing": false,
+          "roles": [
+            "admin",
+            "member",
+            "new"
+          ],
+          "screens": [
+            "click-detail",
+            "click-invite",
+            "clicks-list",
+            "join"
+          ],
+          "statement": "The Click category for an institution reads as Organization everywhere a person meets it — the preset offered when creating a Click, the category shown on the Click itself, the name a new one starts with, the join screen, and the opt-in copy for a person's own child. A school is only one kind of organization that runs a Click, so the app never calls the category a school."
+        },
+        {
+          "hash": "1d49cc53d44f480c64c2e9582741071258a31e33756091065adcb3d60ae15e76",
           "id": "photographer-request-approval",
           "load_bearing": true,
           "roles": [
@@ -137,7 +294,7 @@
           "screens": [
             "click-members"
           ],
-          "statement": "A member requests photographer permission and an administrator approves or declines it; admission alone does not grant capture."
+          "statement": "A member requests photographer permission and an administrator approves or declines it; joining a Click alone does not make anyone one of its photographers."
         },
         {
           "hash": "97b797bb099b0265bce440a5fa227d6d8fad9ec51c3db1836fb7cd0cf2a3239a",
@@ -151,6 +308,18 @@
             "premises"
           ],
           "statement": "A Click can be unrestricted or scoped to permanent and time-bounded event premises evaluated on-device."
+        },
+        {
+          "hash": "5d9ded4987b861a646f4dbd6ed25ce235d3dae3ba7887075701517d32e97d542",
+          "id": "stop-sending-out-already-streamed-photos",
+          "load_bearing": true,
+          "roles": [
+            "guardian"
+          ],
+          "screens": [
+            "click-detail"
+          ],
+          "statement": "A guardian can stop the app handing out the photos of their own dependent that a Click has already streamed, from that dependent's page inside the Click. It is a separate act from the streaming switch above it, and reads as one: the switch governs the next photo, this one reaches the copies already sent. It takes effect immediately and waits on no administrator and no photographer. Nothing is deleted — the photos stay where they are and expire on their own retention clock — but nobody in that Click can open them again, and that part cannot be undone. It also turns streaming off for that dependent, so nothing new goes out either, and it leaves recognition untouched, so the photographer still sees the dependent clearly in their own photos. It cannot reach a copy somebody has already opened or saved onto their own phone."
         }
       ],
       "failures": [],
@@ -167,11 +336,15 @@
         "icons": []
       },
       "honest_limits": [
-        "Member removal and opt-out are forward-only for copies already exported."
+        "Member removal and opt-out are forward-only for copies already exported.",
+        "Stopping the already-streamed photos of a dependent denies them; it never destroys them. They keep their stored bytes until their own retention clock expires. Denial rather than deletion is deliberate — a shred could not be undone, and one parent's tap would take out a photo other families' children are also in.",
+        "No screen can tell a guardian whether a dependent's already-streamed photos were stopped in an earlier session. The app confirms a stop while you are looking at it and says nothing either way afterwards, because nothing reads the revocation back. Running the stop again is harmless.",
+        "An invitation carried across a sign-out is held for that one sign-out and for about an hour. That is deliberately short — it is a journey in progress, not storage. A second sign-out carries nothing, and if it lapses nothing is lost, because the invitation is still in the invitee's inbox and the link still works.",
+        "If the address on your account has changed since you joined an Organisation, an invitation addressed to your old address is refused. Nothing is damaged, but the app cannot tell that apart from a forwarded link and does not try to."
       ],
       "id": "clicks-membership-premises",
       "mental_model": "Membership, photographer permission, administration and recognised-person opt-in are separate relationships.",
-      "purpose": "Let people form private recognition circles and govern who belongs, captures and is recognised.",
+      "purpose": "Let people form private recognition circles and govern who belongs, who photographs and who is recognised.",
       "title": "Clicks, roles, invitations and premises",
       "wave": 4,
       "why_it_works_this_way": "Separate approvals prevent joining a Click from silently granting photography or biometric-processing power."
@@ -179,6 +352,43 @@
     {
       "build": "current",
       "facts": [
+        {
+          "hash": "2e235a596bbbeb72d4466aa268610aa56c78732e40349af72b69d36ce337ff10",
+          "id": "a-tightened-rule-reaches-clips-already-developed",
+          "load_bearing": true,
+          "roles": [
+            "photographer"
+          ],
+          "screens": [
+            "capture-review"
+          ],
+          "statement": "When the rule that decides which faces stay clear is tightened, the clips you have already developed are not left behind on the old one. The next time the app opens it reads each finished clip's own frame-by-frame record and asks whether the new rule would actually change it. A clip it would change is marked as owing a fresh develop — the same ask you could have made yourself, and you still choose when to take it. A clip the new rule provably would not change is left exactly as it is and recorded as already current, so it is not re-examined on every launch for the rest of its life. Nothing is re-rendered behind your back and nothing you already have is taken away."
+        },
+        {
+          "hash": "9d1f7d50e56232b0647dd4b32ffee9a4d7eadb3bd52da4aaddb3ae85da5923a2",
+          "id": "diagnostic-files-carry-the-scratch-posture",
+          "load_bearing": true,
+          "roles": [
+            "photographer"
+          ],
+          "screens": [
+            "settings"
+          ],
+          "statement": "The diagnostic files myClick writes on your device are treated like working photos — encrypted at rest and kept out of iCloud and iTunes backups — so switching a diagnostic on never leaves an unprotected copy behind. Append-mode writers re-apply the posture after every write, not only when the file is created."
+        },
+        {
+          "hash": "cb2dd52dfc83b0bc0d0e8395e5bfe7100f2dce4d1e20085f8249b79cc60a4709",
+          "id": "discard-is-all-or-nothing",
+          "load_bearing": true,
+          "roles": [
+            "photographer"
+          ],
+          "screens": [
+            "capture-review",
+            "import-review"
+          ],
+          "statement": "Removing a pocket item either finishes or leaves the item exactly as it was. There is no in-between state where a photo counts as discarded while its sealed original is still on the phone, so a surface can always trust what it is showing. An item whose key material has already gone counts as removed rather than as a fault, because its content can no longer be opened whatever is left on disk."
+        },
         {
           "hash": "ba052e5af3da84a590a159cda48ac478158b3b69bb20e64e643276e4768522a8",
           "id": "encrypted-at-rest",
@@ -191,6 +401,18 @@
             "import-review"
           ],
           "statement": "Light Table working items are sealed in the local encrypted pocket and protected from backup."
+        },
+        {
+          "hash": "c0c0f2d2accf056e054689e1ddcd4a8b6733012a04adaed70c5603f7daacd6e9",
+          "id": "re-develop-ask-survives-a-force-quit",
+          "load_bearing": true,
+          "roles": [
+            "photographer"
+          ],
+          "screens": [
+            "capture-review"
+          ],
+          "statement": "Asking for a finished clip to be developed again is written into the clip's sealed journal the moment you ask, and crossed out only when the new version lands or the attempt fails with a message. Force-quitting the app in between loses nothing — the next launch reads the journal and finishes what was asked. An attempt that failed is not retried on its own; the way back is the Retry offered on the clip, and choosing to keep the version you have clears the ask with it."
         },
         {
           "hash": "8f3d043fd4e6d064c4b4399beceeaaed21d5e599a8678b2410f8f1fa54454175",
@@ -216,7 +438,9 @@
         "icons": []
       },
       "honest_limits": [
-        "Encrypted working items persist until their lifecycle completes or the user discards them."
+        "Encrypted working items persist until their lifecycle completes or the user discards them.",
+        "A finished clip whose frame-by-frame record cannot be read is left untouched when the rule tightens, and looked at again the next time the app opens, rather than being guessed about either way.",
+        "A clip finished before clips began recording which rule they were made under counts as unknown rather than as current, so it is examined exactly as a stale one would be. That is deliberate, because the safe reading of not knowing is to look."
       ],
       "id": "encrypted-pocket",
       "mental_model": "Pocket items are encrypted local working copies with a durable journal and explicit shredding lifecycle.",
@@ -251,6 +475,30 @@
             "enrolment"
           ],
           "statement": "Frames that do not meet face and pose quality requirements are not accepted into the enrolment set."
+        },
+        {
+          "hash": "efa0cb437b34b7521ed346a86c8312604f8841dd050c002cb62e9d7af94003f6",
+          "id": "recapture-keeps-surname",
+          "load_bearing": false,
+          "roles": [
+            "guardian"
+          ],
+          "screens": [
+            "enrolment"
+          ],
+          "statement": "Re-capturing an existing person's looks keeps the surname already recorded for them."
+        },
+        {
+          "hash": "d2ed16be585a18e87e923087a6384a05bf2550077a95b1cee7908d42dda96d01",
+          "id": "slow-pose-nudges",
+          "load_bearing": false,
+          "roles": [
+            "guardian"
+          ],
+          "screens": [
+            "enrolment"
+          ],
+          "statement": "Every head-movement prompt during enrolment asks for the move to be made slowly — \"Slowly turn your head to the left\". The prompt is shown on screen and read aloud, the spoken version phrased a little more fully for the ear. Snapping the head straight to the pose loses the face, and the look has to be caught again."
         }
       ],
       "failures": [],
@@ -264,7 +512,8 @@
         "icons": []
       },
       "honest_limits": [
-        "Appearance changes can require deliberate re-enrolment."
+        "Appearance changes can require deliberate re-enrolment.",
+        "Enrolment does not ask for a surname; a surname is recorded on the person's card."
       ],
       "id": "enrolment",
       "mental_model": "Guided poses build a set of looks; review and responsibility acknowledgement precede persistence.",
@@ -277,6 +526,44 @@
       "build": "current",
       "facts": [
         {
+          "hash": "89bff9465096ce7b1de47d4b572770e7fd2d19416a26e51712b397e83ed6ab89",
+          "id": "a-preview-that-cannot-be-built-says-so",
+          "load_bearing": true,
+          "roles": [
+            "photographer"
+          ],
+          "screens": [
+            "capture-review",
+            "import-review"
+          ],
+          "statement": "When you pick a Click to see what its members would get, and myClick cannot build that preview, it says so over the picture and keeps saying it for as long as that Click stays picked. What is underneath is your own copy, in which somebody who is not being shared is still perfectly clear, so the message names both halves — that the preview could not be built, and that you are looking at your copy rather than theirs. Your copy used to stand there bare, on the strength of a caption that appeared once and then went; picking the same Click again said nothing at all. Nothing is published on that path either way. Building the preview and sealing the copy that actually goes out are two separate pieces of work, and the send refuses on its own."
+        },
+        {
+          "hash": "02125d57d317098eb6d1ee009e594587d5892c70850fe7c92bf5f9778426d559",
+          "id": "a-published-clip-carries-its-sound",
+          "load_bearing": true,
+          "roles": [
+            "photographer"
+          ],
+          "screens": [
+            "capture-review"
+          ],
+          "statement": "Publishing a clip sends its sound along with it. myClick obscures faces and does not touch voices, so whatever was audible in the recording is audible to everyone the clip reaches. When the clip you are publishing carries sound, myClick says so at the moment you send it — that a clip has sound, that faces are obscured, and that voices are not. It says it every time you publish such a clip, not once, because being told months ago is not the same as knowing now, and it says it on a retry of a publish that failed as well, because that sends the same clip with the same sound. If myClick has not managed to check a clip for sound by the time you send it, it says that instead — it never claims sound a clip may not have, and it never lets a clip go without saying something. A clip recorded with the microphone muted carries no sound and says nothing, and neither does a photo. The line stands on its own and is not cut short by the message confirming the clip was delivered."
+        },
+        {
+          "hash": "3d6c0a0407883f72cf4bd5010579e66ad66e0b2c2ff4e2f33b814a77241fd9e5",
+          "id": "an-edit-that-did-not-land-says-which",
+          "load_bearing": true,
+          "roles": [
+            "photographer"
+          ],
+          "screens": [
+            "capture-review",
+            "import-review"
+          ],
+          "statement": "An edit that does not land tells you which of two things happened, because they cost you different amounts. If myClick cannot redraw the photo with a change you have just made, it says the change is not in the picture you are looking at and that you are still seeing the previous version — the change is not lost, it is only undrawn. If the change cannot be kept when you close the photo, it says the edit was not saved and the photo is unchanged, which is the one that costs you the work. Both used to happen in silence, so a blur you had just drawn could fail to appear, or fail to survive the photo closing, with nothing said either time. The message follows you back to the film strip rather than leaving with the photo."
+        },
+        {
           "hash": "1cc4cf654fa5d8ba8c6a0413d732f296e797627a09a738ed30eaa3c3768c9c73",
           "id": "apple-photos-destination",
           "load_bearing": true,
@@ -287,6 +574,83 @@
             "capture-review"
           ],
           "statement": "A reviewed photo can be saved to Apple Photos through the explicit save destination."
+        },
+        {
+          "hash": "0e85c5802505e8b36f5a3657e5837fe7b07939bc67e4bac0e12f0ee647eb5a14",
+          "id": "clip-still-finishing-can-be-looked-at",
+          "load_bearing": false,
+          "roles": [
+            "photographer"
+          ],
+          "screens": [
+            "capture-review"
+          ],
+          "statement": "A clip that is still finishing can be looked at in the loupe. Page onto one and you see the frame the app is working on right now, the same progress line round the picture the film strip shows, how many frames are done, and a pause control. The developing picture is the right way up — the same way up as the finished clip will be — on the film strip and in the loupe alike, so a clip never lies on its side while it works and then straightens itself at the end. The picture stays grey until the clip is finished — the content goes grey while it develops, and whatever the app says about it stays readable over it — and it turns into the real thing the moment the work lands. Both surfaces also say in words what the clip is doing, so a tile that looks stuck can be told from one that is not. myClick finishes one clip at a time, so anything recorded behind a long one says it is Waiting rather than sitting at nought with nothing to read; a clip you have set aside says Paused. A clip being worked on names the stage it is in — Finding faces first, then Obscuring — with the frame count beside it running once from start to finish. Those two stages look different on screen and that is expected — during Finding faces the app has not decided who anyone is yet, so nobody is blurred in the picture you can see; once it moves to Obscuring the picture shows the finished treatment. Nothing is written anywhere until the whole clip is done. You cannot edit a clip while it is finishing."
+        },
+        {
+          "hash": "e4fc39ee0ae5e4091ebf1b1770d2226b469bb2fe5801d732558a29ad8a08ac41",
+          "id": "failed-discard-returns-the-photo",
+          "load_bearing": true,
+          "roles": [
+            "photographer"
+          ],
+          "screens": [
+            "capture-review",
+            "import-review"
+          ],
+          "statement": "If the sealed original behind a discarded photo cannot be erased, the photo comes back to the Light Table and a message says so, instead of reappearing later with no explanation. The original stays sealed on this phone under the Light Table and nothing goes to Apple Photos, so a failure to erase is never a leak. Discarding a whole selection raises one message covering however many came back, not one per photo, and the photos that did erase stay erased."
+        },
+        {
+          "hash": "5c29e97b67b34cd49ad9f73f2f85551d6400c8c01c06b0b57e062d57ee569672",
+          "id": "filmstrip-live-long-press",
+          "load_bearing": false,
+          "roles": [
+            "photographer"
+          ],
+          "screens": [
+            "capture-review",
+            "import-review"
+          ],
+          "statement": "On the Light Table film strip, a Live Photo plays through once when you long-press it, then returns to the key photo. Lifting your finger does not stop it — it keeps playing to the end. Swiping the strip stops the clip, and the swipe itself still works as it always does — playing a Live Photo never takes the strip's swipes away. The strip has no play button or scrubber. Changing which frame is the key photo happens only in the loupe, via Make Key Photo after scrubbing there."
+        },
+        {
+          "hash": "32939d4926715accf9ae6a9429a9657caeddfba43c0822b6cad8f01a5274be67",
+          "id": "glazed-band-behind-the-toolbar",
+          "load_bearing": false,
+          "roles": [
+            "photographer"
+          ],
+          "screens": [
+            "capture-review",
+            "import-review"
+          ],
+          "statement": "While the Light Table's floating toolbar is open, the STREAMS band behind it recedes behind a blur. You can still tell the panel is there and see that it is moving; you cannot read it."
+        },
+        {
+          "hash": "9dabf079d8fd44954db3fb1d1bab60d21a14a13422e560cf79d168e7a0fda045",
+          "id": "lens-decision-ledger-off-by-default",
+          "load_bearing": true,
+          "roles": [
+            "photographer"
+          ],
+          "screens": [
+            "capture-review",
+            "settings"
+          ],
+          "statement": "The lens decision ledger — the on-disk record naming each recognised person and whether they were kept or obscured for a destination — is off unless you switch it on in Settings. With it off nothing is written to disk at all; with it on the file is encrypted at rest and excluded from backup like every other item on the table, and a write it cannot protect goes silent rather than landing unprotected."
+        },
+        {
+          "hash": "f297935a57d4cdf2cae0d4655af09d98aae2932f834b016b3329eaa9130d81af",
+          "id": "photo-bar-reads-in-full",
+          "load_bearing": false,
+          "roles": [
+            "photographer"
+          ],
+          "screens": [
+            "capture-review",
+            "import-review"
+          ],
+          "statement": "The bar along the bottom of the centred photo always shows the lens and the word Provenance in full. Neither is ever shortened to fit, whatever else the bar is carrying — a speaker on a clip, or a long count on a full table. Where you are in the set is shown beside them as a number out of the total, and on a table of hundreds that number is what gets shortened rather than either label. The bar carries no separate mark for whether a photo has been kept; a kept photo is simply one that has left the film strip."
         },
         {
           "hash": "c2baf479b8ab636cade0a2ab9b61ffae85a985589677c8560525baae34a1327b",
@@ -302,6 +666,83 @@
           "statement": "Captured and imported items appear in a persistent Light Table backed by encrypted pocket storage."
         },
         {
+          "hash": "b28873d85d33140b8561ef7418475960fe407a87a50b33fb09d50b76a09c4367",
+          "id": "provenance-style-current",
+          "load_bearing": false,
+          "roles": [
+            "photographer"
+          ],
+          "screens": [
+            "capture-review",
+            "import-review"
+          ],
+          "statement": "A photo's provenance pill names the obscuring style that is on the photo now. Restyle the photo on the Light Table and the pill says so straight away, rather than keeping the old style's name until the app is opened again."
+        },
+        {
+          "hash": "316c0eae9d0f76b533f9bdc4b5f505abbe9e995c83c1162661ca3231993597dc",
+          "id": "recognised-match-score",
+          "load_bearing": false,
+          "roles": [
+            "photographer"
+          ],
+          "screens": [
+            "capture-review",
+            "import-review"
+          ],
+          "statement": "On the Light Table, a recognised face's marker shows the match score (0 to 1) and a plain strength word after the person's name, and tapping it opens a short explanation of what the number means."
+        },
+        {
+          "hash": "ddefc8bc8b3331720c0f267ed9ab3bb671698f4cfc0cc0828e9426cfd65cc18a",
+          "id": "refusal-shows-where-you-are",
+          "load_bearing": true,
+          "roles": [
+            "photographer"
+          ],
+          "screens": [
+            "capture-review",
+            "import-review"
+          ],
+          "statement": "Where a refusal message on the Light Table carries a reading time of its own, that time is settled once — at the moment the message goes up, from the surface you were on then. On the film strip that is four seconds; in the loupe it is six, because there you are looking at a single photo. Opening the loupe while a message is up does not restart its time. Clearing a message retires its reading time along with it. The same sentence put up a second time goes up again at a later instant than the first. Closing the Light Table takes a message that is still up down with it. A message that is blank, or only spaces, is not put up at all, and asking for one clears whatever was already there."
+        },
+        {
+          "hash": "61e4ff7a8a36a89c28c5ee0da1c9e8efadf00f4c600fd41f8aa874d30fc6099a",
+          "id": "render-again-redevelops-a-clip",
+          "load_bearing": true,
+          "roles": [
+            "photographer"
+          ],
+          "screens": [
+            "capture-review"
+          ],
+          "statement": "A finished clip or Live Photo on the Light Table has a Render again action in the toolbar, under Edit. It develops that clip once more from the sealed original kept on this phone, applying the app's current obscuring rules to the people it already found — useful when an update has improved those rules, because a clip developed earlier keeps its old treatment until you ask. Asking changes none of your decisions; anyone you chose to show or blur stays exactly as you chose. While it develops again the clip wears the same developing treatment as a fresh clip — the grey working picture, the progress ring, what stage it is at, and a pause control — from the moment you ask until the new version lands, and the ask itself is written down, so even force-quitting the app mid-development only pauses it until the next launch picks it up. While the clip is already developing the action waits and says so; if developing again fails, the clip says so and keeps the version you have, with a choice to try again or keep that version. It is not offered on a photo — a photo is corrected in place, there is nothing to develop again — nor on a clip so old it predates the development record it would need."
+        },
+        {
+          "hash": "de2f01aea0b8432f0c449b9c480fd0e845a8acfc8f02e99d79597b71ae49e5ed",
+          "id": "sound-control-on-the-film-strip",
+          "load_bearing": false,
+          "roles": [
+            "photographer"
+          ],
+          "screens": [
+            "capture-review",
+            "import-review"
+          ],
+          "statement": "A clip with sound plays with the sound off until you ask for it, and you can ask from the film strip itself — the speaker on the bar along the bottom of the centred photo. You no longer have to open the photo to reach it. The choice is remembered for as long as the app is open and applies everywhere, so unmuting on the strip and then opening the photo does not mute it again. A clip that carries no sound at all shows a different, dimmed mark rather than an unmute that would do nothing, and while myClick is still checking whether a clip has sound it says so instead of guessing. Photos show no speaker at all, and the quick look you get by holding a Live Photo on the strip stays silent whatever you have chosen."
+        },
+        {
+          "hash": "adaaba88d1dad815740111a9cf06cda1d7733b85b272fa1adb70e4536fb9ea5d",
+          "id": "tapping-a-face-in-a-clip",
+          "load_bearing": true,
+          "roles": [
+            "photographer"
+          ],
+          "screens": [
+            "capture-review",
+            "import-review"
+          ],
+          "statement": "Tapping a face in a clip opens a menu in most cases, and where it opens it is the same menu on the film strip and in the loupe. The film strip is the more forgiving of the two on clips — when there is nothing left to change it opens the menu and says so plainly rather than doing nothing. In the loupe the same tap opens that menu for most clips, but not for every one. On a clip that menu shows one thing you can do — show that person for the whole clip, or blur them again — and says plainly that showing someone on video does not say who they are, so they stay blurred in anything you publish. It no longer offers to name a person in a clip, including a Live Photo, because naming someone in a clip is not something myClick can do yet; naming still works normally on a photo. You can tap the face where you see it, on a clip that is playing as much as on one that is paused, and the clip pauses as the menu opens so the person you named is still the person under your finger. With face markers switched off there is no marker to tap, so no menu opens on either surface, and the rest of the tap carries on as it normally would — which is not the same thing on both surfaces. On the film strip a tap plays or pauses a video — the one in the middle, once myClick has finished obscuring it, and not while you are looking at what a Click would get. A Live Photo has no tap-to-play at all — holding it is still how you watch one. In the loupe a tap never starts or stops anything, whatever the item is; playing, pausing and scrubbing live in the row along the bottom, so the middle of the picture stays the picture. With Blur mode on, a tap still places a blur on a photo. A blur you have just placed stays outlined and stays tappable even with markers off, so the one you are working on is never something you can see but cannot touch. That is a loupe promise only — on the film strip a blur is never something you tap, markers on or off; open the photo to move, resize or delete it. Choosing to show or blur someone develops the clip again in the background to apply it, and while that runs the clip wears the same developing treatment as a fresh clip; if the app is quit before it finishes, the clip keeps its previous look until you next change or re-develop it — your choice itself is saved either way."
+        },
+        {
           "hash": "25cc0897e3bb43354fa70a9b8b7b6c7f2673973b9b1784bdba1119857354636f",
           "id": "undo-and-burn",
           "load_bearing": true,
@@ -313,11 +754,42 @@
             "import-review"
           ],
           "statement": "Photo edits can be undone while the item remains on the table; developing or publishing creates a rendered result."
+        },
+        {
+          "hash": "b6f151e06fa1ed6291608bc99713f9819f2556f836a976f311ddc67578e36377",
+          "id": "video-face-markers-follow-smoothly",
+          "load_bearing": false,
+          "roles": [
+            "photographer"
+          ],
+          "screens": [
+            "capture-review",
+            "import-review"
+          ],
+          "statement": "While a clip is playing on the Light Table, a face marker travels with its subject rather than sitting where they were in the first frame, and it moves smoothly instead of twitching frame to frame. On fast movement the outline trails its subject very slightly; the blur underneath it does not, because the blur is already in the picture and the marker only describes it. The marker also does not blink out on the frames where the camera's detector briefly lost the face - wherever the picture holds a blur, a marker describes it, so a blurred person is always there to tap."
+        },
+        {
+          "hash": "f3e2ee5a3f142e786fc4f1afff841820e41ffe9af3c663556ec1fd16d6fb93a3",
+          "id": "video-renders-catch-up-with-a-tightened-rule",
+          "load_bearing": true,
+          "roles": [
+            "photographer"
+          ],
+          "screens": [
+            "capture-review",
+            "import-review"
+          ],
+          "statement": "When an app update tightens the rule that decides which faces in a clip are shown clear, clips you already developed are brought up to date rather than left as they were. Opening the Light Table re-develops only the clips the new rule would actually change; the rest are left alone because their pictures would come out identical. A clip being brought up to date shows its developing treatment while it works."
         }
       ],
-      "failures": [],
+      "failures": [
+        "A publish that reaches its destinations but cannot erase the local original leaves the photo on the Light Table with a message, rather than reporting a clean success.",
+        "A destination preview that cannot be built is covered over rather than replaced by your own copy. Your copy is what is underneath, and the covering says so.",
+        "An edit that cannot be redrawn, or cannot be kept, raises a message instead of leaving the photo looking unchanged with nothing said."
+      ],
       "help": {
         "atoms": [
+          "fail-closed",
           "finished-photo-and-originals",
           "post-shutter-review",
           "where-photos-go"
@@ -326,11 +798,19 @@
         "icons": []
       },
       "honest_limits": [
-        "Publishing cannot retract copies already delivered to another person's Photos."
+        "Naming a person in a clip is not built yet, so the roster names are not offered on any video — a Live Photo included. The loupe used to list them on a Live Photo; the name it learned was written onto the still frame and ignored by the clip, so it was withdrawn rather than left looking like it worked.",
+        "Showing someone in a clip is editorial only. They become visible in this phone's copy and in a copy developed to Photos, and stay blurred in anything published, because a reveal on video asserts no identity.",
+        "Tapping a face does not always open a menu, and face markers being switched off is not the only reason. A face you have erased offers no menu on either surface. In the loupe, neither does someone the app first saw partway through a clip — that tap only highlights them, and on a detected face the highlight looks no different, so it reads as a dead tap. An older clip, one whose face markers cannot be matched to the people the photo knows, can behave the same way there, or open nothing at all. The film strip is the more forgiving of the two on clips — it opens the menu and says plainly when there is nothing left to change.",
+        "On the film strip only the frame in the middle takes a tap. Face markers are drawn on the frames either side of it as well, and a tap on one of those does nothing — those frames are there to be paged to, not tapped. A clip that is still developing takes no tap either, even while it sits in the middle.",
+        "While an import is being picked, or a menu, an alert or another panel is up over the Light Table, a tap on the table is ignored altogether — no face menu, no blur placed. In the loupe the same holds while the erase tool or a touch-up brush is armed — the brush owns the taps, so a dab paints rather than placing a blur or opening a face menu.",
+        "A refusal does not always say so. With Blur mode left on, a tap on a video on the film strip plays or pauses it rather than saying that a blur cannot be placed on a clip at all. A Live Photo has no tap-to-play, so the same tap there simply does nothing and says nothing.",
+        "myClick does not obscure sound. There is no voice masking and no mute-on-publish — a clip goes out with the audio it was recorded with, or with none if the microphone was muted when it was taken. The only way a published clip carries no voices is to have recorded none.",
+        "Publishing cannot retract copies already delivered to another person's Photos.",
+        "Sending a photo again by hand after a part-failed publish can deliver a second copy to a destination that already received it. The retry offered with the failure re-sends only the destinations that missed out."
       ],
       "id": "light-table-editing",
       "mental_model": "Items stay in the encrypted pocket while edits remain reversible; explicit destinations create outputs.",
-      "purpose": "Provide one protected place to inspect, correct, edit, discard, develop and publish captures.",
+      "purpose": "Provide one protected place to inspect, correct, edit, discard, develop and publish the photos and clips you have taken.",
       "title": "Light Table, review and destinations",
       "wave": 3,
       "why_it_works_this_way": "Separating protected working state from destination output preserves undo and limits accidental disclosure."
@@ -338,6 +818,57 @@
     {
       "build": "current",
       "facts": [
+        {
+          "hash": "d14b12d89a16aab8846c68c8aaa7790b15e752046c9ff6350402cbad432f523f",
+          "id": "a-clip-that-cannot-be-blurred-is-not-finished",
+          "load_bearing": true,
+          "roles": [
+            "photographer"
+          ],
+          "screens": [
+            "camera",
+            "capture-review"
+          ],
+          "statement": "If myClick cannot blur a frame while it works through a clip, it stops there and says so instead of finishing the clip with that frame in the open. The tile reads Couldn't finish this video, tells you nothing was saved to Photos, and offers Retry. Your recording is untouched underneath, so the retry is a real second attempt, and you can still throw the clip away instead. The alternative was to write that frame through exactly as it was, which would have put faces the clip was meant to cover into your Photos and into any copy published to a Click."
+        },
+        {
+          "hash": "69baa468442765418bacb139b849fe5c0d0a41b3f38ca03d8cb599ffc9fe0954",
+          "id": "a-face-shown-clear-in-a-clip-proves-itself-frame-by-frame",
+          "load_bearing": true,
+          "roles": [
+            "photographer"
+          ],
+          "screens": [
+            "camera",
+            "capture-review"
+          ],
+          "statement": "A recognised person is shown clear in a clip only on the frames where recognition itself backs it being them. Deciding who someone is once and then showing every frame of them used to be enough, and a real clip showed why it is not - two people crossed, one slipped behind the other, and the app came out the far side following the wrong person, showing a stranger clear for around nine seconds on the strength of a decision made about somebody else. Now every frame shown clear has to stand on its own reading for the specific person being shown - either the frame recognised them outright, or it scored against that person, and only that person, above a bar measured from what strangers actually score. Resembling somebody else in the circle does not count, and neither does a reading against a sunglasses photo - those are exactly the readings strangers can produce. A dip of a frame or two between solid sightings rides through rather than flickering, and anything longer is covered. A clip also has to recognise a face on at least two frames before it will treat it as a known person at all. The check runs when a clip is drawn, not when it was first analysed, so clips already on the Light Table get it too when they render again."
+        },
+        {
+          "hash": "3d6c17a2131cff6a6f489069f38f74dfdf790a9631959e25671e807715e6dbd6",
+          "id": "a-face-that-comes-back-much-later-is-treated-as-someone-new",
+          "load_bearing": true,
+          "roles": [
+            "photographer"
+          ],
+          "screens": [
+            "camera",
+            "capture-review"
+          ],
+          "statement": "myClick stops following a face once it has not seen it for a set number of frames — about a second and a half of video at Good or Best, and about three quarters of a second at Better, which records twice as many frames a second. A face that turns up after that, even in the same spot, is treated as somebody new and judged on its own. This is why a decision the app made about one person cannot quietly carry over to whoever stands there next — without it, a stranger who walked out of shot and a recognised person who walked into the same spot a minute later would be followed as one person, and recognising the second one would have uncovered the first."
+        },
+        {
+          "hash": "e050b2dd75acb2cd83f2a9bad120c9a5db389eaeacc59971a5b5821d6a196dd5",
+          "id": "camera-comes-back-once-and-says-so",
+          "load_bearing": false,
+          "roles": [
+            "photographer"
+          ],
+          "screens": [
+            "camera"
+          ],
+          "statement": "If the camera stops working part-way through, myClick starts it again for you and tells you it did. The message is headed Camera restarted rather than Capture failed, because nothing you had already taken was lost, and it says plainly that a clip you were recording ended where the camera stopped — that is the part that costs you something. It never does this quietly. A camera that fixed itself in silence would leave you thinking it had merely glitched, and would hide the fault from us as well. It also only does it once. If the camera stops again after that, myClick stops trying and tells you the camera is unavailable, rather than looping behind a reassuring sentence. Tapping record checks one more thing — that the camera is actually sending pictures, not merely claiming to run. If it has gone quiet, myClick restarts it there and then, says so, and your recording carries on; and if a recording somehow still gets no pictures at all, it stops itself within a few seconds and tells you plainly, instead of letting you film nothing until you give up."
+        },
         {
           "hash": "340b42d998a9a9183808018f98f649f843b4af64b67b261bcdee18d377ac65ab",
           "id": "capture-orientation",
@@ -362,9 +893,74 @@
             "capture-review"
           ],
           "statement": "Mode A still capture feeds the recognition and obscuring pipeline before a result is offered for saving or publishing."
+        },
+        {
+          "hash": "332162c18a1ea3be2d81d74ce72a4ecb7bec1658894f18e4a9ec8c3348dfd719",
+          "id": "developing-again-never-re-decides-who-was-seen",
+          "load_bearing": true,
+          "roles": [
+            "photographer"
+          ],
+          "screens": [
+            "capture-review"
+          ],
+          "statement": "Developing a clip again — after a correction, or from Render again — re-applies the current obscuring rules to the decisions already sealed with the clip. It never runs recognition afresh over them. If the sealed record cannot be read, the attempt refuses and says so, and the clip keeps the version it has. It used to quietly run recognition again in that corner, which could re-decide who was shown and wipe a choice you had made about a person; now nothing about who was recognised, or who you chose to show or blur, can change behind a control whose promise is that it changes nothing."
+        },
+        {
+          "hash": "9fcce17968ea6d63424f191c642075b47e511b3bf01f4da45d85618a623f20b6",
+          "id": "leaving-the-app-mid-clip-does-not-cut-it-off-instantly",
+          "load_bearing": false,
+          "roles": [
+            "photographer"
+          ],
+          "screens": [
+            "camera",
+            "capture-review"
+          ],
+          "statement": "Switching away from myClick while a clip is still finishing does not throw the work away. myClick asks iOS for a short stretch of time to carry on, so a quick glance at another app often lets the clip finish outright. How long that stretch is is iOS's decision and it is not long. When it runs out, myClick sets the clip aside between frames rather than stopping part-way through one, and the clip says it is paused and picks up when you come back. It does pick up on its own, the next time you open myClick. This is not the message you get for a clip that could not be finished — nothing went wrong, and there is nothing for you to press."
+        },
+        {
+          "hash": "4e3b41de2d40d00e9ad3868fda0df61e296bb02c742ae62ae7e969e11301659e",
+          "id": "markers-keep-time-with-the-movie",
+          "load_bearing": false,
+          "roles": [
+            "photographer"
+          ],
+          "screens": [
+            "capture-review"
+          ],
+          "statement": "Face markers on a playing clip keep time with the movie itself. Each new clip writes down, as it develops, how many frames its movie holds and how fast they play, and marker lookups run on that record, so the marker over a face stays on the face to the end of the clip. Markers used to fall behind through playback — around two seconds behind by the end of a longer clip — because time was mapped against the last frame where a face was seen rather than against the movie's own length. A clip developed before this record existed is mapped by measuring the movie as it plays, which reads the same in all but a brief moment while the movie is still loading."
+        },
+        {
+          "hash": "3a1ab551ac65bd892c1c206d49fead417db46a82076b04a059d8075b57c80dff",
+          "id": "one-operating-point-for-stills-and-video",
+          "load_bearing": true,
+          "roles": [
+            "photographer"
+          ],
+          "screens": [
+            "camera",
+            "capture-review"
+          ],
+          "statement": "Video is matched at the same recognition cut-off as stills. A face that would be obscured in a photo is obscured in a clip taken at the same moment, because the video render reads the live operating point when it renders rather than a fixed value compiled into the app."
+        },
+        {
+          "hash": "4646bbf3e870e6af9d3fd2b933623bd908a685e598b0a7093a80875f77d3e9a2",
+          "id": "video-blur-holds-through-a-missed-frame",
+          "load_bearing": true,
+          "roles": [
+            "photographer"
+          ],
+          "screens": [
+            "camera",
+            "capture-review"
+          ],
+          "statement": "Someone the clip blurs stays blurred on the frames where face detection loses them. If the app found them before a stretch of frames and finds them again after it, they were plainly there the whole time, so the blur holds their last known position across the whole stretch instead of blinking off. A frame the app could not read is a frame it covers rather than guesses at. It used to hold for only two frames, which on a real clip left about a fifth of it showing someone the app had already found."
         }
       ],
-      "failures": [],
+      "failures": [
+        "A clip whose frames cannot be blurred does not finish. It stays on the Light Table with a message and a Retry rather than reaching Photos, and the recording it was made from is kept so the retry has something to work from."
+      ],
       "help": {
         "atoms": [
           "mode-a-capture",
@@ -375,7 +971,15 @@
         "icons": []
       },
       "honest_limits": [
-        "Video and Live Photo use an asynchronous protected-pocket render path rather than the still-image memory-only path."
+        "Video and Live Photo use an asynchronous protected-pocket render path rather than the still-image memory-only path.",
+        "The blur holds across a gap the app can see both ends of. If face detection loses someone for longer than myClick follows a face — about a second and a half at Good or Best, about three quarters of a second at Better — the face that comes back is treated as somebody new, so the last part of a long gap can still show them uncovered and a decision made before the gap does not carry across it.",
+        "How long myClick follows a face is counted in frames, not in seconds, so it is half as long in time at Better, which records twice as many frames a second. Choosing Better therefore buys smoother video at the cost of a shorter window in which a face that drops out and comes back is still recognised as the same person. It never makes the app show more than it would have — a face it is no longer sure about is covered.",
+        "The blur also holds for a moment past the last time the app saw someone, but only a moment. Once a person has left the picture there is nothing to say they are still there, and covering the spot they used to occupy for as long as myClick follows a face would blank out most of a clip.",
+        "Leaving myClick for more than a short while with a clip still finishing will still stop the work. The extra time is a grace window iOS grants, not an open-ended one, and myClick does not carry on working in the background past it. The clip is set aside rather than lost, and it starts again from where the app can pick it up rather than from the exact frame it stopped on, so a long clip left for a long while can take a while to finish once you are back.",
+        "Asking every frame to prove itself costs a little the other way - someone the clip correctly recognises can blur for a stretch where the match genuinely drops, a long look away from the camera being the usual case. On those frames the score cannot tell them from a stranger, and myClick covers what it cannot back rather than extending trust across it. That trade is deliberate.",
+        "Clips finished before frame-by-frame checking existed carry decision records written under the old rule, and the new check can only read what those records kept. Some overwrote the very scores the check reads. All of them scored each frame against the whole circle at once rather than against the one person being shown, so on an old clip a stranger who merely resembles someone - anyone in the circle, or their sunglasses photo - can still pass. Neither can be repaired after the fact, because the measurements that would tell the difference were deliberately never kept. Old clips only live on the Light Table until you develop or discard them, which bounds how long this lasts. New recordings do not have any of it - what the app measured, for the right person, is what is kept, untouched.",
+        "Away from the record button, the restart only catches a camera that has actually stopped. A camera that claims to run while sending no pictures is caught at the moment you tap record — that is where it would cost you a clip — but a silently frozen preview you are only looking at is not detected until you either tap record or the camera admits it has stopped. So not every camera problem ends in a Camera restarted message.",
+        "Restarting the camera does not recover the recording that was interrupted. The clip ends where the camera stopped; there is no way to pick it up again from there."
       ],
       "id": "mode-a-capture",
       "mental_model": "The shutter creates a reviewable item; recognition and obscuring happen before a shareable result leaves the private working area.",
@@ -402,7 +1006,7 @@
           "statement": "A batch warms up visibly, fills the Light Table one item at a time, and cancellation keeps completed protected items."
         },
         {
-          "hash": "125e78975772b25e399f1bc5b27287001ef08723419154dde6c2bf62e5e5eaf2",
+          "hash": "2cb383232d5d6b604e1c9f3f1b4c9c0569ece384529c69ff389f089aff387e52",
           "id": "automatic-import-context",
           "load_bearing": true,
           "roles": [
@@ -413,7 +1017,33 @@
             "import",
             "import-review"
           ],
-          "statement": "At batch start, Mode B automatically resolves and freezes the signed-in photographer's accepted can-capture Click union through the same premises-scoped provider as Mode A, including unrestricted Clicks; there is no manual Click picker."
+          "statement": "At batch start, Mode B automatically resolves and freezes the union of the Clicks this person has accepted photographer rights in, through the same premises-scoped provider as Mode A, including unrestricted Clicks; there is no manual Click picker."
+        },
+        {
+          "hash": "066b7ae406a6a84555856144b8af9a274f7b670c8f62947a5cac8a18066c31de",
+          "id": "historical-stray-cleanup",
+          "load_bearing": true,
+          "roles": [
+            "photographer",
+            "school-staff"
+          ],
+          "screens": [
+            "import"
+          ],
+          "statement": "The first launch after an update clears away image copies that older versions of myClick could strand in the app's temporary area when a Files import was interrupted. It runs once rather than on every launch, and it reaches only temporary sub-folders, only image files, and only ones old enough to belong to an import that has already finished."
+        },
+        {
+          "hash": "d67fde93783ef7b4ce317ed2100b8eacfea44e630e489b6e57d685898d619f64",
+          "id": "import-refusal-names-the-photographer-right",
+          "load_bearing": false,
+          "roles": [
+            "photographer",
+            "school-staff"
+          ],
+          "screens": [
+            "import"
+          ],
+          "statement": "If you are not one of the photographers in any Click, Mode B says exactly that and does not start the batch. It used to say you had no Click you could capture under, which was the internal word for the right and not the product's. Being in a Click and being one of its photographers are different things, and the refusal names the one you are missing. Nothing is imported and nothing is processed, because with no roster to recognise against, every face in the batch would come back obscured anyway."
         }
       ],
       "failures": [
@@ -435,7 +1065,7 @@
       "purpose": "Process externally captured batches through the same privacy decision used by the camera.",
       "title": "Mode B import",
       "wave": 2,
-      "why_it_works_this_way": "Reusing the signed-in photographer's accepted, premises-scoped capture union and freezing it for the batch avoids both a manual roster choice and context drift while imported photographs are processed."
+      "why_it_works_this_way": "Reusing the premises-scoped set of Clicks this person has accepted photographer rights in, and freezing it for the batch, avoids both a manual roster choice and context drift while imported photographs are processed."
     },
     {
       "build": "current",
@@ -451,6 +1081,31 @@
             "click-members"
           ],
           "statement": "Approval notifications can route an administrator to the relevant pending approval surface."
+        },
+        {
+          "hash": "5dcf033c750a03cce9a64a13975cb8cf159fddddcd735a42e50a7cd6696d922a",
+          "id": "live-activity-winds-down-after-a-quiet-gap",
+          "load_bearing": false,
+          "roles": [
+            "member",
+            "receiver"
+          ],
+          "screens": [
+            "home"
+          ],
+          "statement": "The Lock Screen tile for a Click winds down once photos stop arriving for a while. myClick writes down when that quiet gap runs out rather than counting down to it, which matters because the usual end of a notification is you glancing at the phone and putting it back in your pocket — iOS then shuts myClick down, and anything it was still counting stops with it. Because the moment is written down, the tile is retired the next time myClick runs even if that is hours later, and it can no longer be extended by simply opening the app. From the moment the gap runs out the system also stops treating the tile as current, so a tile still on screen with myClick shut down is not claiming to be up to date."
+        },
+        {
+          "hash": "cd28227e1756368d83dca3c95665085a24d5a821348b19153c4488991cde19bf",
+          "id": "notification-preview-deployment-check",
+          "load_bearing": true,
+          "roles": [
+            "receiver"
+          ],
+          "screens": [
+            "home"
+          ],
+          "statement": "The key material cached for notifications records which deployment it belongs to, so a preview image on a Stream notification is only ever opened with keys from that same deployment. When the deployment is not recorded yet, the notification arrives without its preview rather than opening the image with the check quietly skipped, and the next app launch fills the record in."
         },
         {
           "hash": "9a5c36400da3b854610b060bf6b22864751c4441c10aec7006dcb7c677afb21a",
@@ -475,7 +1130,8 @@
         "icons": []
       },
       "honest_limits": [
-        "Notification delivery is best-effort and never substitutes for in-app state."
+        "Notification delivery is best-effort and never substitutes for in-app state.",
+        "A Lock Screen tile can only be retired early by myClick itself running, or by the system reaching its own limit on how long any such tile may live. While myClick is shut down the tile stops being treated as current, but nothing removes it before one of those two things happens."
       ],
       "id": "notifications-live-activity",
       "mental_model": "Encrypted or opaque pokes wake the app; the app resolves authorized content locally.",
@@ -483,6 +1139,224 @@
       "title": "Notifications and Live Activities",
       "wave": 5,
       "why_it_works_this_way": "Notifications remain hints rather than a second content channel."
+    },
+    {
+      "build": "current",
+      "facts": [
+        {
+          "hash": "0a1b78c031df01c18956f7c7df9d6c08335ce5811b7ed349fe1922b1ecda4277",
+          "id": "a-lit-floor-reaches-nothing",
+          "load_bearing": false,
+          "roles": [
+            "admin"
+          ],
+          "screens": [
+            "organisation-members"
+          ],
+          "statement": "A lit floor is wired to nothing, because at the bottom rung there is nowhere below to go. Pressing it writes nothing and raises no dialog, so it can never ask about taking back a seat that is not held. A dark floor is the release from either rung above, and it stops to ask first, because a seat going back is a reduction. An invitation row carries the same floor under its own name, so the sentence about releasing a seat names the button on that row rather than sending an administrator to Streaming. A row that can take no seat at all - a cancelled or expired invitation, or the residue left by a removal - gets no floor and reads \"None\", because neither has anything positive to say."
+        },
+        {
+          "hash": "c98d22cc60fdaa937090f97f2a012f8bb3305f0a53800598a375dd50725dc60c",
+          "id": "a-stepped-figure-is-a-request-not-a-holding",
+          "load_bearing": false,
+          "roles": [
+            "admin"
+          ],
+          "screens": [
+            "organisation-licences"
+          ],
+          "statement": "Owned is stepped in place between a minus and a plus. The figure moves under your finger and turns the action colour to say it is a request - the Organisation does not own it and is not billed for it until Update licences is pressed - and it returns to its ordinary colour the moment it is."
+        },
+        {
+          "hash": "92c9294bdc1dfad74ade81c4e7b8c28237228fee6823d0516e12082ac66e170a",
+          "id": "an-invitation-that-did-not-arrive-says-so-on-the-row",
+          "load_bearing": true,
+          "roles": [
+            "admin"
+          ],
+          "screens": [
+            "organisation-members"
+          ],
+          "statement": "An invitation email that did not reach the person is said so on the row, in the Status column where an administrator is already looking, rather than only in a hint - a bad row reads \"Invited - not delivered\" and a healthy one still reads \"Invited\". A row whose delivery we cannot read at all says \"delivery unknown\" rather than passing for healthy, including when the server is older than this console and does not report the column. Where the receiving mail server gave a reason, the hint quotes it; where it gave none, the hint says no reason was recorded rather than inventing one. It warns and it does not block - re-sending stays open, because most bounces are temporary and an address that could never work is refused before we try. A bounce is also written into the audit log, because an invitation creates an obligation and \"we invited them\" is unsupportable if the invitation never arrived."
+        },
+        {
+          "hash": "7cc9ef7a2d83bd9b3c43b506c2f8637f5e075578fcd3ad574d63424829461831",
+          "id": "every-amount-on-the-invoice-is-the-servers",
+          "load_bearing": false,
+          "roles": [
+            "admin"
+          ],
+          "screens": [
+            "organisation-licences"
+          ],
+          "statement": "Every amount on the invoice is quoted by the server. The console never multiplies a seat count by a price, because the server rounds in a chain and a browser summing in parallel lands a cent out at some discounts. The quantity is instant, the rands wait, the total says so in its own slot while it waits, and the button stays shut until the quote for what is on screen has landed."
+        },
+        {
+          "hash": "24ae150bcda0619e281b9da4f249971b1ba296d585f0ed7b98809dcce6af8a49",
+          "id": "every-audit-row-reads-as-words",
+          "load_bearing": false,
+          "roles": [
+            "admin"
+          ],
+          "screens": [
+            "organisation-audit"
+          ],
+          "statement": "Every audit row an administrator can see is labelled in plain English, whether or not the act that wrote it can still happen - an append-only log outlives the code that wrote to it, so a retired action keeps its words. A row carrying no action at all says so in words rather than printing a blank. A row with an action nobody has labelled prints its raw identifier instead, and the labels are held against the list of actions that can actually land on this surface rather than kept by hand, so a new writer arrives labelled or arrives failing rather than arriving as an identifier on a school's own page."
+        },
+        {
+          "hash": "af7254b6890e55579cde4f86bb657c8c8ce6a882f039e505e030f1cfcbd17d9a",
+          "id": "flow-is-a-stepped-line-item",
+          "load_bearing": false,
+          "roles": [
+            "admin"
+          ],
+          "screens": [
+            "organisation-licences"
+          ],
+          "statement": "Flow is a stepped line item in steps of 50 GB rather than a row of fixed pack sizes, and the pack's own bar, balance and runway are drawn inside the table under the line that tops it up, because what is already on the pack is the context for how much to add. Its minus stays live when there is nothing to take away and says why a pack only goes up, rather than greying out and refusing to explain itself."
+        },
+        {
+          "hash": "07651958b275e485d4d377ca1162cac3a9d0fca55547772b4d7e9c27aafb08d4",
+          "id": "licences-page-is-one-invoice",
+          "load_bearing": false,
+          "roles": [
+            "admin"
+          ],
+          "screens": [
+            "organisation-licences"
+          ],
+          "statement": "The Licences page is one invoice rather than a holdings panel with an order form stapled under it. One heading, one table and one Update licences at its foot, in two groups - what recurs every month, and what is once off. At rest the once-off group draws em dashes rather than R0.00, because nothing has been added and a zero on four lines reads as a charge of nothing rather than as an absence. One thing now sits above it - an Organisation still on a free proof of concept reads its deadline first, because it changes what every figure below means. It adds no second heading and no second table."
+        },
+        {
+          "hash": "3e35723fb8fcbaaee355478d5e6f82b12131695797cc21a03ba6383ca5918cfc",
+          "id": "removal-scopes-the-deletion-and-names-the-audit-copy",
+          "load_bearing": true,
+          "roles": [
+            "admin"
+          ],
+          "screens": [
+            "organisation-members"
+          ],
+          "statement": "Removing a member deletes their record from the Members table, and the confirmation scopes the deletion there rather than implying it reaches everywhere. It names the one place the address is kept - the audit log records the removal and names the person by the address the Organisation had on record, so the entry still says who it was about - and it says plainly that we never use that copy to contact anybody. It does not promise the address is forgotten everywhere, because it is not."
+        },
+        {
+          "hash": "9e277880358bcb0f2364143c27ad02872fc10be1b68600204ebcc1b1c0482c40",
+          "id": "the-audit-log-names-people-and-never-an-identifier",
+          "load_bearing": true,
+          "roles": [
+            "admin"
+          ],
+          "screens": [
+            "organisation-audit"
+          ],
+          "statement": "Every audit row names the people in it by the address the Organisation has on record, on every event and not only on a removal, and never by an internal identifier. Where there is no address the row says which of three things happened, in words, because they are three different facts and collapsing them would mislead - somebody who has since closed their account, which is something they did and destroyed the address deliberately; a member with no address on record; and a member no longer on record, where the membership is gone and nobody captured an address at the time. An administrator still reads \"You\" on their own actions, and a row nobody performed - something the system did - still reads \"Unknown\". The addresses are resolved by the server in the same read that fetches the rows, so an old row does not change its mind when the roster changes."
+        },
+        {
+          "hash": "8c7dda5f4e78e17670588844bbc1dbb114bb5a364daefd2ebc9aceaddc317f99",
+          "id": "the-audit-room-says-what-it-keeps",
+          "load_bearing": false,
+          "roles": [
+            "admin"
+          ],
+          "screens": [
+            "organisation-audit"
+          ],
+          "statement": "The Audit log room says what it keeps. Rows are kept for as long as the Organisation exists so joins, removals and seat changes can always be traced; people are named by the address the Organisation had on record; a removal is the one entry that keeps a copy of that address, because the member's record is deleted with them; and nothing in the room is ever used to contact anybody. Every other row resolves its people live from the Members record, holds no address of its own, and stops naming them the moment that record goes. No retention period is named, because none has been decided - the line says what is true rather than a number nobody has settled."
+        },
+        {
+          "hash": "dca23884301e3af149555564a72034bd80bf422e1ed6e4d49753ec4f0aacc1f0",
+          "id": "the-audit-room-shows-the-organisations-own-first-weeks",
+          "load_bearing": false,
+          "roles": [
+            "admin"
+          ],
+          "screens": [
+            "organisation-audit"
+          ],
+          "statement": "The Audit log room shows an Organisation its own history from the beginning, not only what happened after the room was built. Nothing is listed twice - where an event was written down in two places, the copy the Organisation could already see is the one that stays."
+        },
+        {
+          "hash": "71fff9c6fd5cd36003ac75523f80eaeb07f8243f912ef803e6a2fe8bb97fb157",
+          "id": "the-first-rung-leads-back-out-of-the-organisation",
+          "load_bearing": false,
+          "roles": [
+            "admin",
+            "member"
+          ],
+          "screens": [
+            "organisation-audit",
+            "organisation-join",
+            "organisation-licences",
+            "organisation-members",
+            "organisation-overview"
+          ],
+          "statement": "Every screen inside an Organisation carries a breadcrumb whose first rung goes back to the Organisations you are in, and it is shown to everybody rather than only to somebody who administers more than one - a control that appears on your second Organisation and not your first is one nobody learns is there. The same rung, in the same words and the same place, sits on the screen where an invitation is accepted or declined; it is hidden there only for somebody who is in no Organisation at all, because for them it would lead back to the screen they are standing on."
+        },
+        {
+          "hash": "c1893d5ddd08e86787269f0591a5dbdb7912d1ed85edc4958fdb0dc3d1c19614",
+          "id": "the-school-reads-its-own-deadline-above-every-figure",
+          "load_bearing": false,
+          "roles": [
+            "admin"
+          ],
+          "screens": [
+            "organisation-licences"
+          ],
+          "statement": "An Organisation on a free proof of concept reads, above every figure on the Licences page, that it is not being charged yet, the date on which that changes, that the date was agreed with us and cannot be changed from the console, and which address we will write to thirty days before and again seven days before. It comes first because it changes what every number under it means. There is no control anywhere in the block, because nobody can move the date from here. An Organisation that is simply paying reads nothing extra, and one whose proof of concept has ended reads a single quiet line saying so. If billing was held because we could not prove a reminder reached anybody, the block says that, names the address, and says nothing is being charged meanwhile. A failed read of the arrangement shows nothing rather than a reassuring sentence about money."
+        },
+        {
+          "hash": "fadfc332805027192643f534e095ad30cabdfddbb2d6648e2c83e810289c5b61",
+          "id": "their-own-declares-what-the-organisation-funds",
+          "load_bearing": true,
+          "roles": [
+            "admin",
+            "member"
+          ],
+          "screens": [
+            "organisation-members"
+          ],
+          "statement": "A row carries three licence controls and the bottom one is the floor, which says the Organisation is funding nothing on that row. On a member it reads \"Their own\" - the Organisation funds nothing for them, they buy their own licence from the App Store, and this console cannot see whether they have. On an invitation it reads \"No seat held\", which is a statement about what the Organisation is holding rather than a guess about somebody who has not arrived, may have no Apple account and may never join. Either way it is a declaration of what the Organisation is doing and never an indicator that anybody has bought anything - this console cannot see a member's App Store account and must never look as though it can. The App Store is named in the words; the mark is a download arrow, and Apple's own mark is deliberately not used, because a logo on a lit button would read as a receipt for a purchase we cannot see. A plain member reads the same words in place of the bare \"None\" that used to stand there."
+        },
+        {
+          "hash": "20de2acd4d9f867714f815cf01dc7200d98a317e7fb87cde99dfe680586a0ea2",
+          "id": "used-is-the-floor-and-available-is-gone",
+          "load_bearing": false,
+          "roles": [
+            "admin"
+          ],
+          "screens": [
+            "organisation-licences"
+          ],
+          "statement": "The invoice shows Used before Owned and has no Available column. Available was only Owned minus Used, a subtraction the eye does on its own, and the column spent width making the row harder to scan. The same fact is structural now - Used is the floor the Owned stepper stops at, and Used comes first because it is what an administrator arrives with."
+        }
+      ],
+      "failures": [
+        "An invitation email that never leaves is reported as not sent, naming Re-send invite on the row, rather than the console painting a success it could not confirm.",
+        "An invitation that did leave and then bounced is said to be not delivered on the row itself, and keeps its Re-send invite button. An invitation nobody has been emailed yet is a different row and says so in the Status column in its own words; it gets no Re-send, because there is no second copy of an email nobody got, and Cancel is the only act it offers.",
+        "A read that failed is never reported as a zero. An unknown seat count says it is unknown, and an unknown licence control stays live and explains itself on press."
+      ],
+      "help": {
+        "atoms": [
+          "what-an-organisation-pays-for",
+          "what-the-audit-log-keeps"
+        ],
+        "concepts": [],
+        "icons": []
+      },
+      "honest_limits": [
+        "This contract starts at the invoice fold of 2026-08-18 and now also records the wave that followed it - the breadcrumb, the named audit log, the failed-invitation word, the invitation's own licence floor and the proof-of-concept deadline. The console did a great deal before 2026-08-18, and none of that is restated here yet.",
+        "The retention line says rows are kept for as long as the Organisation exists because no period has been decided. When one is, both the line and this contract need another pass.",
+        "Nothing asserts on the Audit log room's retention line. The suite does load the markup it sits in and runs copy guards across the whole file, so a banned word in it would fail, but no test reads the line and checks what it says - it is recorded here as ordinary copy rather than as a load-bearing claim for that reason. It is a retention statement, it has now been reworded twice with nothing asserting either version, and it deserves a test of its own.",
+        "Where a bounce carried a reason, the console prints the receiving mail server's own words. They are that server's wording and not ours, they are often absent, and a failure recorded before this wave has none at all - so two addresses that failed for the same reason can still read differently, and one that failed for a reason nobody recorded reads as no reason at all.",
+        "A bounce moves nothing except what the row says. It does not cancel the invitation, does not free the seat held for it, and does not stop the person accepting later if the mail eventually gets through.",
+        "The audit log's three no-address sentences are only as true as what the server reports. The console renders the state it is given and prints an unrecognised one verbatim rather than hiding it, but it cannot check that a person really did close their account rather than the record simply having gone."
+      ],
+      "id": "organisation-console",
+      "mental_model": "Three rooms over one Organisation - an invoice that can be stepped, a Members table where every seat is granted or handed back, and an audit log of what happened.",
+      "purpose": "Let an Organisation's administrator see what it is funding, change it, and read what has already been done.",
+      "title": "Organisation console",
+      "wave": 5,
+      "why_it_works_this_way": "An administrator arrives holding a bill and a roster, so the screen is shaped like the bill and the roster rather than like the tables underneath them."
     },
     {
       "build": "current",
@@ -498,6 +1372,18 @@
             "roster"
           ],
           "statement": "A guardian can inspect a person's enrolled looks and deliberately add or replace variants."
+        },
+        {
+          "hash": "a9e73653cafb6da14ddd8bb78cb2cff569c041c8a34b5c790afb374157958d03",
+          "id": "person-surname",
+          "load_bearing": true,
+          "roles": [
+            "guardian"
+          ],
+          "screens": [
+            "roster"
+          ],
+          "statement": "A person's card carries a first name and an optional surname as two separate inline fields that save when the field is left; a person with no surname is a complete record, and both names are stored only as ciphertext."
         },
         {
           "hash": "399780b1e08eb9c55bdff3034429d49726345d87effb35d3c115fc721809fc55",
@@ -517,6 +1403,7 @@
       "help": {
         "atoms": [
           "co-guardians-honest",
+          "person-surname",
           "privacy-for-dependents",
           "re-enrol-when-appearance-changes"
         ],
@@ -524,7 +1411,8 @@
         "icons": []
       },
       "honest_limits": [
-        "Co-guardian authorization is separate from simply sharing a Click."
+        "Co-guardian authorization is separate from simply sharing a Click.",
+        "A surname can be added or corrected, but a surname already recorded cannot yet be cleared."
       ],
       "id": "people-and-looks",
       "mental_model": "A person has a base enrolment plus deliberate look variants; Click exposure is shown separately.",
@@ -596,6 +1484,43 @@
             "click-members"
           ],
           "statement": "Removing access rotates future Click key material but cannot retract already exported photos."
+        },
+        {
+          "hash": "45d01f691608ad93b9e2891b7611211f98193e54b8a406e8967213a0cc374246",
+          "id": "share-diagnostic-stays-on-the-device",
+          "load_bearing": true,
+          "roles": [
+            "member"
+          ],
+          "screens": [
+            "settings"
+          ],
+          "statement": "The sharing and key-exchange diagnostic writes only to this device, under the same at-rest protection as your photos and excluded from iCloud and iTunes backups, so turning it on to chase a sharing problem cannot carry key-exchange detail off the phone."
+        },
+        {
+          "hash": "fa71ce36cfedabe523f76c6e1a1a2cfacd75e79868b337ac1741ea93509e6aed",
+          "id": "stream-deployment-binding",
+          "load_bearing": true,
+          "roles": [
+            "member",
+            "receiver"
+          ],
+          "screens": [
+            "home"
+          ],
+          "statement": "A single place decides which deployment a streamed photo is sealed to, so the app, the notification extension and the background fetch that runs when a notification wakes the phone all agree on the answer. A photo sealed under a different deployment refuses to open rather than opening with that check skipped, and a deployment that genuinely cannot be established stops the work instead of standing in a substitute."
+        },
+        {
+          "hash": "2906e0ffd7ff9045963931ee97b3ccb3148e57f327eff24dafc3cc603c61679b",
+          "id": "structured-name-content-key",
+          "load_bearing": true,
+          "roles": [
+            "guardian"
+          ],
+          "screens": [
+            "roster"
+          ],
+          "statement": "A person's first name and surname are sealed as two separate ciphertexts under that person's existing content key, so recording a surname introduces no new key material and widens no audience."
         }
       ],
       "failures": [],
@@ -621,6 +1546,45 @@
       "build": "current",
       "facts": [
         {
+          "hash": "6ad189a04b806b9fdd3c597e369674a470c607294c1c21fb1bb77a76b037d09a",
+          "id": "a-published-name-is-what-the-chip-shows",
+          "load_bearing": false,
+          "roles": [
+            "guardian",
+            "photographer"
+          ],
+          "screens": [
+            "camera"
+          ],
+          "statement": "A Click can be given a readable name that our servers can see, and where it has one, that is the name the viewfinder chip shows for it. A Click without one still shows the name that is sealed under the Click's own key and opened on your phone, exactly as before. Your family keeps its own fixed local name and is never affected. Nothing here weakens the rule that a name we cannot open at all shows a neutral label rather than anything the server picked. A Click only gets a readable name if somebody deliberately publishes one — Clicks the app creates for you have none."
+        },
+        {
+          "hash": "30be50bf72ddf93ed29fa5501535e05c3de619381e596498e0733c6d2112e134",
+          "id": "family-captured-name",
+          "load_bearing": true,
+          "roles": [
+            "admin",
+            "guardian"
+          ],
+          "screens": [
+            "click-detail",
+            "roster"
+          ],
+          "statement": "A person's first name and surname are recorded once on the family record and read by every other Click through that same record, so a correction reaches them all with nothing copied and nothing to drift."
+        },
+        {
+          "hash": "504a21c6e924e2bef9455507d53d79a843db1a6125b46359b7b25e1803ac4cb0",
+          "id": "legacy-name-heal",
+          "load_bearing": true,
+          "roles": [
+            "guardian"
+          ],
+          "screens": [
+            "roster"
+          ],
+          "statement": "A person recorded before names were held as a first name and surname is re-sealed once from the owner's own device; a person whose key this device does not hold is skipped rather than healed, and no readable name is ever sent."
+        },
+        {
           "hash": "e71009dd36e78c40a6c42d9c2a48154fb1dedb32feef4a24ebbcf7a9574b89c8",
           "id": "premises-read-failure",
           "load_bearing": true,
@@ -634,7 +1598,7 @@
           "statement": "If premises cannot be loaded, the roster resolves to no recognised people and a distinct unavailable state."
         },
         {
-          "hash": "d30b8f3967210acac137f27b69926a808b52c4d1486c8fdbd41443e17a9b7c71",
+          "hash": "1e721508975121754310feed34cd60d32e9dc1e3c3fafd3e97b6cf0cddbd830e",
           "id": "premises-scoped-union",
           "load_bearing": true,
           "roles": [
@@ -644,7 +1608,32 @@
             "camera",
             "import"
           ],
-          "statement": "Recognition uses the union of active can-capture Clicks whose premises apply at the device's current location."
+          "statement": "Recognition uses everyone recognised by the Clicks you are an active photographer in, taken together, and only those Clicks whose places cover where you are standing."
+        },
+        {
+          "hash": "26dc6afda775674adcad8b20be31427256aa5346f368ae79d7a5762127639aef",
+          "id": "publish-destinations-are-the-clicks-you-shoot-for",
+          "load_bearing": true,
+          "roles": [
+            "photographer"
+          ],
+          "screens": [
+            "capture-review",
+            "import-review"
+          ],
+          "statement": "Clicks you don't take photos for don't show up as places to publish. Being in a Click and taking photos for it are two different things — your child can be in a class Click, recognised and opted in exactly as you agreed, without you being one of the people who puts photos into it. That is a separate right, and someone has to offer it to you and you have to accept it. So when you go to publish, you see the Clicks you shoot for. The others aren't hidden from you, and nothing has been taken away — you're just not the one who fills them."
+        },
+        {
+          "hash": "6cb01ff550adb623a95bfac6546ccc8d5fefd125c5d1f88f30c462c46624dc27",
+          "id": "roster-backfill-failure",
+          "load_bearing": false,
+          "roles": [
+            "guardian"
+          ],
+          "screens": [
+            "roster"
+          ],
+          "statement": "If people already enrolled on this device cannot be added to the family Click's cloud roster, the app names the people it could not save and says it could not save them to the cloud. It does not report this as a failure to set up the account, and it points at the connection only when the failure genuinely was a connection failure."
         }
       ],
       "failures": [
@@ -659,7 +1648,11 @@
         "concepts": [],
         "icons": []
       },
-      "honest_limits": [],
+      "honest_limits": [
+        "Which Clicks you can publish to changes what appears when you go to publish. It does not change what you can see, or what anyone already has.",
+        "A Click's readable name is not private. It is stored where our servers can read it, which is the whole point of it — it is how a school's Click can be named on a screen nobody in that Click has a key for. The sealed name is unaffected and is still the only name for a Click that has not published one.",
+        "No automated test covers the viewfinder chip preferring a published name over the sealed one. The ordering is proven for the Clicks list and for the wire shape, and asserted nowhere for the chip, so the chip's behaviour is recorded here as ordinary behaviour rather than as a load-bearing claim. What is owed is a BackendRosterProviderTests case pinning the precedence and pinning that a blank published name falls through to the sealed one rather than showing an empty chip."
+      ],
       "id": "recognition-context",
       "mental_model": "Active photographer memberships are filtered by premises, decrypted on-device and merged by person.",
       "purpose": "Resolve the roster the device is allowed to use at the current place.",
@@ -670,6 +1663,35 @@
     {
       "build": "current",
       "facts": [
+        {
+          "hash": "5ffc918718681e32be11b4d5342eeae9e23a4f326aa13293f8c7fb71c2815b78",
+          "id": "a-face-myclick-cannot-read-stays-covered",
+          "load_bearing": true,
+          "roles": [
+            "photographer"
+          ],
+          "screens": [
+            "camera",
+            "capture-review",
+            "import-review"
+          ],
+          "statement": "A face myClick cannot read is covered rather than guessed at. If the crop or the comparison fails for one face, that face is treated as a stranger and stays obscured. If face-finding itself fails on a picture, then no face in that picture has been judged at all, so nothing is shown rather than a picture that was never checked. Only a face positively matched to somebody on the roster is left clear; every other outcome, including every kind of failure, ends up obscured."
+        },
+        {
+          "hash": "05c2d66f6415edd989fbc89ac0518ef461f508f8e2bb12aa312cd5c0316a0d3e",
+          "id": "a-harder-enrolment-photo-is-held-to-a-harder-bar",
+          "load_bearing": true,
+          "roles": [
+            "guardian",
+            "photographer"
+          ],
+          "screens": [
+            "camera",
+            "capture-review",
+            "enrolment"
+          ],
+          "statement": "A photo of somebody enrolled wearing sunglasses, or one added afterwards to correct a miss, is held to a stricter bar than an ordinary one, and never a looser one. Sunglasses cover the eyes, which is the part of a face that tells people apart best, and a correction is usually a harder angle. Both are exactly where a stranger is most likely to be taken for somebody you know. So adding either kind of photo can only ever make myClick more careful about that person, never less, and ordinary photos are judged exactly as they were before either kind existed."
+        },
         {
           "hash": "5f2cdc01b531d7e8c7d1e489172ff7ca59eb084d93deab39a6816ffbe415b078",
           "id": "fail-closed-obscuring",
@@ -696,9 +1718,37 @@
             "settings"
           ],
           "statement": "The user can choose supported face-obscuring styles, which are rendered on-device."
+        },
+        {
+          "hash": "2792daa9b1064f88e4178e7ef6c3b61e88fa10c2cd40b27bf7d89a8004b59bf9",
+          "id": "one-bar-decides-every-picture",
+          "load_bearing": true,
+          "roles": [
+            "photographer"
+          ],
+          "screens": [
+            "camera",
+            "capture-review",
+            "import-review"
+          ],
+          "statement": "One number decides whether a face counts as somebody myClick knows, and every surface reads the same one. The live viewfinder, a photo you take, every frame of a clip, and a batch you import all hold a face to that same bar, so recognition is never quietly kinder on one screen than on another. Move that number and you move who stays visible everywhere at once, because there is only one of it. This is the dial that decides who counts as a stranger, and a stranger is what gets obscured."
+        },
+        {
+          "hash": "1c2cdc334b37494e20da74a4e3a49f2a26af0fc17cd0f9ea795ca7a55d5418d7",
+          "id": "removal-diagnostic-stays-on-the-device",
+          "load_bearing": true,
+          "roles": [
+            "photographer"
+          ],
+          "screens": [
+            "settings"
+          ],
+          "statement": "The person-removal diagnostic writes only to this device, under the same at-rest protection as your photos and excluded from iCloud and iTunes backups, so turning it on never leaves an unprotected record of what was detected in a photo."
         }
       ],
-      "failures": [],
+      "failures": [
+        "A failure to find faces at all covers the whole picture. It is never treated as a picture with no faces in it."
+      ],
       "help": {
         "atoms": [
           "face-only-obscuring",
@@ -709,7 +1759,9 @@
         "icons": []
       },
       "honest_limits": [
-        "Recognition can make mistakes; review remains part of the workflow."
+        "Recognition can make mistakes; review remains part of the workflow.",
+        "The bar only decides what happens to faces that were found. Finding the face comes first, and a face myClick never detects is neither judged nor covered — it is simply not in the picture as far as the app is concerned. This is why detection runs several passes over a photo rather than one.",
+        "The same comparison runs on your phone for every kind of picture, so a clip is judged frame by frame with the same bar a single photo gets. Nothing about the comparison happens on a server."
       ],
       "id": "recognition-obscuring",
       "mental_model": "Recognition is a local comparison against the resolved roster; uncertainty goes to obscuring.",
@@ -721,6 +1773,18 @@
     {
       "build": "current",
       "facts": [
+        {
+          "hash": "c1d4e086debb769f194cd251c531115e8d1b710df91010fdfdc8253af084a623",
+          "id": "developer-tools-ship-hidden",
+          "load_bearing": true,
+          "roles": [
+            "member"
+          ],
+          "screens": [
+            "settings"
+          ],
+          "statement": "The Settings > Developer section is present in the released app and hidden behind a deliberate reveal rather than removed from the build, so what it says about the app is the truth about the app you are running. The multi-account switcher is the exception — it is absent from the released build entirely."
+        },
         {
           "hash": "912d301373d22e446a62dd50d854bd63a0ea08c75db67cdb1d1773df320ced71",
           "id": "diagnostic-report",
@@ -756,6 +1820,59 @@
             "settings"
           ],
           "statement": "Signed-in users can inspect and manage passkey sign-in from Settings."
+        },
+        {
+          "hash": "c2a65b8ed6794d2c2f436ab5510130aa606b134e05bc828bf6f04243f0857dfb",
+          "id": "show-zoom-pill-preference",
+          "load_bearing": false,
+          "roles": [
+            "photographer"
+          ],
+          "screens": [
+            "camera",
+            "settings"
+          ],
+          "statement": "Settings has a Viewfinder section with one switch, \"Show zoom pill\". It is on by default so the zoom factor stays on the camera. Turn it off to hide the pill when you are not zooming — it can still appear while you drag."
+        },
+        {
+          "hash": "4432746c44e14330df69054e9a6f0c5353212767e6c58058e58f2cb20817b164",
+          "id": "sign-in-gate-names-a-held-organisation-invitation",
+          "load_bearing": true,
+          "roles": [
+            "member",
+            "new"
+          ],
+          "screens": [
+            "join",
+            "settings"
+          ],
+          "statement": "If you signed out on purpose to come back on the address an Organisation invitation was sent to, the sign-in screen says so instead of meeting you with a bare prompt. It names the Organisation you are part-way through joining and tells you the invitation is held until you are done, so giving up a session does not read as having lost it. It never prints the address the invitation was sent to. This is an unauthenticated screen on a phone that has just been signed out, which is exactly where a forwarded link ends up — the real recipient already knows which address it went to, so showing it here could only tell the wrong person something new. When the Organisation's name is not known, the screen says the same thing without it rather than leaving a gap."
+        },
+        {
+          "hash": "a21a050748bd4c40da83c7138e8547c112479c7f0cda3f319edef87b22b32fc3",
+          "id": "sign-in-screen-shows-the-mark",
+          "load_bearing": false,
+          "roles": [
+            "member"
+          ],
+          "screens": [
+            "settings"
+          ],
+          "statement": "The sign-in screen presents the app's name as a mark rather than as plain text — my in white and Click in the app's accent colour. It is drawn from one shared mark, so the sign-in screen, the What's New header and the cover the app shows in the app switcher cannot drift apart. Read aloud by VoiceOver it is still one word, myClick."
+        },
+        {
+          "hash": "528089b092c6c3b8f47572d650541c2c67ce7929ff39982668c14b5a9b845aa1",
+          "id": "stream-autoplay-preference",
+          "load_bearing": false,
+          "roles": [
+            "member",
+            "receiver"
+          ],
+          "screens": [
+            "home",
+            "settings"
+          ],
+          "statement": "Settings has a Stream section with one switch, \"Autoplay in the grid\". It is on by default, and turning it off keeps the Stream grid still. Either way you can tap any video or Live Photo to play it, and opening one full-screen always plays it. The change takes effect the next time you open the app."
         }
       ],
       "failures": [],
@@ -768,7 +1885,10 @@
         "icons": []
       },
       "honest_limits": [
-        "Some support information is technical and does not change product behavior."
+        "Some support information is technical and does not change product behavior.",
+        "The sign-in screen shows one held invitation at a time. If a Click invitation and an Organisation invitation are somehow both waiting, the Click one is the one you see.",
+        "myClick's signature colour has not been chosen yet. The mark follows whatever accent colour the app is currently using, so the Click half will change colour when the real one is picked.",
+        "Your own account name is one free-text field. It is not split into a first name and a surname, because we will not guess where someone's surname starts in their own name."
       ],
       "id": "settings-auth-help",
       "mental_model": "Settings change durable preferences and account credentials; diagnostics are explicit support surfaces.",
@@ -780,6 +1900,32 @@
     {
       "build": "current",
       "facts": [
+        {
+          "hash": "c166f85024cf4a397c7b51dac692f12f145b0fc094b022fa43a4b9c6371122c1",
+          "id": "grid-autoplay",
+          "load_bearing": false,
+          "roles": [
+            "member",
+            "receiver"
+          ],
+          "screens": [
+            "home"
+          ],
+          "statement": "Live Photos and videos play by themselves, muted, in the Stream grid. The Stream section of Settings turns that off, which leaves the grid still; tapping any one still plays it, and opening one full-screen plays it either way. Changing the switch takes effect the next time you open the app."
+        },
+        {
+          "hash": "28c8657ef30b02d2b3a5b00d64872c83ff0220ca255e1b71fe323807ee86448a",
+          "id": "grid-columns-readout",
+          "load_bearing": false,
+          "roles": [
+            "member",
+            "receiver"
+          ],
+          "screens": [
+            "home"
+          ],
+          "statement": "When the Stream grid settles after a pinch, the readout tells you how many photos are across, and it matches the grid you are actually looking at — at every stop, on every screen width."
+        },
         {
           "hash": "a49f9840b7fb9d893d2bd5268a85bf878d00438555e4d78e638fde817d2345f4",
           "id": "live-photo-aggregate",
@@ -793,6 +1939,19 @@
             "home"
           ],
           "statement": "A Live Photo shares as one atomic pair, so its still frame and its motion travel together, arrive as a real press-and-hold Live Photo in the Stream, and save to Apple Photos as a genuine Live Photo; if either half is missing the whole item is refused rather than sharing a flattened still."
+        },
+        {
+          "hash": "f91d8dd72e9c0fedebccc105c45a91bd868e7ee4762ffd6a24dfd3636e9cc9a7",
+          "id": "marks-on-any-media-kind",
+          "load_bearing": true,
+          "roles": [
+            "member",
+            "receiver"
+          ],
+          "screens": [
+            "home"
+          ],
+          "statement": "A video or a Live Photo can be loved and hidden exactly like a still. Those marks are yours and stay on this phone in their own protected store, so clearing the display cache, re-blurring a photo or refreshing the feed cannot take them with it; a mark lasts as long as the publication it belongs to."
         },
         {
           "hash": "f93bd25cc53e14c5de805f7d3f5c40407ce2c3eab90559db44d504687ab41545",
@@ -821,6 +1980,45 @@
           "statement": "A member's receive scope controls whether they receive nothing, photos of their own people, or all eligible photos subject to Click rules."
         },
         {
+          "hash": "8a5b2edf70e835153a93e95145aa4e7292e0983d3401a0573c7b7817cb1abc71",
+          "id": "refusal-names-the-real-reason",
+          "load_bearing": false,
+          "roles": [
+            "photographer"
+          ],
+          "screens": [
+            "capture-review",
+            "import-review"
+          ],
+          "statement": "A publish refused because you are not one of that Click's photographers now says so, and names the Click. It no longer tells you that you are not a member of a Click you are still in. Not being a member and not being one of a Click's photographers are different things, and the message says which one it is."
+        },
+        {
+          "hash": "67f8f6a0b7a3b17d6b9567e58c2fc0d97c8f32ef6b2cbd1ef04d2cb495f65453",
+          "id": "sound-control-in-the-stream",
+          "load_bearing": false,
+          "roles": [
+            "member",
+            "receiver"
+          ],
+          "screens": [
+            "home"
+          ],
+          "statement": "The speaker has three answers, not two — sound is on, you've turned it off, or this clip never had any. That third one earns its place. A silent clip and a muted clip look identical otherwise; you'd tap the speaker, hear nothing, and have no way to know whether you'd muted it or there was never anything to hear. So a clip with no audio shows a dimmed speaker you can't press, which is the honest answer to a question you'd otherwise have to guess at, and while myClick is still working out whether a clip has sound it says that rather than guessing either way. This is the same behaviour the film strip has, and now it is the same rule as well. There is one answer to whether clips may make noise at you, and it holds everywhere for as long as the app is open — turn sound on for a clip anywhere and the next clip you open plays with sound, turn it off and they are all quiet again. It starts off each time you open myClick. The feed itself is the exception that keeps this comfortable. Photos and clips playing by themselves in the grid are always silent, whatever you have chosen, so sound only ever arrives on a clip you have opened full-screen yourself."
+        },
+        {
+          "hash": "0f888b219c21182d59a2c5579b2664917bcd05c1382b526d4b982a5b0d9ea5c1",
+          "id": "spine-in-view-marks",
+          "load_bearing": false,
+          "roles": [
+            "member",
+            "receiver"
+          ],
+          "screens": [
+            "home"
+          ],
+          "statement": "The Stream's timeline spine marks the photos you are looking at right now in white — in the thin strip and in the expanded spine alike — so the white is what tells you where you are in the feed. Zoom out until the whole feed is on screen and the whole ribbon is white. The expanded spine carries those marks alone, with no dividers drawn between date buckets."
+        },
+        {
           "hash": "7cd19642c1d2f4a66407e2a347bceaccb5bfd5f66fe9c3c6cbcc272e99f5661d",
           "id": "stream-local-cache",
           "load_bearing": true,
@@ -831,6 +2029,32 @@
             "home"
           ],
           "statement": "Inbound stream media is decrypted on-device into a protected local display cache with retention handling."
+        },
+        {
+          "hash": "b0684b33a6f0fa60a0ae5fbb932ae2b75a7291be650a2e6483980c0e16916117",
+          "id": "the-stream-names-a-click-the-way-the-rest-of-the-app-does",
+          "load_bearing": false,
+          "roles": [
+            "member",
+            "receiver"
+          ],
+          "screens": [
+            "home"
+          ],
+          "statement": "Where a Click has been given a readable name that our servers can see, the Stream's list of Clicks shows that name, the same one the viewfinder chip and the Clicks list show. A Click without one still shows the name sealed under the Click's own key and opened on your phone, and a Click whose name cannot be opened either way still shows a short stand-in rather than a blank."
+        },
+        {
+          "hash": "6b9e015303c24521c130d8c8fe17240338b1322725e5da061a54e2a5fcc47a69",
+          "id": "unseen-holds-what-arrived",
+          "load_bearing": false,
+          "roles": [
+            "member",
+            "receiver"
+          ],
+          "screens": [
+            "home"
+          ],
+          "statement": "With the Unseen filter on, a photo that arrives while you are watching stays put once you have looked at it, instead of disappearing under your eyes the moment it counts as seen. Pull to refresh to clear the ones you have seen."
         }
       ],
       "failures": [],
@@ -847,6 +2071,8 @@
       },
       "honest_limits": [
         "A publisher cannot retract a copy after a receiver exports it.",
+        "No automated test covers the Stream's Click list preferring a published name over the sealed one. The same precedence is proven for the Clicks list and for the wire shape and asserted nowhere here, so it is recorded as ordinary behaviour rather than as a load-bearing claim. What is owed is a case over SupabaseStreamRelayApiClient's Click listing pinning the precedence and pinning that a blank published name falls through rather than producing an empty row.",
+        "Loves, hides and dwell live only on the phone that made them. They are never escrowed or backed up, so a replaced or restored phone starts with none.",
         "A recipient whose app predates Live sharing shows a can't-display placeholder for a Live Photo rather than a wrong render."
       ],
       "id": "stream-publish-receive",
@@ -872,6 +2098,30 @@
           "statement": "The viewfinder presents the Clicks currently contributing recognised people."
         },
         {
+          "hash": "3590fa8542933b9f323b620796087a1d9180128fbd36702503b349adb3d59fb9",
+          "id": "live-preview-is-its-own-state",
+          "load_bearing": false,
+          "roles": [
+            "photographer"
+          ],
+          "screens": [
+            "camera"
+          ],
+          "statement": "The live preview frame is published on its own, separate from the rest of the camera's state, so the running preview refreshes what it must without repainting the surrounding navigation chrome."
+        },
+        {
+          "hash": "379dd439ebe5803452b5a6f8e99f3037a589f5dcc82e557a248437cffe15b9e7",
+          "id": "microphone-control-is-reachable-in-every-capture-mode",
+          "load_bearing": true,
+          "roles": [
+            "photographer"
+          ],
+          "screens": [
+            "camera"
+          ],
+          "statement": "The microphone control sits under Format > Audio and is there in every capture mode, Photo included. It is the only microphone control on the camera surface, so wherever you are you can see whether the mic is On or Muted and change it. Muted is the default, and it is what lets music or a podcast keep playing while the camera is open."
+        },
+        {
           "hash": "3f0d5019b697b9ba63425cde6a8f816189522180cb9f37c5fbb089b29ec5f6e7",
           "id": "offline-chrome",
           "load_bearing": true,
@@ -882,6 +2132,30 @@
             "camera"
           ],
           "statement": "When required online context is unavailable, the camera shows an explicit offline banner instead of silently changing recognition behavior."
+        },
+        {
+          "hash": "4c40e9498236f81f205eba901c4f807991930f0b0dfcbda9f657185e3eeec126",
+          "id": "recording-countdown-stays-readable",
+          "load_bearing": false,
+          "roles": [
+            "photographer"
+          ],
+          "screens": [
+            "camera"
+          ],
+          "statement": "While a video is recording, the floating toolbar keeps out of the countdown's way rather than resting on top of it, whichever way up you are holding the phone, so you can still see how long you have been rolling. Expect the toolbar to step down the screen as recording starts and back to where it was when it stops — that is the countdown being kept clear, not a glitch. Nothing about where the toolbar rests changes outside a recording."
+        },
+        {
+          "hash": "987cb10abe24e86adbaf190beaa061d7fd87e06e2d74e701b83e7705c27f38ec",
+          "id": "zoom-coach-on-capsule-tap",
+          "load_bearing": false,
+          "roles": [
+            "photographer"
+          ],
+          "screens": [
+            "camera"
+          ],
+          "statement": "Tapping the viewfinder zoom capsule shows a short coach — drag up to zoom in, down to zoom out anywhere on the viewfinder; double-tap steps through the lenses. Dismiss with Got it, a tap outside, or by starting a real zoom drag. It is a discovery tip shown on capsule tap, not a one-time launch tip."
         }
       ],
       "failures": [
@@ -895,7 +2169,12 @@
         "concepts": [],
         "icons": []
       },
-      "honest_limits": [],
+      "honest_limits": [
+        "The viewfinder model still publishes many properties from one object, so a view that observes it wholesale rather than observing the specific state it needs can still be repainted by unrelated camera changes.",
+        "With the microphone On, myClick holds the phone's audio for recording the whole time the camera is open — in Photo mode too, where a still cannot record sound. So a mic left On pauses music or a podcast as soon as you open the camera. Switching the mic to Muted hands the audio straight back. Leaving Photo mode's audio alone was built and then withdrawn, because the way it was done stopped video from recording at all.",
+        "Room is kept for the recording countdown at a fixed size. At very large text sizes the countdown can grow past the space reserved for it, and the toolbar will sit closer to it than intended.",
+        "The room kept is measured, not exact — it is modelled a little under where the countdown really ends, by about a point. The toolbar rests well inside what is reserved, so it clears the countdown even when you have dragged it hard to the top, but the margin is a known one rather than an infinite one."
+      ],
       "id": "viewfinder",
       "mental_model": "The Click chip reports the automatically resolved recognition context; it is not a manual shooting-mode picker.",
       "purpose": "Show what the camera can recognise before the shutter is pressed.",
@@ -964,6 +2243,30 @@
             "join"
           ],
           "statement": "The join page presents a myClick invitation handoff without exposing private Click contents."
+        },
+        {
+          "hash": "9b77d6907b3e014851b7f03f057e2419b4dc249f85e92998334620ff089b233f",
+          "id": "join-no-install-route",
+          "load_bearing": false,
+          "roles": [
+            "new"
+          ],
+          "screens": [
+            "join"
+          ],
+          "statement": "While myClick is in closed testing the join page offers no way to install the app. It says so plainly instead of showing a button that goes nowhere, and it does not point the reader at the person who invited them, because another parent cannot add a tester."
+        },
+        {
+          "hash": "552f2f89574f9cf483e371c3ef80d267ce449934dd7a15df6ccfb4c926cefe00",
+          "id": "join-open-per-build-flavour",
+          "load_bearing": false,
+          "roles": [
+            "new"
+          ],
+          "screens": [
+            "join"
+          ],
+          "statement": "The page offers two labelled open-in-the-app links, one for the public build and one for the test build, because the custom URL scheme differs per build flavour and a web page cannot detect which flavour is installed."
         }
       ],
       "failures": [],
@@ -975,7 +2278,9 @@
         "icons": []
       },
       "honest_limits": [
-        "The web handoff cannot complete membership without the app and account flow."
+        "The web handoff cannot complete membership without the app and account flow.",
+        "There is no install route from this page during closed testing, and the person who sent the invitation cannot create one either — only the myClick team can add a tester.",
+        "The page cannot tell which build flavour is installed, so it asks the reader to pick the link matching the app on their phone rather than guessing for them."
       ],
       "id": "web-join",
       "mental_model": "The web page validates the visible link shape and directs the person to continue in myClick.",
@@ -998,6 +2303,18 @@
             "whats-new"
           ],
           "statement": "The app presents What's New entries that have not yet been acknowledged for the installed release."
+        },
+        {
+          "hash": "ba9329a95609d3b8c858a8f1f0af6ddcad07e1e81fd89070586dbac653130e0f",
+          "id": "whats-new-is-headed-by-the-mark",
+          "load_bearing": false,
+          "roles": [
+            "member"
+          ],
+          "screens": [
+            "whats-new"
+          ],
+          "statement": "What's New is headed by the app's own mark set small and in capitals — MY in grey, CLICK in the app's accent colour. It is the same shared mark the sign-in screen uses, so the two cannot drift apart. Read aloud by VoiceOver it is still one word, myClick."
         }
       ],
       "failures": [],
