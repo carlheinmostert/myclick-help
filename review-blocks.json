@@ -2289,8 +2289,8 @@
       {
         "id": "b-03442cb8d380",
         "tag": "p",
-        "snapshot": "myClick is a native iOS camera and photo-processing app for parents and schools who need to photograph children without leaving strangers&#x27; faces clear in the finished picture.",
-        "contentHash": "8a16e1eef9d1df8f92bc6d85e82d3171093f603593c35beb6c1cd31c68b376b7"
+        "snapshot": "myClick is a native iOS camera and photo-processing app for parents and schools who need to photograph children without leaving unconsented faces clear in the finished picture.",
+        "contentHash": "b464f4ead0832f366f16858d32d3cbb416da669a97d8cef0dc15d8adaed4ce64"
       },
       {
         "id": "b-8cd2efd2b9e4",
@@ -2311,10 +2311,10 @@
         "contentHash": "f0c56cc382008dd5669c707f93fa9075d8303f13b7777c01ed7e7645cf6b29be"
       },
       {
-        "id": "b-e99df759bb78",
+        "id": "b-d31a66c36a75",
         "tag": "li",
-        "snapshot": "Mode B — you import photos taken elsewhere (a DSLR shoot, an old camera roll, a WeTransfer drop). myClick automatically uses your accepted photographer Clicks that are active at the current premises, plus unrestricted Clicks, and freezes that union when the batch starts.",
-        "contentHash": "4ad2ae564c542ba043b94cf0cd6fd33d7b789584fd262b0f8dcc152efb889747"
+        "snapshot": "Mode B — you import photos taken elsewhere (a DSLR shoot, an old camera roll, a WeTransfer drop). When the batch starts, myClick takes your accepted photographer Clicks whose premises apply at your current location, plus unrestricted Clicks, and freezes that union for the whole batch. There is no Click picker.",
+        "contentHash": "b3d7bc7cbb4d392a35e724a52cfd919cb5bba1f68016e87b54371fad245650db"
       },
       {
         "id": "b-42a98663a018",
